@@ -433,8 +433,6 @@ body.locked{overflow:hidden}
   .cart.closed{transform:translateY(105%)}
 }
 
-/* Kakao and email sign-in */
-.kakaobtn{background:#FEE500;border-color:#FEE500;color:rgba(0,0,0,.85)}
-.kakaobtn:hover:not(:disabled){background:#f5dc00;border-color:#f5dc00;color:rgba(0,0,0,.85)}
+/* Email sign-in */
 .authform{display:flex;flex-direction:column;gap:12px}
 .checkmail{margin:0;padding:12px 14px;border-radius:10px;background:var(--olive-soft);color:var(--olive);font-weight:700;font-size:14px}

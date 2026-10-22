@@ -239,15 +239,14 @@
             <path d="M6.5 17.2 C10 17 13 17.1 15.6 16.9 L15.7 12.4"/>
           </svg><span>Roomize</span></div>
       <h2 id="l-login" data-i18n="auth.loginTitle">Log in to Roomize</h2>
-      <p class="sub" id="loginsub" data-i18n="auth.loginSub">Log in with Kakao or your email to keep your rooms on any device.</p>
-      <button class="btn kakaobtn" type="button" disabled><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3C6.48 3 2 6.48 2 10.78c0 2.77 1.86 5.2 4.66 6.58l-.95 3.48c-.08.3.26.54.52.37l4.13-2.73c.54.07 1.08.11 1.64.11 5.52 0 10-3.48 10-7.81C22 6.48 17.52 3 12 3z"/></svg><span data-i18n="auth.kakao">Continue with Kakao</span></button>
-      <div class="or" data-i18n="auth.or">or</div>
+      <p class="sub" id="loginsub" data-i18n="auth.loginSub">Log in with your email to keep your rooms on any device.</p>
       <form id="loginform" class="authform" novalidate>
         <div class="fieldset"><label for="loginemail" data-i18n="auth.email">Email</label><input id="loginemail" type="email" autocomplete="email" required></div>
         <div class="fieldset"><label for="loginpw" data-i18n="auth.password">Password</label><input id="loginpw" type="password" autocomplete="current-password" required></div>
         <p class="ferr" id="loginerr" role="alert"></p>
         <button class="btn go" id="loginbtn" type="submit" disabled data-i18n="auth.loginBtn">Log in</button>
       </form>
+      <div class="or" data-i18n="auth.or">or</div>
       <button class="btn guestbtn" type="button" data-i18n="auth.guest">Continue as guest</button>
       <p class="switch"><span data-i18n="auth.new">New here?</span> <a href="#signup" data-go="signup" data-i18n="auth.create">Create an account</a></p>
     </section>
@@ -262,8 +261,6 @@
           </svg><span>Roomize</span></div>
       <h2 id="l-signup" data-i18n="auth.signupTitle">Create your Roomize account</h2>
       <p class="sub" data-i18n="auth.signupSub">Your rooms and settings are saved to your account, so they follow you to any device.</p>
-      <button class="btn kakaobtn" type="button" disabled><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3C6.48 3 2 6.48 2 10.78c0 2.77 1.86 5.2 4.66 6.58l-.95 3.48c-.08.3.26.54.52.37l4.13-2.73c.54.07 1.08.11 1.64.11 5.52 0 10-3.48 10-7.81C22 6.48 17.52 3 12 3z"/></svg><span data-i18n="auth.kakao">Continue with Kakao</span></button>
-      <div class="or" data-i18n="auth.or">or</div>
       <form id="signupform" class="authform" novalidate>
         <div class="fieldset">
           <label for="dispname" data-i18n="auth.dispName">Display name</label>
@@ -278,6 +275,7 @@
         <button class="btn go" id="signupbtn" type="submit" disabled data-i18n="auth.createBtn">Create account</button>
       </form>
       <p class="checkmail" id="signupdone" hidden data-i18n="auth.checkEmail">Check your email. The link in it confirms your account and logs you in.</p>
+      <div class="or" data-i18n="auth.or">or</div>
       <button class="btn guestbtn" type="button" data-i18n="auth.guest">Continue as guest</button>
       <p class="switch"><span data-i18n="auth.have">Already have an account?</span> <a href="#login" data-go="login" data-i18n="auth.login">Log in</a></p>
     </section>

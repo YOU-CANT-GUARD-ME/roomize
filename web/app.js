@@ -223,7 +223,7 @@ en:{
  "ask.label":"Describe your room","chip.1":"Cozy study bedroom","chip.2":"Gaming setup with a reading corner","chip.3":"Minimal Japanese bedroom","chip.4":"Small living room for movie nights",
  "budget.label":"budget","budget.none":"No limit","budget.aria":"Quick budgets","prompt.ph":"A cozy study bedroom with lots of plants, a big desk by the window, and warm lighting",
  "keep":"Change the current layout instead of starting over","btn.undo":"Undo","btn.go":"Design my room",
- "auth.tag":"describe a room, see it in 3D, furnish it on budget","auth.loginTitle":"Log in to Roomize","auth.loginSub":"Log in with Kakao or your email to keep your rooms on any device.",
+ "auth.tag":"describe a room, see it in 3D, furnish it on budget","auth.loginTitle":"Log in to Roomize","auth.loginSub":"Log in with your email to keep your rooms on any device.",
  "auth.checking":"Checking your Claude account…","auth.note":"Open Roomize while signed in to Claude to use your account.","auth.or":"or","auth.guest":"Continue as guest","auth.new":"New here?","auth.create":"Create an account",
  "auth.signupTitle":"Create your Roomize account","auth.signupSub":"Your rooms and settings are saved to your account, so they follow you to any device.","auth.dispName":"Display name","auth.dispPh":"What should Roomize call you?",
  "auth.dispHelp":"This is how Roomize greets you. Up to 40 characters.","auth.have":"Already have an account?","auth.login":"Log in",
@@ -254,11 +254,11 @@ en:{
  "busy.design":"Designing your room…","busy.placing":"Placing furniture… {n} pieces","busy.placing.one":"Placing furniture… 1 piece",
  "err.not_signed_in":"Your session ended. Log in again, or continue as a guest, to design with AI.","err.network":"Couldn't reach Roomize. Check your connection and try again.","err.server_error":"Something went wrong on our side. Try again in a moment.",
  "err.limitGuest":"You've used your 3 free AI designs. Log in or create an account to keep designing.","err.limitDaily":"You've reached today's AI design limit. It resets tomorrow.",
- "auth.offline":"Roomize can't reach its server right now. You can still continue as a guest.","auth.kakao":"Continue with Kakao","auth.email":"Email","auth.password":"Password","auth.loginBtn":"Log in",
+ "auth.offline":"Roomize can't reach its server right now. You can still continue as a guest.","auth.email":"Email","auth.password":"Password","auth.loginBtn":"Log in",
  "auth.pwHelp":"At least 8 characters.","auth.badLogin":"That email and password don't match. Try again.","auth.unconfirmed":"Confirm your email first: open the link we sent you.",
  "auth.taken":"An account with this email already exists. Log in instead.","auth.weakPassword":"Use a valid email and a password of at least 8 characters.","auth.failed":"That didn't work. Try again in a moment.",
  "auth.fillBoth":"Enter your email and password.","auth.checkEmail":"Check your email. The link in it confirms your account and logs you in.",
- "set.viaKakao":"Logged in with Kakao","set.viaEmail":"Logged in as {email}",
+ "set.viaEmail":"Logged in as {email}",
  "err.not_granted":"Roomize needs your permission to use Claude. Using a built-in layout instead.","err.sampling_disabled":"Claude isn't available on this account. Using a built-in layout instead.",
  "err.rate_limited":"Too many designs in a short time. Wait a minute and try again.","err.session_expired":"Your session expired. Sign in again to design with AI.",
  "err.refused":"Claude couldn't design that. Try describing the room differently.","err.invalid_json":"The design came back incomplete. Press Design my room to try again.",
@@ -307,7 +307,7 @@ ko:{
  "ask.label":"원하는 방 설명","chip.1":"아늑한 공부방 겸 침실","chip.2":"독서 공간이 있는 게이밍 방","chip.3":"미니멀한 일본식 침실","chip.4":"영화 보기 좋은 작은 거실",
  "budget.label":"예산","budget.none":"한도 없음","budget.aria":"빠른 예산 선택","prompt.ph":"창가에 큰 책상이 있고, 식물이 많고 조명이 따뜻한 아늑한 공부방",
  "keep":"처음부터 다시 말고 지금 배치를 수정","btn.undo":"되돌리기","btn.go":"내 방 디자인하기",
- "auth.tag":"방을 말하면 3D로 보고, 예산 안에서 채워요","auth.loginTitle":"Roomize 로그인","auth.loginSub":"카카오나 이메일로 로그인하면 어느 기기에서든 내 방을 이어서 볼 수 있어요.",
+ "auth.tag":"방을 말하면 3D로 보고, 예산 안에서 채워요","auth.loginTitle":"Roomize 로그인","auth.loginSub":"이메일로 로그인하면 어느 기기에서든 내 방을 이어서 볼 수 있어요.",
  "auth.checking":"Claude 계정을 확인하는 중…","auth.note":"계정으로 이용하려면 Claude에 로그인한 상태로 Roomize를 열어 주세요.","auth.or":"또는","auth.guest":"게스트로 계속하기","auth.new":"처음이신가요?","auth.create":"계정 만들기",
  "auth.signupTitle":"Roomize 계정 만들기","auth.signupSub":"방과 설정이 계정에 저장되어 어느 기기에서든 이어져요.","auth.dispName":"표시 이름","auth.dispPh":"Roomize가 어떻게 불러 드릴까요?",
  "auth.dispHelp":"Roomize가 인사할 때 쓰는 이름이에요. 최대 40자예요.","auth.have":"이미 계정이 있나요?","auth.login":"로그인",
@@ -338,11 +338,11 @@ ko:{
  "busy.design":"방을 디자인하는 중…","busy.placing":"가구 배치 중… {n}개",
  "err.not_signed_in":"로그인이 끝났어요. AI로 디자인하려면 다시 로그인하거나 게스트로 계속하세요.","err.network":"Roomize에 연결하지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.","err.server_error":"서버에 문제가 생겼어요. 잠시 후 다시 시도해 주세요.",
  "err.limitGuest":"무료 AI 디자인 3회를 모두 사용했어요. 계속하려면 로그인하거나 계정을 만들어 주세요.","err.limitDaily":"오늘의 AI 디자인 한도에 도달했어요. 내일 다시 사용할 수 있어요.",
- "auth.offline":"지금은 Roomize 서버에 연결할 수 없어요. 게스트로는 계속할 수 있어요.","auth.kakao":"카카오로 계속하기","auth.email":"이메일","auth.password":"비밀번호","auth.loginBtn":"로그인",
+ "auth.offline":"지금은 Roomize 서버에 연결할 수 없어요. 게스트로는 계속할 수 있어요.","auth.email":"이메일","auth.password":"비밀번호","auth.loginBtn":"로그인",
  "auth.pwHelp":"8자 이상 입력해 주세요.","auth.badLogin":"이메일 또는 비밀번호가 맞지 않아요. 다시 시도해 주세요.","auth.unconfirmed":"먼저 이메일 인증을 해 주세요. 보내 드린 메일의 링크를 눌러 주세요.",
  "auth.taken":"이미 가입된 이메일이에요. 로그인해 주세요.","auth.weakPassword":"올바른 이메일과 8자 이상의 비밀번호를 입력해 주세요.","auth.failed":"처리하지 못했어요. 잠시 후 다시 시도해 주세요.",
  "auth.fillBoth":"이메일과 비밀번호를 입력해 주세요.","auth.checkEmail":"메일함을 확인해 주세요. 메일의 링크를 누르면 계정이 인증되고 로그인돼요.",
- "set.viaKakao":"카카오로 로그인됨","set.viaEmail":"{email}(으)로 로그인됨",
+ "set.viaEmail":"{email}(으)로 로그인됨",
  "err.not_granted":"Roomize가 Claude를 사용하려면 권한이 필요해요. 대신 기본 배치를 보여 드릴게요.","err.sampling_disabled":"이 계정에서는 Claude를 사용할 수 없어요. 대신 기본 배치를 보여 드릴게요.",
  "err.rate_limited":"짧은 시간에 너무 많이 요청했어요. 1분 뒤에 다시 시도해 주세요.","err.session_expired":"세션이 만료됐어요. AI로 디자인하려면 다시 로그인해 주세요.",
  "err.refused":"Claude가 이 요청을 디자인하지 못했어요. 방을 다르게 설명해 보세요.","err.invalid_json":"디자인이 불완전하게 왔어요. '내 방 디자인하기'를 다시 눌러 주세요.",
@@ -2199,14 +2199,14 @@ auth.addEventListener("click", e => {
 });
 window.addEventListener("hashchange", () => { if(!session) showPage(location.hash === "#signup" ? "signup" : "login"); });
 
-// Accounts: Supabase handles Kakao, email and guest (anonymous) sign-in; profiles and rooms live in its database
+// Accounts: Supabase handles email and guest (anonymous) sign-in; profiles and rooms live in its database
 let sb = null, authUser = null, me = null, profile = null, session = null, accountChecked = false;
 async function accessToken(){
   if(!sb) return null;
   const {data} = await sb.auth.getSession();
   return data.session ? data.session.access_token : null;
 }
-const viaOf = user => (user.app_metadata && user.app_metadata.provider) === "kakao" ? "kakao" : "email";
+const viaOf = () => "email";
 async function loadAccount(user){
   authUser = user;
   const meta = user.user_metadata || {};
@@ -2241,7 +2241,7 @@ async function loadAccount(user){
 })();
 function renderAuth(){
   const ready = !!sb;
-  for(const b of auth.querySelectorAll(".kakaobtn, #loginbtn, #signupbtn")) b.disabled = !ready;
+  for(const b of auth.querySelectorAll("#loginbtn, #signupbtn")) b.disabled = !ready;
 }
 function prepSignup(){
   $("signuperr").textContent = "";
@@ -2255,11 +2255,6 @@ function authErr(err){
   if(/password/i.test(m)) return t("auth.weakPassword");
   return t("auth.failed");
 }
-for(const b of auth.querySelectorAll(".kakaobtn")) b.onclick = async () => {
-  if(!sb) return;
-  const {error} = await sb.auth.signInWithOAuth({provider:"kakao", options:{redirectTo: location.origin + location.pathname}});
-  if(error) $("loginerr").textContent = authErr(error);
-};
 $("loginform").addEventListener("submit", async e => {
   e.preventDefault();
   if(!sb) return;
@@ -2398,7 +2393,7 @@ function renderSettings(){
   if(acct){
     const nm = (profile && profile.displayName) || session.name;
     $("setwho").textContent = nm;
-    $("setwhosub").textContent = me && me.via === "kakao" ? t("set.viaKakao") : t("set.viaEmail", {email: (me && me.email) || ""});
+    $("setwhosub").textContent = t("set.viaEmail", {email: (me && me.email) || ""});
     if(me && me.avatarUrl){ $("setavatar").src = me.avatarUrl; $("setavatar").hidden = false; $("setinit").hidden = true; }
     else { $("setavatar").hidden = true; $("setinit").hidden = false; $("setinit").textContent = nm.charAt(0).toUpperCase(); }
     $("setname").value = nm;
