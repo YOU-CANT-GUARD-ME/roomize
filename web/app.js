@@ -259,7 +259,12 @@ en:{
  "auth.taken":"An account with this email already exists. Log in instead.","auth.weakPassword":"Use a valid email and a password of at least 8 characters.","auth.failed":"That didn't work. Try again in a moment.",
  "auth.fillBoth":"Enter your email and password.","auth.checkEmail":"Check your email. The link in it confirms your account and logs you in.",
  "set.viaEmail":"Logged in as {email}",
- "rooms.menu":"My rooms","rooms.title":"My rooms","rooms.count":"{n} of {max} rooms","rooms.new":"+ New room","rooms.first":"My room","rooms.newName":"New room",
+ "nav.home":"Home","nav.tools":"Tools","nav.design":"Design","nav.designTitle":"Design with AI","nav.furniture":"Furniture","nav.room":"Room","nav.fit":"Fit check","nav.cart":"Cart",
+ "rooms.menu":"Home",
+ "home.hi":"Welcome back, {name}","home.hiGuest":"Welcome to Roomize","home.lead":"Describe the room you want. Roomize lays it out in 3D at real size.",
+ "home.ph":"e.g. A cozy study bedroom with plants and a big desk by the window","home.budget":"Budget","home.go":"Design my room","home.rooms":"Your rooms",
+ "home.newEmpty":"New empty room","home.continue":"Keep editing","home.needPrompt":"Tell us about the room first.",
+ "home.guest":"Guests get one room. Log in or create an account to keep several rooms and save them online.","rooms.title":"My rooms","rooms.count":"{n} of {max} rooms","rooms.new":"+ New room","rooms.first":"My room","rooms.newName":"New room",
  "rooms.copy":"{name} (copy)","rooms.current":"Current","rooms.open":"Open","rooms.rename":"Rename","rooms.duplicate":"Duplicate","rooms.delete":"Delete","rooms.save":"Save",
  "rooms.delText":"Delete \u201c{name}\u201d? This can't be undone.","rooms.meta":"{w} \u00d7 {l} {u} \u00b7 {n} pieces \u00b7 {price}","rooms.edited":"Edited {date}",
  "rooms.full":"You can keep up to {max} rooms. Delete one to make space.","rooms.guest":"My rooms keeps several rooms in your account. Log in or create an account to use it.",
@@ -349,7 +354,12 @@ ko:{
  "auth.taken":"이미 가입된 이메일이에요. 로그인해 주세요.","auth.weakPassword":"올바른 이메일과 8자 이상의 비밀번호를 입력해 주세요.","auth.failed":"처리하지 못했어요. 잠시 후 다시 시도해 주세요.",
  "auth.fillBoth":"이메일과 비밀번호를 입력해 주세요.","auth.checkEmail":"메일함을 확인해 주세요. 메일의 링크를 누르면 계정이 인증되고 로그인돼요.",
  "set.viaEmail":"{email}(으)로 로그인됨",
- "rooms.menu":"내 방 목록","rooms.title":"내 방 목록","rooms.count":"방 {n}개 / 최대 {max}개","rooms.new":"+ 새 방","rooms.first":"내 방","rooms.newName":"새 방",
+ "nav.home":"홈","nav.tools":"도구","nav.design":"디자인","nav.designTitle":"AI로 디자인하기","nav.furniture":"가구","nav.room":"방 설정","nav.fit":"배치 검사","nav.cart":"장바구니",
+ "rooms.menu":"홈",
+ "home.hi":"{name}님, 다시 오셨네요","home.hiGuest":"Roomize에 오신 걸 환영해요","home.lead":"원하는 방을 글로 설명해 주세요. Roomize가 실제 크기의 3D로 꾸며 드려요.",
+ "home.ph":"예: 식물이 많고 창가에 큰 책상이 있는 아늑한 공부방","home.budget":"예산","home.go":"내 방 디자인하기","home.rooms":"내 방",
+ "home.newEmpty":"빈 방 만들기","home.continue":"이어서 편집하기","home.needPrompt":"먼저 원하는 방을 적어 주세요.",
+ "home.guest":"게스트는 방 하나만 쓸 수 있어요. 로그인하거나 계정을 만들면 여러 방을 온라인에 저장할 수 있어요.","rooms.title":"내 방 목록","rooms.count":"방 {n}개 / 최대 {max}개","rooms.new":"+ 새 방","rooms.first":"내 방","rooms.newName":"새 방",
  "rooms.copy":"{name} (사본)","rooms.current":"현재 방","rooms.open":"열기","rooms.rename":"이름 바꾸기","rooms.duplicate":"복제","rooms.delete":"삭제","rooms.save":"저장",
  "rooms.delText":"\u2018{name}\u2019을(를) 삭제할까요? 되돌릴 수 없어요.","rooms.meta":"{w} \u00d7 {l} {u} \u00b7 가구 {n}개 \u00b7 {price}","rooms.edited":"{date} 수정",
  "rooms.full":"방은 최대 {max}개까지 저장할 수 있어요. 하나를 삭제하면 새로 만들 수 있어요.","rooms.guest":"계정에 여러 방을 저장하려면 로그인하거나 계정을 만들어 주세요.",
@@ -1148,10 +1158,12 @@ function renderFit(){
     const m = new THREE.Mesh(new THREE.PlaneGeometry(z.hx*2, z.hz*2), new THREE.MeshBasicMaterial({color:0xd0563a, transparent:true, opacity:0.3, depthWrite:false}));
     m.rotation.x = -Math.PI/2; m.position.set(z.x - state.room.w/2, 0.015, z.z - state.room.l/2); fitGroup.add(m);
   }
-  const n = fitProblems.length, badge = $("fitbadge");
+  const n = fitProblems.length, badge = $("fitbadge"), dot = $("fitdot");
+  dot.hidden = !n; dot.textContent = n;
+  $("fitlabel").classList.toggle("bad", n > 0);
   badge.classList.toggle("bad", n > 0);
   $("fitlabel").textContent = n ? tn("fit.bad", n) : t("fit.ok");
-  if(!$("fitpop").hidden) renderFitPop();
+  if(panel === "fit") renderFitPop();
 }
 function renderFitPop(){
   const pop = $("fitpop"); pop.textContent = "";
@@ -1184,8 +1196,7 @@ function fixWithAI(){
   design({keep:true, ask:`Fix only these layout problems and keep every other piece exactly where it is:\n- ${lines.join("\n- ")}\nThe room is ${W} m by ${L} m.`});
 }
 function setFitPop(open){
-  $("fitpop").hidden = !open; $("fitbadge").setAttribute("aria-expanded", String(open));
-  if(open){ renderFitPop(); const f = $("fitpop").querySelector("button"); if(f) f.focus(); }
+  if(open) setPanel("fit"); else if(panel === "fit") setPanel(null);
 }
 function updateSelectionBox(){
   if(selBox){ scene.remove(selBox); selBox.geometry.dispose(); selBox.material.dispose(); selBox = null; }
@@ -1420,7 +1431,7 @@ function endDrag(e){
   }
   if(drag && drag.op){
     if(!drag.moved){ history.pop(); $("undo").disabled = history.length === 0; }
-    else { buildRoom(); save(); if(!openPop.hidden) renderOpenPop(); setStatus(t("st.openMoved", {name: openingName(drag.op)})); }
+    else { buildRoom(); save(); if(panel === "room") renderOpenPop(); setStatus(t("st.openMoved", {name: openingName(drag.op)})); }
     drag = null; controls.enabled = true; down = null;
     return;
   }
@@ -1439,6 +1450,7 @@ stage.addEventListener("pointercancel", () => { if(drag){ drag = null; controls.
 /* ---------- Editing ---------- */
 function select(id){
   selectedId = id; updateSelectionBox(); renderSel(); renderList();
+  if(id && panel !== "furniture" && !walk) setPanel("furniture");
 }
 function selected(){ return state.items.find(i => i.id === selectedId); }
 function rotateSel(step=90){
@@ -1469,7 +1481,7 @@ function renderStats(){
   $("area").textContent = area.toFixed(1) + " m²";
   $("tapechip").textContent = t("stats.area", {a: area.toFixed(1), p: Math.round(used/area*100)});
   $("count").textContent = tn("pieces", state.items.length);
-  $("drawerbtn").textContent = t("btn.furniture", {n: state.items.length});
+  $("furncount").textContent = state.items.length;
 }
 function renderList(){
   const ul = $("items"); ul.textContent = "";
@@ -1590,7 +1602,7 @@ const cartEl = $("cart");
 let cartOpen = false, ordered = false;
 function renderCart(){
   const groups = cartGroups(), tot = cartTotals(groups), n = state.items.length;
-  $("cartbtn").textContent = t("btn.cart", {v: won(tot.sub)});
+  $("cartrailsum").textContent = won(tot.sub);
   renderBudget();
   if(!cartOpen || ordered) return;
   $("cartsub").textContent = n ? tn("cart.sub", n) : t("cart.subEmpty");
@@ -1634,10 +1646,8 @@ function removeFromRoom(id){
   syncItems(); renderAll(); save();
 }
 function setCart(open){
-  cartOpen = open; cartEl.classList.toggle("closed", !open);
-  $("cartbtn").setAttribute("aria-expanded", String(open));
-  if(!open && ordered) showCartView();
-  if(open) renderCart();
+  if(open) setPanel("cart");
+  else if(panel === "cart") setPanel(null);
 }
 function showCartView(){
   ordered = false; $("cartview").hidden = false; $("orderview").hidden = true;
@@ -1659,8 +1669,7 @@ function checkout(){
   $("checkout").hidden = true; $("backtocart").hidden = false;
   $("cartsub").textContent = t("cart.demoSub");
 }
-$("cartbtn").onclick = () => setCart(!cartOpen);
-$("cartclose").onclick = () => setCart(false);
+
 $("checkout").onclick = checkout;
 $("backtocart").onclick = showCartView;
 
@@ -1755,10 +1764,10 @@ function setFloorPop(open){
   if(open){ renderFloorPop(); floorPop.querySelector("button").focus(); }
 }
 floorBtn.onclick = () => setFloorPop(floorPop.hidden);
-$("fitbadge").onclick = () => setFitPop($("fitpop").hidden);
+
 
 // Doors and windows panel
-const openPop = $("openpop"), openBtn = $("openbtn");
+const openPop = $("openpop");
 function openingName(o){
   const same = openings().filter(x => x.kind === o.kind);
   return t(o.kind === "door" ? "open.door" : "open.window", {n: same.indexOf(o) + 1});
@@ -1826,15 +1835,8 @@ function renderOpenPop(){
   const hint = document.createElement("p"); hint.className = "openhint"; hint.textContent = t("open.hint");
   openPop.append(add, hint);
 }
-function setOpenPop(open){
-  openPop.hidden = !open; openBtn.setAttribute("aria-expanded", String(open));
-  if(open){ renderOpenPop(); const f = openPop.querySelector("select, input, button"); if(f) f.focus(); }
-}
-openBtn.onclick = () => setOpenPop(openPop.hidden);
-document.addEventListener("pointerdown", e => { if(!openPop.hidden && !e.target.closest(".openwrap")) setOpenPop(false); });
-openPop.addEventListener("keydown", e => { if(e.key === "Escape"){ e.stopPropagation(); setOpenPop(false); openBtn.focus(); } });
-document.addEventListener("pointerdown", e => { if(!$("fitpop").hidden && !e.target.closest(".fitwrap")) setFitPop(false); });
-$("fitpop").addEventListener("keydown", e => { if(e.key === "Escape"){ e.stopPropagation(); setFitPop(false); $("fitbadge").focus(); } });
+function setOpenPop(open){ if(open) setPanel("room"); }
+
 document.addEventListener("pointerdown", e => { if(!floorPop.hidden && !e.target.closest(".floorcol")) setFloorPop(false); });
 floorPop.addEventListener("keydown", e => { if(e.key === "Escape"){ e.stopPropagation(); setFloorPop(false); floorBtn.focus(); } });
 
@@ -1872,7 +1874,7 @@ const aiClient = {
   }
 };
 const samplePromise = Promise.resolve(aiClient);
-samplePromise.then(sp => { aiReady = !!sp; if(!$("fitpop").hidden) renderFitPop(); });
+samplePromise.then(sp => { aiReady = !!sp; if(panel === "fit") renderFitPop(); });
 let ctl = null;
 
 // Notes written by Claude follow the chosen language: translated once per language, then saved with the room
@@ -1972,7 +1974,12 @@ function setBusy(on, text){
   $("busy").hidden = !on; $("go").disabled = on;
   if(text) $("busytext").textContent = text;
 }
-function setStatus(t, err){ const s = $("status"); s.textContent = t || ""; s.className = "status" + (err ? " err" : ""); }
+let statusTimer = null;
+function setStatus(text, err){
+  const el = $("status"); el.textContent = text || ""; el.className = "status" + (err ? " err" : "") + (text ? " on" : "");
+  clearTimeout(statusTimer);
+  if(text) statusTimer = setTimeout(() => el.classList.remove("on"), err ? 12000 : 6000);
+}
 
 const ERR_CODES = ["rate_limited","refused","invalid_json","not_signed_in","network","server_error"];
 let lastErrGuest = false;
@@ -2067,13 +2074,26 @@ $("putback").onclick = () => {
 $("del").onclick = deleteSel;
 $("dup").onclick = dupSel;
 $("v3d").onclick = view3d;
-const app = $("app"), drawer = $("drawer");
-function setDrawer(open){
-  app.classList.toggle("open", open); drawer.classList.toggle("closed", !open);
-  $("drawerbtn").setAttribute("aria-expanded", String(open));
+const app = $("app");
+// The tool rail opens one panel at a time; clicking the open one again closes it
+let panel = null;
+const PANEL_TITLES = {design:"nav.designTitle", furniture:"items.title", room:"room.aria", fit:"fit.title", cart:"cart.title"};
+function setPanel(name){
+  if(name === panel) return;
+  if(panel === "cart" && ordered) showCartView();
+  panel = name;
+  $("panel").hidden = !name;
+  for(const p of document.querySelectorAll("#panel .pane")) p.hidden = p.dataset.pane !== name;
+  for(const b of document.querySelectorAll("#rail .railbtn")) b.setAttribute("aria-pressed", String(b.dataset.panel === name));
+  cartOpen = name === "cart";
+  if(name) $("paneltitle").textContent = t(PANEL_TITLES[name]);
+  if(name === "cart") renderCart();
+  if(name === "fit") renderFitPop();
+  if(name === "room") renderOpenPop();
 }
-$("drawerbtn").onclick = () => setDrawer(!app.classList.contains("open"));
-setDrawer(matchMedia("(min-width: 1100px)").matches);
+for(const b of document.querySelectorAll("#rail .railbtn")) b.addEventListener("click", () => setPanel(panel === b.dataset.panel ? null : b.dataset.panel));
+$("panelclose").onclick = () => setPanel(null);
+setPanel(matchMedia("(min-width: 861px)").matches ? "design" : null);
 new ResizeObserver(() => app.style.setProperty("--top-h", $("topbar").offsetHeight + "px")).observe($("topbar"));
 // Hide every panel so only the room shows; the drawer and cart keep their open/closed state underneath
 const showBtn = $("showbtn");
@@ -2323,7 +2343,8 @@ function showRoomData(data){
   try{ localStorage.setItem("roomize.v1", snapshot()); }catch(e){}
   selectedId = null; buildRoom(); syncItems(); renderAll(); view3d();
 }
-function rememberRoom(){ try{ localStorage.setItem(roomKey(), currentRoom.id); }catch(e){} }
+function rememberRoom(){ try{ localStorage.setItem(roomKey(), currentRoom.id); }catch(e){} renderRoomName(); }
+function renderRoomName(){ $("roomnametext").textContent = currentRoom ? currentRoom.name : t("rooms.first"); }
 async function openStartRoom(){
   const {data: list, error} = await sb.from("rooms").select("id, name, updated_at").order("updated_at", {ascending:false});
   if(error) return;
@@ -2378,16 +2399,20 @@ async function loadRoomRows(){
   if(error){ roomsMsg(t("rooms.failed"), true); return false; }
   roomRows = data; return true;
 }
+const newCard = $("roomsnew");
 function renderRoomsPage(){
   const acct = session && session.kind === "account" && sb && authUser;
-  $("roomsguest").hidden = !!acct; $("roomgrid").hidden = !acct; $("roomsnew").hidden = !acct; $("roomscount").hidden = !acct;
-  if(!acct) return;
-  const full = roomRows.length >= MAX_ROOMS;
-  $("roomscount").textContent = t("rooms.count", {n: roomRows.length, max: MAX_ROOMS}) + (full ? " · " + t("rooms.full", {max: MAX_ROOMS}) : "");
-  $("roomsnew").disabled = full;
+  $("l-rooms").textContent = acct ? t("home.hi", {name: session.name}) : t("home.hiGuest");
+  $("homeout").textContent = acct ? t("who.signout") : t("who.login");
+  $("roomsguest").hidden = !!acct; $("roomscount").hidden = !acct;
+  const full = acct && roomRows.length >= MAX_ROOMS;
+  if(acct) $("roomscount").textContent = t("rooms.count", {n: roomRows.length, max: MAX_ROOMS}) + (full ? " · " + t("rooms.full", {max: MAX_ROOMS}) : "");
+  newCard.disabled = full; newCard.hidden = !acct;
   const grid = $("roomgrid"); grid.textContent = "";
-  for(const r of roomRows){
-    const cur = currentRoom && r.id === currentRoom.id, data = cur ? JSON.parse(snapshot()) : (r.data || {});
+  // guests have the one room in this browser
+  const rows = acct ? roomRows : [{id: "guest", name: t("rooms.first"), updated_at: new Date().toISOString()}];
+  for(const r of rows){
+    const cur = !acct || (currentRoom && r.id === currentRoom.id), data = cur ? JSON.parse(snapshot()) : (r.data || {});
     const card = document.createElement("article"); card.className = "rcard" + (cur ? " current" : "");
     const body = document.createElement("div"); body.className = "rbody";
     const head = document.createElement("div"); head.className = "rname";
@@ -2398,15 +2423,19 @@ function renderRoomsPage(){
     meta.textContent = t("rooms.meta", {w: toShown(+room.w || 3.6), l: toShown(+room.l || 4.2), u: cmMode() ? "cm" : "m", n, price: won(roomTotal(data))});
     const when = document.createElement("p"); when.className = "rmeta";
     when.textContent = t("rooms.edited", {date: new Date(r.updated_at).toLocaleDateString(lang() === "ko" ? "ko-KR" : "en-GB", {year:"numeric", month:"short", day:"numeric"})});
+    when.hidden = !acct;
     const btns = document.createElement("div"); btns.className = "btnrow";
     const mk = (label, cls, fn, disabled) => { const b = document.createElement("button"); b.type = "button"; b.className = "btn small" + (cls ? " " + cls : ""); b.textContent = label; b.disabled = !!disabled; b.onclick = fn; btns.append(b); return b; };
-    mk(t("rooms.open"), "go", () => openRoom(r), cur);
-    mk(t("rooms.rename"), "", () => startRename(card, r));
-    mk(t("rooms.duplicate"), "", () => duplicateRoom(r), full);
-    mk(t("rooms.delete"), "danger", () => confirmDelete(card, r));
+    mk(t("rooms.open"), "go", () => cur ? closeRooms() : openRoom(r));
+    if(acct){
+      mk(t("rooms.rename"), "", () => startRename(card, r));
+      mk(t("rooms.duplicate"), "", () => duplicateRoom(r), full);
+      mk(t("rooms.delete"), "danger", () => confirmDelete(card, r));
+    }
     body.append(head, meta, when, btns);
     card.append(planCanvas(data), body); grid.append(card);
   }
+  grid.prepend(newCard);
 }
 function startRename(card, r){
   const head = card.querySelector(".rname"); if(card.querySelector(".rename")) return;
@@ -2422,7 +2451,7 @@ function startRename(card, r){
     if(roomRows.some(x => x.id !== r.id && x.name === name)){ roomsMsg(t("rooms.nameTaken"), true); return; }
     const {error} = await sb.from("rooms").update({name}).eq("id", r.id);
     if(error){ roomsMsg(t("rooms.failed"), true); return; }
-    r.name = name; if(currentRoom && currentRoom.id === r.id) currentRoom.name = name;
+    r.name = name; if(currentRoom && currentRoom.id === r.id){ currentRoom.name = name; renderRoomName(); }
     roomsMsg(""); renderRoomsPage();
   };
 }
@@ -2466,25 +2495,30 @@ async function duplicateRoom(r){
   if(error){ roomsMsg(t("rooms.failed"), true); return; }
   roomRows.unshift(row); roomsMsg(""); renderRoomsPage();
 }
-async function newRoom(stay){
-  if(roomRows.length >= MAX_ROOMS) return;
+async function newRoom(stay, opts){
+  opts = opts || {};
+  if(roomRows.length >= MAX_ROOMS) return false;
   await flushCloud();
   // a fresh room from the room defaults in Settings
   Object.assign(state.room, JSON.parse(JSON.stringify(settings.room))); state.budget = settings.budget;
   state.room.openings = cleanOpenings(state.room.openings, state.room);
   applyDesign(preset("study"), true);
-  const name = uniqueName(t("rooms.newName"), new Set(roomRows.map(x => x.name)));
+  if(opts.empty) state.items = [];
+  const name = uniqueName(opts.name || t("rooms.newName"), new Set(roomRows.map(x => x.name)));
   currentRoom = {id: crypto.randomUUID(), name}; rememberRoom();
   showRoomData(JSON.parse(snapshot()));
   await writeRoom();
   roomRows.unshift({id: currentRoom.id, name, data: JSON.parse(snapshot()), updated_at: new Date().toISOString()});
   setStatus(t("st.roomNew", {name}));
   if(!stay) closeRooms();
+  return true;
 }
 async function openRooms(){
-  setCart(false); select(null);
+  setCart(false); select(null); exitWalk();
   roomsPage.hidden = false; roomsPage.scrollTop = 0;
-  document.body.classList.add("locked"); setHash("rooms");
+  document.body.classList.add("locked"); setHash("home");
+  $("roomsback").hidden = !revealed;
+  $("homemsg").textContent = ""; markHomeBudget();
   $("l-rooms").focus({preventScroll:true});
   roomsMsg(""); roomRows = [];
   if(session && session.kind === "account" && sb && authUser){
@@ -2493,15 +2527,44 @@ async function openRooms(){
     if(await loadRoomRows()) renderRoomsPage();
   } else renderRoomsPage();
 }
+// The first time the editor shows after logging in, the room builds itself
+let revealed = false;
 function closeRooms(){
   roomsPage.hidden = true; document.body.classList.remove("locked");
   if(session) setHash("room");
+  if(!revealed){ revealed = true; revealRoom(); }
 }
+
+// Home: describe a room and Design makes a new room and starts designing it
+let homeBudget = 0; // "No limit" until a chip is picked
+function markHomeBudget(){ for(const c of $("homebudget").querySelectorAll(".chip")) c.setAttribute("aria-pressed", String(+c.dataset.v === homeBudget)); }
+$("homebudget").addEventListener("click", e => { const b = e.target.closest(".chip"); if(b){ homeBudget = +b.dataset.v; markHomeBudget(); } });
+$("homechips").addEventListener("click", e => { const b = e.target.closest(".chip"); if(b){ $("homeprompt").value = b.textContent; $("homeprompt").focus(); } });
+$("homeprompt").addEventListener("keydown", e => { if(e.key === "Enter" && (e.metaKey || e.ctrlKey)){ e.preventDefault(); homeDesign(); } });
+async function homeDesign(){
+  const ask = $("homeprompt").value.trim().replace(/\s+/g, " ");
+  if(!ask){ $("homemsg").className = "setmsg err"; $("homemsg").textContent = t("home.needPrompt"); $("homeprompt").focus(); return; }
+  const acct = session && session.kind === "account" && sb && authUser;
+  if(acct){
+    if(roomRows.length >= MAX_ROOMS){ $("homemsg").className = "setmsg err"; $("homemsg").textContent = t("rooms.full", {max: MAX_ROOMS}); return; }
+    const name = ask.length > 32 ? ask.slice(0, 31).trimEnd() + "…" : ask;
+    if(!await newRoom(false, {name})) return;
+  } else closeRooms();
+  setBudget(homeBudget);
+  $("prompt").value = ask; $("keep").checked = false; $("homeprompt").value = "";
+  setPanel("design");
+  design({ask, keep:false});
+}
+$("homego").onclick = homeDesign;
+$("homeset").onclick = () => openSettings();
+$("homeout").onclick = () => { roomsPage.hidden = true; $("signout").onclick(); };
 $("roomsbtn").onclick = openRooms;
+$("homebtn").onclick = openRooms;
+$("roomname").onclick = openRooms;
 $("roomsback").onclick = () => { closeRooms(); $("whobtn").focus(); };
-$("roomsnew").onclick = () => newRoom(false);
-$("roomslogin").onclick = async () => { closeRooms(); await signOutAccount(); session = null; $("who").hidden = true; showPage("login"); };
-roomsPage.addEventListener("keydown", e => { if(e.key === "Escape" && !e.target.closest(".rename")){ closeRooms(); $("whobtn").focus(); } });
+$("roomsnew").onclick = () => newRoom(false, {empty:true});
+$("roomslogin").onclick = async () => { roomsPage.hidden = true; await signOutAccount(); session = null; revealed = false; $("who").hidden = true; showPage("login"); };
+roomsPage.addEventListener("keydown", e => { if(e.key === "Escape" && revealed && !e.target.closest(".rename")){ closeRooms(); $("whobtn").focus(); } });
 
 function enterRoom(kind, name, warn){
   session = {kind, name};
@@ -2513,18 +2576,17 @@ function enterRoom(kind, name, warn){
   auth.classList.add("leaving");
   setTimeout(() => { if(session) auth.hidden = true; }, 450);
   document.body.classList.remove("locked");
-  setHash("room");
   renderWho();
-  revealRoom();
+  homeBudget = 0;
+  openRooms();
   if(warn) setStatus(warn, true);
-  else if(kind === "account") setStatus(`${t("st.welcome", {name})} ${loaded ? t("st.resume") : t("st.describe")}`);
 }
 async function signOutAccount(){
   await flushCloud(); currentRoom = null;
   if(sb && session && session.kind === "account"){ try{ await sb.auth.signOut(); }catch(e){} }
   authUser = null; me = null; profile = null;
 }
-$("signout").onclick = async () => { await signOutAccount(); session = null; $("who").hidden = true; setCart(false); select(null); showPage("login"); };
+$("signout").onclick = async () => { await signOutAccount(); session = null; revealed = false; $("who").hidden = true; setCart(false); select(null); showPage("login"); };
 function renderWho(){
   const acct = session && session.kind === "account";
   $("who").hidden = !session;
@@ -2553,6 +2615,8 @@ let lastQuality = settings.quality;
 // Switch every piece of text to the chosen language; status lines already shown stay as they were
 function applyLang(){
   applyLangDom(); renderAddOptions(); renderAll(); renderCart(); renderWho(); renderAuth(); renderFit();
+  if(panel) $("paneltitle").textContent = t(PANEL_TITLES[panel]);
+  if(typeof renderRoomName === "function") renderRoomName();
   if(!$("pg-signup").hidden) prepSignup();
 }
 function setLang(l){
@@ -2618,11 +2682,13 @@ function openSettings(){
   $("l-settings").focus({preventScroll:true});
 }
 function closeSettings(){
-  setPage.hidden = true; document.body.classList.remove("locked");
+  setPage.hidden = true;
+  if(!roomsPage.hidden){ setHash("home"); renderRoomsPage(); return; }
+  document.body.classList.remove("locked");
   if(session) setHash("room");
 }
 $("setbtn").onclick = openSettings;
-$("setback").onclick = () => { closeSettings(); $("whobtn").focus(); };
+$("setback").onclick = () => { const home = !roomsPage.hidden; closeSettings(); (home ? $("homeset") : $("whobtn")).focus(); };
 setPage.addEventListener("keydown", e => { if(e.key === "Escape"){ closeSettings(); $("whobtn").focus(); } });
 
 // Appearance, units and quality apply at once
