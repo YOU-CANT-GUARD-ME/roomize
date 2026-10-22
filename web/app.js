@@ -255,7 +255,14 @@ en:{
  "err.not_signed_in":"Your session ended. Log in again, or continue as a guest, to design with AI.","err.network":"Couldn't reach Roomize. Check your connection and try again.","err.server_error":"Something went wrong on our side. Try again in a moment.",
  "err.limitGuest":"You've used your 3 free AI designs. Log in or create an account to keep designing.","err.limitDaily":"You've reached today's AI design limit. It resets tomorrow.",
  "auth.offline":"Roomize can't reach its server right now. You can still continue as a guest.","auth.email":"Email","auth.password":"Password","auth.loginBtn":"Log in",
- "auth.pwHelp":"At least 8 characters.","auth.badLogin":"That email and password don't match. Try again.","auth.unconfirmed":"Confirm your email first: open the link we sent you.",
+ "auth.pwHelp":"At least 8 characters.","auth.forgot":"Forgot password?","auth.forgotTitle":"Reset your password",
+ "auth.forgotSub":"Enter your account's email and we'll send you a link to choose a new password.","auth.forgotBtn":"Send reset link",
+ "auth.forgotDone":"If an account uses that email, a reset link is on its way. Open it on this device to choose a new password.","auth.remembered":"Remembered it?",
+ "auth.badEmail":"Enter a valid email address.","auth.tooMany":"Too many reset emails were sent. Wait a few minutes, then try again.",
+ "auth.linkExpired":"That reset link has expired or was already used. Send yourself a new one.","auth.resetTitle":"Choose a new password",
+ "auth.resetSub":"For {email}. You'll be logged in once it's saved.","auth.newPassword":"New password","auth.confirmPassword":"Type it again",
+ "auth.resetBtn":"Save new password","auth.pwMismatch":"The two passwords don't match.","auth.pwSame":"Pick a password that's different from your old one.",
+ "st.pwChanged":"Your password is changed.","auth.badLogin":"That email and password don't match. Try again.","auth.unconfirmed":"Confirm your email first: open the link we sent you.",
  "auth.taken":"An account with this email already exists. Log in instead.","auth.weakPassword":"Use a valid email and a password of at least 8 characters.","auth.failed":"That didn't work. Try again in a moment.",
  "auth.fillBoth":"Enter your email and password.","auth.checkEmail":"Check your email. The link in it confirms your account and logs you in.",
  "set.viaEmail":"Logged in as {email}",
@@ -350,7 +357,14 @@ ko:{
  "err.not_signed_in":"로그인이 끝났어요. AI로 디자인하려면 다시 로그인하거나 게스트로 계속하세요.","err.network":"Roomize에 연결하지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.","err.server_error":"서버에 문제가 생겼어요. 잠시 후 다시 시도해 주세요.",
  "err.limitGuest":"무료 AI 디자인 3회를 모두 사용했어요. 계속하려면 로그인하거나 계정을 만들어 주세요.","err.limitDaily":"오늘의 AI 디자인 한도에 도달했어요. 내일 다시 사용할 수 있어요.",
  "auth.offline":"지금은 Roomize 서버에 연결할 수 없어요. 게스트로는 계속할 수 있어요.","auth.email":"이메일","auth.password":"비밀번호","auth.loginBtn":"로그인",
- "auth.pwHelp":"8자 이상 입력해 주세요.","auth.badLogin":"이메일 또는 비밀번호가 맞지 않아요. 다시 시도해 주세요.","auth.unconfirmed":"먼저 이메일 인증을 해 주세요. 보내 드린 메일의 링크를 눌러 주세요.",
+ "auth.pwHelp":"8자 이상 입력해 주세요.","auth.forgot":"비밀번호를 잊으셨나요?","auth.forgotTitle":"비밀번호 재설정",
+ "auth.forgotSub":"계정 이메일을 입력하면 새 비밀번호를 정할 수 있는 링크를 보내 드려요.","auth.forgotBtn":"재설정 링크 보내기",
+ "auth.forgotDone":"이 이메일로 가입된 계정이 있다면 재설정 링크를 보냈어요. 이 기기에서 링크를 열어 새 비밀번호를 정해 주세요.","auth.remembered":"비밀번호가 기억나셨나요?",
+ "auth.badEmail":"올바른 이메일 주소를 입력해 주세요.","auth.tooMany":"재설정 메일을 너무 많이 보냈어요. 몇 분 뒤에 다시 시도해 주세요.",
+ "auth.linkExpired":"재설정 링크가 만료되었거나 이미 사용되었어요. 새 링크를 받아 주세요.","auth.resetTitle":"새 비밀번호 정하기",
+ "auth.resetSub":"{email} 계정이에요. 저장하면 바로 로그인돼요.","auth.newPassword":"새 비밀번호","auth.confirmPassword":"한 번 더 입력",
+ "auth.resetBtn":"새 비밀번호 저장","auth.pwMismatch":"두 비밀번호가 서로 달라요.","auth.pwSame":"예전과 다른 비밀번호를 정해 주세요.",
+ "st.pwChanged":"비밀번호를 바꿨어요.","auth.badLogin":"이메일 또는 비밀번호가 맞지 않아요. 다시 시도해 주세요.","auth.unconfirmed":"먼저 이메일 인증을 해 주세요. 보내 드린 메일의 링크를 눌러 주세요.",
  "auth.taken":"이미 가입된 이메일이에요. 로그인해 주세요.","auth.weakPassword":"올바른 이메일과 8자 이상의 비밀번호를 입력해 주세요.","auth.failed":"처리하지 못했어요. 잠시 후 다시 시도해 주세요.",
  "auth.fillBoth":"이메일과 비밀번호를 입력해 주세요.","auth.checkEmail":"메일함을 확인해 주세요. 메일의 링크를 누르면 계정이 인증되고 로그인돼요.",
  "set.viaEmail":"{email}(으)로 로그인됨",
@@ -2211,17 +2225,23 @@ function revealRoom(){
   };
 }
 
-function setHash(h){ try{ history.replaceState(null, "", "#" + h); }catch(e){ try{ location.hash = h; }catch(_){} } }
+const linkHash = location.hash, recoveryLink = /type=recovery/.test(linkHash), linkError = /error_code=/.test(linkHash);
+function setHash(h){
+  // leave the reset link's tokens in place until Supabase has read them
+  if(/access_token=/.test(location.hash) && !sb) return;
+  try{ history.replaceState(null, "", "#" + h); }catch(e){ try{ location.hash = h; }catch(_){} }
+}
+const AUTH_PAGES = ["login", "signup", "forgot", "reset"];
 function showPage(name){
   auth.hidden = false; auth.classList.remove("leaving");
   document.body.classList.add("locked");
-  $("pg-login").hidden = name !== "login";
-  $("pg-signup").hidden = name !== "signup";
+  for(const p of AUTH_PAGES) $("pg-" + p).hidden = name !== p;
   setHash(name);
   if(!reduced){ sketch.classList.remove("play"); void sketch.getBoundingClientRect(); sketch.classList.add("play"); }
   if(name === "signup") prepSignup();
+  if(name === "forgot") prepForgot();
   setTimeout(() => {
-    const first = name === "signup" ? $("dispname") : $("loginemail");
+    const first = {signup: $("dispname"), forgot: $("forgotemail"), reset: $("resetpw")}[name] || $("loginemail");
     if(first && !first.disabled) first.focus();
   }, 60);
 }
@@ -2229,7 +2249,8 @@ auth.addEventListener("click", e => {
   const a = e.target.closest("a[data-go]"); if(!a) return;
   e.preventDefault(); showPage(a.dataset.go);
 });
-window.addEventListener("hashchange", () => { if(!session) showPage(location.hash === "#signup" ? "signup" : "login"); });
+const pageFromHash = () => ({"#signup": "signup", "#forgot": "forgot"})[location.hash] || "login";
+window.addEventListener("hashchange", () => { if(!session && !resetting && !/access_token=/.test(location.hash)) showPage(pageFromHash()); });
 
 // Accounts: Supabase handles email and guest (anonymous) sign-in; profiles and rooms live in its database
 let sb = null, authUser = null, me = null, profile = null, session = null, accountChecked = false;
@@ -2255,6 +2276,8 @@ async function loadAccount(user){
     sb = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey);
     const {data} = await sb.auth.getSession();
     accountChecked = true;
+    if(recoveryLink && data.session){ renderAuth(); startReset(data.session.user); return; }
+    if(linkError && !data.session){ renderAuth(); showPage("forgot"); $("forgoterr").textContent = t("auth.linkExpired"); return; }
     if(data.session && !data.session.user.is_anonymous){
       await loadAccount(data.session.user);
       enterRoom("account", profile.displayName);
@@ -2268,7 +2291,7 @@ async function loadAccount(user){
 })();
 function renderAuth(){
   const ready = !!sb;
-  for(const b of auth.querySelectorAll("#loginbtn, #signupbtn")) b.disabled = !ready;
+  for(const b of auth.querySelectorAll("#loginbtn, #signupbtn, #forgotbtn")) b.disabled = !ready;
 }
 function prepSignup(){
   $("signuperr").textContent = "";
@@ -2309,6 +2332,47 @@ $("signupform").addEventListener("submit", async e => {
   if(data.session){ await loadAccount(data.user); enterRoom("account", profile.displayName); return; }
   // email confirmation is on: the link in the email signs them in
   $("signupform").hidden = true; $("signupdone").hidden = false;
+});
+// Forgot password: Supabase emails a link back to this page, which then asks for a new password
+function prepForgot(){
+  $("forgoterr").textContent = "";
+  $("forgotdone").hidden = true; $("forgotform").hidden = false;
+  if(!$("forgotemail").value) $("forgotemail").value = $("loginemail").value.trim();
+}
+$("forgotform").addEventListener("submit", async e => {
+  e.preventDefault();
+  if(!sb) return;
+  const email = $("forgotemail").value.trim();
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){ $("forgoterr").textContent = t("auth.badEmail"); return; }
+  const btn = $("forgotbtn"); btn.disabled = true; $("forgoterr").textContent = "";
+  const {error} = await sb.auth.resetPasswordForEmail(email, {redirectTo: location.origin + location.pathname});
+  btn.disabled = false;
+  // say the same thing whether or not the account exists, so the page can't be used to find out who has one
+  if(error && /rate limit|security purposes|too many/i.test(error.message || "")){ $("forgoterr").textContent = t("auth.tooMany"); return; }
+  if(error){ $("forgoterr").textContent = t("auth.failed"); return; }
+  $("forgotform").hidden = true; $("forgotdone").hidden = false;
+});
+let resetting = null;
+function startReset(user){
+  resetting = user;
+  $("resetsub").textContent = t("auth.resetSub", {email: user.email || ""});
+  $("reseterr").textContent = ""; $("resetpw").value = $("resetpw2").value = "";
+  showPage("reset");
+}
+$("resetform").addEventListener("submit", async e => {
+  e.preventDefault();
+  if(!sb || !resetting) return;
+  const pw = $("resetpw").value, pw2 = $("resetpw2").value;
+  if(pw.length < 8){ $("reseterr").textContent = t("auth.pwHelp"); return; }
+  if(pw !== pw2){ $("reseterr").textContent = t("auth.pwMismatch"); return; }
+  const btn = $("resetbtn"); btn.disabled = true; $("reseterr").textContent = "";
+  const {data, error} = await sb.auth.updateUser({password: pw});
+  btn.disabled = false;
+  if(error){ $("reseterr").textContent = /different from the old|same.*password/i.test(error.message || "") ? t("auth.pwSame") : /session|expired|jwt/i.test(error.message || "") ? t("auth.linkExpired") : t("auth.failed"); return; }
+  resetting = null; $("resetpw").value = $("resetpw2").value = "";
+  await loadAccount(data.user);
+  enterRoom("account", profile.displayName);
+  setStatus(t("st.pwChanged"));
 });
 for(const g of auth.querySelectorAll(".guestbtn")) g.onclick = async () => {
   // guests get an anonymous Supabase session so the server can count their 3 free AI designs
@@ -2400,10 +2464,14 @@ async function loadRoomRows(){
   roomRows = data; return true;
 }
 const newCard = $("roomsnew");
-function renderRoomsPage(){
-  const acct = session && session.kind === "account" && sb && authUser;
+function renderHomeHead(){
+  const acct = session && session.kind === "account";
   $("l-rooms").textContent = acct ? t("home.hi", {name: session.name}) : t("home.hiGuest");
   $("homeout").textContent = acct ? t("who.signout") : t("who.login");
+}
+function renderRoomsPage(){
+  const acct = session && session.kind === "account" && sb && authUser;
+  renderHomeHead();
   $("roomsguest").hidden = !!acct; $("roomscount").hidden = !acct;
   const full = acct && roomRows.length >= MAX_ROOMS;
   if(acct) $("roomscount").textContent = t("rooms.count", {n: roomRows.length, max: MAX_ROOMS}) + (full ? " · " + t("rooms.full", {max: MAX_ROOMS}) : "");
@@ -2518,7 +2586,7 @@ async function openRooms(){
   roomsPage.hidden = false; roomsPage.scrollTop = 0;
   document.body.classList.add("locked"); setHash("home");
   $("roomsback").hidden = !revealed;
-  $("homemsg").textContent = ""; markHomeBudget();
+  $("homemsg").textContent = ""; markHomeBudget(); renderHomeHead();
   $("l-rooms").focus({preventScroll:true});
   roomsMsg(""); roomRows = [];
   if(session && session.kind === "account" && sb && authUser){
@@ -2775,5 +2843,5 @@ $("clearyes").onclick = () => {
 };
 
 applySettings(false);
-showPage(location.hash === "#signup" ? "signup" : "login");
+showPage(recoveryLink ? "login" : pageFromHash());
 })();

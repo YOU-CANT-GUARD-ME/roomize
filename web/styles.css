@@ -512,3 +512,7 @@ body.locked{overflow:hidden}
 @media (max-width: 600px){ .homehero h1{font-size:30px} .homerow #homego{width:100%;margin-left:0} .home .sethead .right .btn{padding:6px 10px;font-size:13px} }
 .homebody .setmsg:empty{display:none}
 @media (max-width: 600px){ .rcard.newcard{min-height:84px;flex-direction:row} .rcard.newcard .plus{font-size:26px} }
+
+/* Forgot password */
+.pwhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.forgotlink{font-size:13px;font-weight:700;color:var(--olive);text-underline-offset:3px}

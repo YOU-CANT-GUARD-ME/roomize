@@ -239,7 +239,10 @@
       <p class="sub" id="loginsub" data-i18n="auth.loginSub">Log in with your email to keep your rooms on any device.</p>
       <form id="loginform" class="authform" novalidate>
         <div class="fieldset"><label for="loginemail" data-i18n="auth.email">Email</label><input id="loginemail" type="email" autocomplete="email" required></div>
-        <div class="fieldset"><label for="loginpw" data-i18n="auth.password">Password</label><input id="loginpw" type="password" autocomplete="current-password" required></div>
+        <div class="fieldset">
+          <div class="pwhead"><label for="loginpw" data-i18n="auth.password">Password</label><a href="#forgot" data-go="forgot" class="forgotlink" data-i18n="auth.forgot">Forgot password?</a></div>
+          <input id="loginpw" type="password" autocomplete="current-password" required>
+        </div>
         <p class="ferr" id="loginerr" role="alert"></p>
         <button class="btn go" id="loginbtn" type="submit" disabled data-i18n="auth.loginBtn">Log in</button>
       </form>
@@ -275,6 +278,46 @@
       <div class="or" data-i18n="auth.or">or</div>
       <button class="btn guestbtn" type="button" data-i18n="auth.guest">Continue as guest</button>
       <p class="switch"><span data-i18n="auth.have">Already have an account?</span> <a href="#login" data-go="login" data-i18n="auth.login">Log in</a></p>
+    </section>
+
+    <section class="form" id="pg-forgot" aria-labelledby="l-forgot" hidden>
+      <div class="logo"><svg width="34" height="34" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6.4 7.4 C13 6.8 22 6.9 29.5 6.6 C29.7 14 29.6 22 29.9 29.4 L20 29.6"/>
+            <path d="M12.2 29.8 L6.3 29.7 C6.6 22 6.2 14.5 6.4 7.4"/>
+            <path d="M20 29.6 L20 22.1"/>
+            <path d="M20 22.1 A7.6 7.6 0 0 0 12.4 29.7" stroke-width="1.4" stroke-dasharray="1.6 2.2"/>
+            <path d="M6.5 17.2 C10 17 13 17.1 15.6 16.9 L15.7 12.4"/>
+          </svg><span>Roomize</span></div>
+      <h2 id="l-forgot" data-i18n="auth.forgotTitle">Reset your password</h2>
+      <p class="sub" data-i18n="auth.forgotSub">Enter your account's email and we'll send you a link to choose a new password.</p>
+      <form id="forgotform" class="authform" novalidate>
+        <div class="fieldset"><label for="forgotemail" data-i18n="auth.email">Email</label><input id="forgotemail" type="email" autocomplete="email" required></div>
+        <p class="ferr" id="forgoterr" role="alert"></p>
+        <button class="btn go" id="forgotbtn" type="submit" disabled data-i18n="auth.forgotBtn">Send reset link</button>
+      </form>
+      <p class="checkmail" id="forgotdone" hidden data-i18n="auth.forgotDone">If an account uses that email, a reset link is on its way. Open it on this device to choose a new password.</p>
+      <p class="switch"><span data-i18n="auth.remembered">Remembered it?</span> <a href="#login" data-go="login" data-i18n="auth.login">Log in</a></p>
+    </section>
+
+    <section class="form" id="pg-reset" aria-labelledby="l-reset" hidden>
+      <div class="logo"><svg width="34" height="34" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6.4 7.4 C13 6.8 22 6.9 29.5 6.6 C29.7 14 29.6 22 29.9 29.4 L20 29.6"/>
+            <path d="M12.2 29.8 L6.3 29.7 C6.6 22 6.2 14.5 6.4 7.4"/>
+            <path d="M20 29.6 L20 22.1"/>
+            <path d="M20 22.1 A7.6 7.6 0 0 0 12.4 29.7" stroke-width="1.4" stroke-dasharray="1.6 2.2"/>
+            <path d="M6.5 17.2 C10 17 13 17.1 15.6 16.9 L15.7 12.4"/>
+          </svg><span>Roomize</span></div>
+      <h2 id="l-reset" data-i18n="auth.resetTitle">Choose a new password</h2>
+      <p class="sub" id="resetsub"></p>
+      <form id="resetform" class="authform" novalidate>
+        <div class="fieldset">
+          <label for="resetpw" data-i18n="auth.newPassword">New password</label><input id="resetpw" type="password" autocomplete="new-password" minlength="8" required>
+          <span class="help" data-i18n="auth.pwHelp">At least 8 characters.</span>
+        </div>
+        <div class="fieldset"><label for="resetpw2" data-i18n="auth.confirmPassword">Type it again</label><input id="resetpw2" type="password" autocomplete="new-password" minlength="8" required></div>
+        <p class="ferr" id="reseterr" role="alert"></p>
+        <button class="btn go" id="resetbtn" type="submit" data-i18n="auth.resetBtn">Save new password</button>
+      </form>
     </section>
   </div>
 </div>

@@ -28,6 +28,8 @@ Describe a room, see it in 3D at real size, furnish it on budget. Built for 자�
    - Email: on.
    - Anonymous sign-ins: on (for guests).
 3. **Supabase → Authentication → URL Configuration:** set the Site URL to your Vercel address and add it to Redirect URLs.
+   - Password reset links come back to this address, so it must be listed.
+   - Supabase's built-in email only sends to your project's team members and a few emails an hour. For real users, add your own SMTP (for example Resend) under **Authentication → Emails → SMTP Settings**.
 4. **Anthropic Console:** create an API key and add some credit.
 5. **Vercel:** import the GitHub repository, then add the environment variables from `.env.example`.
 
