@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Roomize</title>
+<meta name="description" content="원하는 방을 말하면, 실제 크기의 3D 방과 예산 안의 가구 장바구니가 완성됩니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Caveat:wght@500;700&family=Nunito:wght@400;600;700;800&family=Gowun+Dodum&family=Gaegu:wght@400;700&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app open" id="app">
+  <main class="stage" id="stage"></main>
+
+  <header class="topbar" id="topbar">
+    <div class="tb-left">
+    <div class="brand card">
+      <svg width="34" height="34" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M6.4 7.4 C13 6.8 22 6.9 29.5 6.6 C29.7 14 29.6 22 29.9 29.4 L20 29.6"/>
+        <path d="M12.2 29.8 L6.3 29.7 C6.6 22 6.2 14.5 6.4 7.4"/>
+        <path d="M20 29.6 L20 22.1"/>
+        <path d="M20 22.1 A7.6 7.6 0 0 0 12.4 29.7" stroke-width="1.4" stroke-dasharray="1.6 2.2"/>
+        <path d="M6.5 17.2 C10 17 13 17.1 15.6 16.9 L15.7 12.4"/>
+      </svg>
+      <div>
+        <h1>Roomize</h1>
+        <p data-i18n="brand.tag">describe a room, then rearrange it</p>
+      </div>
+    </div>
+      <div class="tb-row">
+        <button class="btn" id="drawerbtn" type="button" aria-controls="drawer" aria-expanded="true">Furniture</button>
+        <button class="btn" id="cartbtn" type="button" aria-controls="cart" aria-expanded="false">Cart</button>
+      </div>
+    </div>
+
+    <section class="roomcard card" aria-label="Your room" data-i18n-aria="room.aria">
+      <div class="dims">
+        <label for="rw"><span><span data-i18n="room.w">width</span> <i class="unit">m</i></span><input id="rw" type="number" min="2" max="10" step="0.1" value="3.6"></label>
+        <span class="x" aria-hidden="true">×</span>
+        <label for="rl"><span><span data-i18n="room.l">length</span> <i class="unit">m</i></span><input id="rl" type="number" min="2" max="10" step="0.1" value="4.2"></label>
+        <span class="x" aria-hidden="true">×</span>
+        <label for="rh"><span><span data-i18n="room.h">height</span> <i class="unit">m</i></span><input id="rh" type="number" min="2.1" max="4" step="0.1" value="2.5"></label>
+      </div>
+      <div class="finish">
+        <label for="wallc"><span data-i18n="room.walls">Walls</span> <input id="wallc" type="color" value="#dfe5dc"></label>
+        <label for="floort"><span data-i18n="room.floor">Floor</span>
+          <select id="floort">
+            <option value="wood_light" data-i18n="floor.wood_light">Light wood</option>
+            <option value="wood_dark" data-i18n="floor.wood_dark">Dark wood</option>
+            <option value="concrete" data-i18n="floor.concrete">Concrete</option>
+            <option value="carpet" data-i18n="floor.carpet">Carpet</option>
+          </select>
+        </label>
+        <div class="openwrap">
+          <button class="btn small" id="openbtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="openpop" data-i18n="open.btn">Doors &amp; windows</button>
+          <div class="openpop card" id="openpop" hidden></div>
+        </div>
+        <div class="floorcol">
+          <button class="floorbtn" id="floorcbtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="floorpop" title="Floor colour" data-i18n-title="room.floorColor" data-i18n-aria="room.floorColor"></button>
+          <div class="floorpop card" id="floorpop" hidden></div>
+        </div>
+      </div>
+      <span class="sum" id="tapechip">15.1 m²</span>
+      <div class="fitwrap">
+        <button class="fitbadge" id="fitbadge" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="fitpop"><span class="fitdot" aria-hidden="true"></span><span id="fitlabel">Room fits</span></button>
+        <div class="fitpop card" id="fitpop" hidden></div>
+      </div>
+      <div class="meter" id="meter" hidden aria-live="polite">
+        <div class="mtext"><span class="mt"></span><span class="ml"></span></div>
+        <div class="bar"><i class="mf"></i></div>
+      </div>
+    </section>
+
+    <div class="tb-right">
+      <div class="tb-row">
+        <div class="viewseg" role="group" aria-label="View" data-i18n-aria="btn.viewAria">
+          <button id="v3d" type="button" aria-pressed="true" data-i18n="btn.v3d">3D view</button>
+          <button id="vtop" type="button" aria-pressed="false" data-i18n="btn.vtop">Top view</button>
+          <button id="vwalk" type="button" aria-pressed="false" data-i18n="btn.vwalk">Walk in</button>
+        </div>
+        <button class="btn icon" id="hidebtn" type="button" title="Hide panels (H)" aria-label="Hide panels" data-i18n-title="btn.hideT" data-i18n-aria="btn.hide"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.9 17.9A10.4 10.4 0 0 1 12 19.5c-6 0-9.5-7.5-9.5-7.5a17.6 17.6 0 0 1 4.6-5.6"/><path d="M9.9 4.7A9.6 9.6 0 0 1 12 4.5c6 0 9.5 7.5 9.5 7.5a17.7 17.7 0 0 1-2.2 3.2"/><path d="M14.1 14.1A3 3 0 0 1 9.9 9.9"/><path d="M2 2l20 20"/></svg></button>
+        <div class="acct" id="who" hidden>
+          <button class="whobtn" id="whobtn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="whomenu">
+            <img id="whoimg" alt="" hidden><span class="init" id="whoinit" aria-hidden="true">G</span>
+            <span class="wn" id="whoname">Guest</span>
+            <svg class="caret" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2.5 4.5L6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <div class="menu card" id="whomenu" role="menu" hidden>
+            <button id="setbtn" type="button" role="menuitem"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span data-i18n="btn.settings">Settings</span></button>
+            <button id="signout" type="button" role="menuitem">Sign out</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <aside class="drawer card" id="drawer" aria-label="Furniture and notes" data-i18n-aria="drawer.aria">
+    <div class="note" aria-labelledby="l-notes">
+      <span id="l-notes" hidden>Designer notes</span>
+      <p class="design-name" id="dname"></p>
+      <ul class="tips" id="tips"></ul>
+    </div>
+
+    <section class="sec" aria-labelledby="l-items">
+      <div class="sechead"><h2 id="l-items" data-i18n="items.title">Furniture</h2><span id="count"></span></div>
+      <div class="addrow">
+        <label for="addtype" hidden data-i18n="items.addLabel">Piece to add</label>
+        <select id="addtype"></select>
+        <button class="btn small" id="add" type="button" data-i18n="btn.add">Add</button>
+      </div>
+      <ul class="items" id="items"></ul>
+    </section>
+
+    <p class="hint" data-i18n="hint">Drag a piece to move it. R rotates, Delete removes. Drag the floor to look around. H hides the panels.</p>
+    <span id="area" hidden></span>
+  </aside>
+
+  <section class="sel card" id="selpanel" hidden aria-live="polite">
+    <div>
+      <h3 id="selname">Desk</h3>
+      <div class="seldims" id="seldims"></div>
+    </div>
+    <div class="swatches" id="swatches"></div>
+    <div class="selbtns">
+      <button class="btn small" id="putback" type="button" title="Return this piece to where it was before your last move" data-i18n-title="sel.putbackT" data-i18n="sel.putback" hidden>Put back</button>
+      <button class="btn small" id="rot" type="button" data-i18n="sel.rot">Rotate 90°</button>
+      <button class="btn small" id="dup" type="button" data-i18n="sel.dup">Duplicate</button>
+      <button class="btn small danger" id="del" type="button" data-i18n="sel.del">Remove</button>
+    </div>
+  </section>
+
+  <aside class="cart card closed" id="cart" aria-labelledby="l-cart">
+    <div class="carthead">
+      <div>
+        <h2 id="l-cart" data-i18n="cart.title">Your cart</h2>
+        <p id="cartsub">everything in this room</p>
+      </div>
+      <button class="btn small" id="cartclose" type="button" data-i18n="btn.close">Close</button>
+    </div>
+    <div class="cartbody">
+      <div id="cartview">
+        <ul class="cartlist" id="cartlist"></ul>
+      </div>
+      <div class="order" id="orderview" hidden>
+        <div class="demo" data-i18n="cart.demo">Demo order. No payment taken.</div>
+        <h3 data-i18n="cart.thanks">Thanks, your room is on its way!</h3>
+        <div class="ono" id="orderno"></div>
+        <ul id="orderlist"></ul>
+      </div>
+    </div>
+    <div class="cartfoot">
+      <div class="meter" id="cmeter" hidden>
+        <div class="mtext"><span class="mt"></span><span class="ml"></span></div>
+        <div class="bar"><i class="mf"></i></div>
+      </div>
+      <div class="sumrow"><span data-i18n="cart.subtotal">Subtotal</span><span id="csub">₩0</span></div>
+      <div class="sumrow"><span id="cshiplabel">Delivery</span><span id="cship">₩0</span></div>
+      <div class="sumrow total"><span data-i18n="cart.total">Total</span><span id="ctotal">₩0</span></div>
+      <button class="btn fit" id="fitbtn2" type="button" hidden data-i18n="btn.fit">Fit my budget</button>
+      <button class="btn go" id="checkout" type="button" data-i18n="cart.checkout">Check out</button>
+      <button class="btn" id="backtocart" type="button" hidden data-i18n="cart.back">Back to cart</button>
+    </div>
+  </aside>
+
+  <div class="walkhud" id="walkhud" hidden>
+    <button class="btn" id="walkexit" type="button" data-i18n="walk.exit">Exit</button>
+    <p class="walkhint" id="walkhint"></p>
+    <canvas class="walkmap" id="walkmap" width="300" height="300" role="img" aria-label="Map of the room" data-i18n-aria="walk.map"></canvas>
+    <div class="joy" id="joy" aria-hidden="true"><i id="joyknob"></i></div>
+  </div>
+  <button class="btn showbtn" id="showbtn" type="button" title="Show panels (H or Esc)" data-i18n-title="btn.showT" hidden data-i18n="btn.show">Show panels</button>
+
+  <section class="ask" aria-labelledby="l-ask">
+    <div class="askcard card">
+      <div class="busy" id="busy" hidden>
+        <div class="pill"><span class="spin" aria-hidden="true"></span><span id="busytext">Designing your room…</span><button id="stop" type="button" data-i18n="btn.stop">Stop</button></div>
+      </div>
+      <label for="prompt" id="l-ask" hidden data-i18n="ask.label">Describe your room</label>
+      <div class="chips" id="chips">
+        <button class="chip" type="button" data-i18n="chip.1">Cozy study bedroom</button>
+        <button class="chip" type="button" data-i18n="chip.2">Gaming setup with a reading corner</button>
+        <button class="chip" type="button" data-i18n="chip.3">Minimal Japanese bedroom</button>
+        <button class="chip" type="button" data-i18n="chip.4">Small living room for movie nights</button>
+      </div>
+      <div class="budgetrow">
+        <label for="budget" data-i18n="budget.label">budget</label>
+        <div class="money"><span aria-hidden="true">₩</span><input id="budget" type="number" min="0" step="100000" inputmode="numeric" placeholder="No limit" data-i18n-ph="budget.none"></div>
+        <div class="chips" id="budgetpicks" role="group" aria-label="Quick budgets" data-i18n-aria="budget.aria">
+          <button class="chip" type="button" data-v="1000000">₩1,000,000</button>
+          <button class="chip" type="button" data-v="2000000">₩2,000,000</button>
+          <button class="chip" type="button" data-v="5000000">₩5,000,000</button>
+          <button class="chip" type="button" data-v="0" data-i18n="budget.none">No limit</button>
+        </div>
+      </div>
+      <textarea id="prompt" rows="2" data-i18n-ph="prompt.ph" placeholder="A cozy study bedroom with lots of plants, a big desk by the window, and warm lighting"></textarea>
+      <div class="askrow">
+        <label class="check" for="keep"><input id="keep" type="checkbox" checked> <span data-i18n="keep">Change the current layout instead of starting over</span></label>
+        <button class="btn" id="undo" type="button" disabled data-i18n="btn.undo">Undo</button>
+        <button class="btn fit" id="fitbtn" type="button" hidden data-i18n="btn.fit">Fit my budget</button>
+        <button class="btn go" id="go" type="button" data-i18n="btn.go">Design my room</button>
+      </div>
+      <div class="status" id="status" role="status"></div>
+    </div>
+  </section>
+</div>
+
+
+<div class="auth" id="auth">
+  <div class="art">
+    <svg class="sketch play" id="sketch" viewBox="0 0 420 340" aria-hidden="true">
+      <path class="ln" pathLength="1" style="--t:.8s" d="M120 290 L41 291 C40 200 41 110 40 30 C150 31 270 29 380 30 C381 120 379 210 380 290 L190 290"/>
+      <path class="ln" pathLength="1" style="--d:.6s" d="M190 290 L190 221"/>
+      <path class="ln thin" pathLength="1" style="--d:.7s" d="M190 221 A69 69 0 0 0 121 290"/>
+      <path class="ln" pathLength="1" style="--d:.7s" d="M150 24 L270 24 M150 36 L270 36"/>
+      <rect class="ln" pathLength="1" style="--d:.85s" x="46" y="70" width="150" height="96" rx="4"/>
+      <rect class="ln thin" pathLength="1" style="--d:1s" x="53" y="78" width="26" height="36" rx="5"/>
+      <rect class="ln thin" pathLength="1" style="--d:1.05s" x="53" y="122" width="26" height="36" rx="5"/>
+      <rect class="ln" pathLength="1" style="--d:1.05s" x="268" y="36" width="104" height="44" rx="3"/>
+      <circle class="ln" pathLength="1" style="--d:1.15s" cx="320" cy="104" r="16"/>
+      <rect class="ln" pathLength="1" style="--d:1.2s" x="332" y="190" width="42" height="94" rx="3"/>
+      <circle class="ln thin" pathLength="1" style="--d:1.25s" cx="358" cy="146" r="13"/>
+      <path class="ln thin" pathLength="1" style="--d:1.3s" d="M40 310 L380 310 M40 303 L40 317 M380 303 L380 317"/>
+      <text x="210" y="334" text-anchor="middle" style="--d:1.45s">3.6 m</text>
+      <text x="20" y="166" text-anchor="middle" transform="rotate(-90 20 166)" style="--d:1.5s">4.2 m</text>
+    </svg>
+    <p class="tagline" data-i18n="auth.tag">describe a room, see it in 3D, furnish it on budget</p>
+  </div>
+
+  <div class="panel">
+    <div class="langsw" role="group" aria-label="Language"><button type="button" class="linkbtn" data-lang="ko" lang="ko">한국어</button><span aria-hidden="true">·</span><button type="button" class="linkbtn" data-lang="en" lang="en">English</button></div>
+    <section class="form" id="pg-login" aria-labelledby="l-login">
+      <div class="logo"><svg width="34" height="34" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6.4 7.4 C13 6.8 22 6.9 29.5 6.6 C29.7 14 29.6 22 29.9 29.4 L20 29.6"/>
+            <path d="M12.2 29.8 L6.3 29.7 C6.6 22 6.2 14.5 6.4 7.4"/>
+            <path d="M20 29.6 L20 22.1"/>
+            <path d="M20 22.1 A7.6 7.6 0 0 0 12.4 29.7" stroke-width="1.4" stroke-dasharray="1.6 2.2"/>
+            <path d="M6.5 17.2 C10 17 13 17.1 15.6 16.9 L15.7 12.4"/>
+          </svg><span>Roomize</span></div>
+      <h2 id="l-login" data-i18n="auth.loginTitle">Log in to Roomize</h2>
+      <p class="sub" id="loginsub" data-i18n="auth.loginSub">Log in with Kakao or your email to keep your rooms on any device.</p>
+      <button class="btn kakaobtn" type="button" disabled><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3C6.48 3 2 6.48 2 10.78c0 2.77 1.86 5.2 4.66 6.58l-.95 3.48c-.08.3.26.54.52.37l4.13-2.73c.54.07 1.08.11 1.64.11 5.52 0 10-3.48 10-7.81C22 6.48 17.52 3 12 3z"/></svg><span data-i18n="auth.kakao">Continue with Kakao</span></button>
+      <div class="or" data-i18n="auth.or">or</div>
+      <form id="loginform" class="authform" novalidate>
+        <div class="fieldset"><label for="loginemail" data-i18n="auth.email">Email</label><input id="loginemail" type="email" autocomplete="email" required></div>
+        <div class="fieldset"><label for="loginpw" data-i18n="auth.password">Password</label><input id="loginpw" type="password" autocomplete="current-password" required></div>
+        <p class="ferr" id="loginerr" role="alert"></p>
+        <button class="btn go" id="loginbtn" type="submit" disabled data-i18n="auth.loginBtn">Log in</button>
+      </form>
+      <button class="btn guestbtn" type="button" data-i18n="auth.guest">Continue as guest</button>
+      <p class="switch"><span data-i18n="auth.new">New here?</span> <a href="#signup" data-go="signup" data-i18n="auth.create">Create an account</a></p>
+    </section>
+
+    <section class="form" id="pg-signup" aria-labelledby="l-signup" hidden>
+      <div class="logo"><svg width="34" height="34" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6.4 7.4 C13 6.8 22 6.9 29.5 6.6 C29.7 14 29.6 22 29.9 29.4 L20 29.6"/>
+            <path d="M12.2 29.8 L6.3 29.7 C6.6 22 6.2 14.5 6.4 7.4"/>
+            <path d="M20 29.6 L20 22.1"/>
+            <path d="M20 22.1 A7.6 7.6 0 0 0 12.4 29.7" stroke-width="1.4" stroke-dasharray="1.6 2.2"/>
+            <path d="M6.5 17.2 C10 17 13 17.1 15.6 16.9 L15.7 12.4"/>
+          </svg><span>Roomize</span></div>
+      <h2 id="l-signup" data-i18n="auth.signupTitle">Create your Roomize account</h2>
+      <p class="sub" data-i18n="auth.signupSub">Your rooms and settings are saved to your account, so they follow you to any device.</p>
+      <button class="btn kakaobtn" type="button" disabled><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3C6.48 3 2 6.48 2 10.78c0 2.77 1.86 5.2 4.66 6.58l-.95 3.48c-.08.3.26.54.52.37l4.13-2.73c.54.07 1.08.11 1.64.11 5.52 0 10-3.48 10-7.81C22 6.48 17.52 3 12 3z"/></svg><span data-i18n="auth.kakao">Continue with Kakao</span></button>
+      <div class="or" data-i18n="auth.or">or</div>
+      <form id="signupform" class="authform" novalidate>
+        <div class="fieldset">
+          <label for="dispname" data-i18n="auth.dispName">Display name</label>
+          <input id="dispname" type="text" maxlength="40" autocomplete="nickname" placeholder="What should Roomize call you?" data-i18n-ph="auth.dispPh">
+        </div>
+        <div class="fieldset"><label for="signupemail" data-i18n="auth.email">Email</label><input id="signupemail" type="email" autocomplete="email" required></div>
+        <div class="fieldset">
+          <label for="signuppw" data-i18n="auth.password">Password</label><input id="signuppw" type="password" autocomplete="new-password" minlength="8" required>
+          <span class="help" data-i18n="auth.pwHelp">At least 8 characters.</span>
+        </div>
+        <p class="ferr" id="signuperr" role="alert"></p>
+        <button class="btn go" id="signupbtn" type="submit" disabled data-i18n="auth.createBtn">Create account</button>
+      </form>
+      <p class="checkmail" id="signupdone" hidden data-i18n="auth.checkEmail">Check your email. The link in it confirms your account and logs you in.</p>
+      <button class="btn guestbtn" type="button" data-i18n="auth.guest">Continue as guest</button>
+      <p class="switch"><span data-i18n="auth.have">Already have an account?</span> <a href="#login" data-go="login" data-i18n="auth.login">Log in</a></p>
+    </section>
+  </div>
+</div>
+
+<div class="settings" id="settings" hidden>
+  <header class="sethead">
+    <div class="logo"><svg width="30" height="30" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M6.4 7.4 C13 6.8 22 6.9 29.5 6.6 C29.7 14 29.6 22 29.9 29.4 L20 29.6"/>
+        <path d="M12.2 29.8 L6.3 29.7 C6.6 22 6.2 14.5 6.4 7.4"/>
+        <path d="M20 29.6 L20 22.1"/>
+        <path d="M20 22.1 A7.6 7.6 0 0 0 12.4 29.7" stroke-width="1.4" stroke-dasharray="1.6 2.2"/>
+        <path d="M6.5 17.2 C10 17 13 17.1 15.6 16.9 L15.7 12.4"/>
+      </svg><span>Roomize</span></div>
+    <div class="right">
+      <span class="savedtag" id="savedtag" aria-live="polite" data-i18n="set.saved">saved</span>
+      <button class="btn" id="setback" type="button" data-i18n="set.back">Back to room</button>
+    </div>
+  </header>
+  <div class="setbody">
+    <h1 id="l-settings" tabindex="-1" data-i18n="set.title">Settings</h1>
+
+    <section class="setcard" aria-labelledby="h-profile">
+      <h2 id="h-profile" data-i18n="set.profile">Profile</h2>
+      <div id="prof-acct">
+        <div class="whoami"><img id="setavatar" alt="" hidden><span class="init" id="setinit" aria-hidden="true">R</span><div><strong id="setwho">Your name</strong><span id="setwhosub">Signed in with your Claude account</span></div></div>
+        <div class="setrow">
+          <form class="namefield" id="nameform" novalidate>
+            <label for="setname"><span data-i18n="auth.dispName">Display name</span><input id="setname" type="text" maxlength="40" autocomplete="nickname"></label>
+            <button class="btn" id="setnamebtn" type="submit" data-i18n="set.saveName">Save name</button>
+          </form>
+        </div>
+        <p class="setmsg" id="setnamemsg" role="status"></p>
+        <div class="setrow">
+          <div class="btnrow">
+            <button class="btn" id="setsignout" type="button" data-i18n="set.signOut">Sign out</button>
+            <button class="btn danger" id="setdel" type="button" data-i18n="set.delete">Delete profile</button>
+          </div>
+        </div>
+        <div class="confirm" id="delconfirm" hidden>
+          <p data-i18n="set.delText">This permanently deletes your Roomize profile and the settings saved with it. The room on this device stays.</p>
+          <div class="btnrow"><button class="btn danger solid" id="delyes" type="button" data-i18n="set.delete">Delete profile</button><button class="btn" id="delno" type="button" data-i18n="set.cancel">Cancel</button></div>
+        </div>
+      </div>
+      <div id="prof-guest" hidden>
+        <p class="lead" style="margin:0" data-i18n="set.guestText">You're using Roomize as a guest, so your settings are saved in this browser only.</p>
+        <div class="btnrow"><button class="btn go" id="setlogin" type="button" data-i18n="set.loginBtn">Log in or create a profile</button></div>
+      </div>
+    </section>
+
+    <section class="setcard" aria-labelledby="h-look">
+      <h2 id="h-look" data-i18n="set.look">Appearance</h2>
+      <div class="setrow">
+        <div class="lbl"><strong data-i18n="set.theme">Theme</strong><span data-i18n="set.themeSub">Match your device, or always use light or dark.</span></div>
+        <div class="seg" role="radiogroup" aria-label="Theme" data-i18n-aria="set.theme">
+          <label><input type="radio" name="theme" value="system"><span data-i18n="set.system">System</span></label>
+          <label><input type="radio" name="theme" value="light"><span data-i18n="set.light">Light</span></label>
+          <label><input type="radio" name="theme" value="dark"><span data-i18n="set.dark">Dark</span></label>
+        </div>
+      </div>
+      <div class="setrow">
+        <div class="lbl"><strong data-i18n="set.lang">Language</strong><span data-i18n="set.langSub">Buttons, messages and the AI's designer notes.</span></div>
+        <div class="seg" role="radiogroup" aria-label="Language" data-i18n-aria="set.lang">
+          <label><input type="radio" name="lang" value="ko"><span lang="ko">한국어</span></label>
+          <label><input type="radio" name="lang" value="en"><span lang="en">English</span></label>
+        </div>
+      </div>
+      <div class="setrow">
+        <label class="lbl" for="setgrid"><strong data-i18n="set.grid">Drafting grid</strong><span data-i18n="set.gridSub">Show the grid paper behind the room.</span></label>
+        <input class="toggle" type="checkbox" id="setgrid">
+      </div>
+    </section>
+
+    <section class="setcard" aria-labelledby="h-defaults">
+      <h2 id="h-defaults" data-i18n="set.defaults">Room defaults</h2>
+      <p class="lead" data-i18n="set.defaultsSub">Used for your first room and whenever you reset the room.</p>
+      <div class="defgrid">
+        <label for="defw"><span><span data-i18n="set.W">Width</span> <i class="unit">m</i></span><input id="defw" type="number"></label>
+        <label for="defl"><span><span data-i18n="set.L">Length</span> <i class="unit">m</i></span><input id="defl" type="number"></label>
+        <label for="defh"><span><span data-i18n="set.H">Height</span> <i class="unit">m</i></span><input id="defh" type="number"></label>
+        <label for="deffloor"><span data-i18n="room.floor">Floor</span>
+          <select id="deffloor">
+            <option value="wood_light" data-i18n="floor.wood_light">Light wood</option>
+            <option value="wood_dark" data-i18n="floor.wood_dark">Dark wood</option>
+            <option value="concrete" data-i18n="floor.concrete">Concrete</option>
+            <option value="carpet" data-i18n="floor.carpet">Carpet</option>
+          </select>
+        </label>
+        <label for="deffloorc"><span data-i18n="room.floorColor">Floor colour</span><input id="deffloorc" type="color"></label>
+        <label for="defwall"><span data-i18n="set.wall">Wall colour</span><input id="defwall" type="color"></label>
+
+        <label for="defbudget"><span data-i18n="set.budget">Budget (₩)</span><input id="defbudget" type="number" min="0" step="100000" inputmode="numeric" placeholder="No limit" data-i18n-ph="budget.none"></label>
+      </div>
+      <div class="setrow">
+        <div class="lbl"><strong data-i18n="set.openDef">Doors and windows</strong><span id="defopensub"></span></div>
+        <button class="btn" id="defopen" type="button" data-i18n="set.openDefBtn">Use this room's doors and windows</button>
+      </div>
+      <div class="setrow">
+        <div class="lbl"><strong data-i18n="set.units">Measurements</strong><span data-i18n="set.unitsSub">How sizes and positions are shown.</span></div>
+        <div class="seg" role="radiogroup" aria-label="Measurements" data-i18n-aria="set.units">
+          <label><input type="radio" name="units" value="m"><span data-i18n="set.m">Metres</span></label>
+          <label><input type="radio" name="units" value="cm"><span data-i18n="set.cm">Centimetres</span></label>
+        </div>
+      </div>
+    </section>
+
+    <section class="setcard" aria-labelledby="h-perf">
+      <h2 id="h-perf" data-i18n="set.perf">Performance and data</h2>
+      <div class="setrow">
+        <div class="lbl"><strong data-i18n="set.quality">3D quality</strong><span data-i18n="set.qualitySub">Low turns off shadows and real furniture models, for slower phones.</span></div>
+        <div class="seg" role="radiogroup" aria-label="3D quality" data-i18n-aria="set.quality">
+          <label><input type="radio" name="quality" value="high"><span data-i18n="set.high">High</span></label>
+          <label><input type="radio" name="quality" value="low"><span data-i18n="set.low">Low</span></label>
+        </div>
+      </div>
+      <div class="setrow">
+        <div class="lbl"><strong data-i18n="set.reset">Reset room</strong><span data-i18n="set.resetSub">Start again from the example room, using your room defaults.</span></div>
+        <button class="btn" id="setreset" type="button" data-i18n="set.reset">Reset room</button>
+      </div>
+      <div class="confirm" id="resetconfirm" hidden>
+        <p data-i18n="set.resetText">Your current furniture will be replaced. You can still press Undo in the room afterwards.</p>
+        <div class="btnrow"><button class="btn danger solid" id="resetyes" type="button" data-i18n="set.reset">Reset room</button><button class="btn" id="resetno" type="button" data-i18n="set.cancel">Cancel</button></div>
+      </div>
+      <div class="setrow">
+        <div class="lbl"><strong data-i18n="set.clear">Clear saved data</strong><span data-i18n="set.clearSub">Removes the room and settings saved in this browser. Your profile is kept.</span></div>
+        <button class="btn danger" id="setclear" type="button" data-i18n="set.clearBtn">Clear data</button>
+      </div>
+      <div class="confirm" id="clearconfirm" hidden>
+        <p data-i18n="set.clearText">This can't be undone. Your room, undo history and settings in this browser will be erased.</p>
+        <div class="btnrow"><button class="btn danger solid" id="clearyes" type="button" data-i18n="set.clearBtn">Clear data</button><button class="btn" id="clearno" type="button" data-i18n="set.cancel">Cancel</button></div>
+      </div>
+      <p class="setmsg" id="datamsg" role="status"></p>
+    </section>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/geometries/RoundedBoxGeometry.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/environments/RoomEnvironment.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="app.js"></script>
+</body>
+</html>

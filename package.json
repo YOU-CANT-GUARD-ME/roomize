@@ -1,0 +1,14 @@
+{
+  "name": "roomize",
+  "private": true,
+  "type": "module",
+  "description": "Roomize: describe a room, see it in 3D at real size, furnish it on budget.",
+  "scripts": {
+    "dev": "vercel dev",
+    "build": "mkdir -p web/models && cp -R models/. web/models/"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "latest",
+    "@supabase/supabase-js": "^2"
+  }
+}

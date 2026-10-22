@@ -1,0 +1,9 @@
+node_modules/
+.env
+.env.local
+.vercel/
+web/models/
+.DS_Store
+
+# Competition proposal: keep it off GitHub
+*.pdf
