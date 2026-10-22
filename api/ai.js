@@ -51,6 +51,8 @@ export default async function handler(req, res) {
     if (final.stop_reason === "refusal") res.write("\n[[ROOMIZE_ERROR:refused]]");
     else if (final.stop_reason === "max_tokens") res.write("\n[[ROOMIZE_ERROR:invalid_json]]");
   } catch (err) {
+    // Record why Claude failed (shows in Vercel → Logs). Never logs the API key or the user's prompt.
+    console.error("ai request failed", { task, model: MODEL, status: err?.status, type: err?.error?.error?.type || err?.name, message: err?.error?.error?.message || err?.message });
     if (err instanceof Anthropic.RateLimitError) res.write("\n[[ROOMIZE_ERROR:rate_limited]]");
     else if (!(err instanceof Anthropic.APIUserAbortError)) res.write("\n[[ROOMIZE_ERROR:server_error]]");
   }
