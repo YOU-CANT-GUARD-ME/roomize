@@ -89,6 +89,7 @@
           </button>
           <div class="menu card" id="whomenu" role="menu" hidden>
             <button id="setbtn" type="button" role="menuitem"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span data-i18n="btn.settings">Settings</span></button>
+            <button id="roomsbtn" type="button" role="menuitem"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span data-i18n="rooms.menu">My rooms</span></button>
             <button id="signout" type="button" role="menuitem">Sign out</button>
           </div>
         </div>
@@ -279,6 +280,34 @@
       <button class="btn guestbtn" type="button" data-i18n="auth.guest">Continue as guest</button>
       <p class="switch"><span data-i18n="auth.have">Already have an account?</span> <a href="#login" data-go="login" data-i18n="auth.login">Log in</a></p>
     </section>
+  </div>
+</div>
+
+<div class="settings" id="roomspage" hidden>
+  <header class="sethead">
+    <div class="logo"><svg width="30" height="30" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M6.4 7.4 C13 6.8 22 6.9 29.5 6.6 C29.7 14 29.6 22 29.9 29.4 L20 29.6"/>
+        <path d="M12.2 29.8 L6.3 29.7 C6.6 22 6.2 14.5 6.4 7.4"/>
+        <path d="M20 29.6 L20 22.1"/>
+        <path d="M20 22.1 A7.6 7.6 0 0 0 12.4 29.7" stroke-width="1.4" stroke-dasharray="1.6 2.2"/>
+        <path d="M6.5 17.2 C10 17 13 17.1 15.6 16.9 L15.7 12.4"/>
+      </svg><span>Roomize</span></div>
+    <div class="right"><button class="btn" id="roomsback" type="button" data-i18n="set.back">Back to room</button></div>
+  </header>
+  <div class="setbody">
+    <div class="roomshead">
+      <div>
+        <h1 id="l-rooms" tabindex="-1" data-i18n="rooms.title">My rooms</h1>
+        <p class="lead" id="roomscount"></p>
+      </div>
+      <button class="btn go" id="roomsnew" type="button" data-i18n="rooms.new">+ New room</button>
+    </div>
+    <p class="setmsg" id="roomsmsg" role="status"></p>
+    <div class="roomgrid" id="roomgrid"></div>
+    <div class="setcard" id="roomsguest" hidden>
+      <p class="lead" style="margin:0" data-i18n="rooms.guest">My rooms keeps several rooms in your account. Log in or create an account to use it.</p>
+      <div class="btnrow"><button class="btn go" id="roomslogin" type="button" data-i18n="set.loginBtn">Log in or create an account</button></div>
+    </div>
   </div>
 </div>
 

@@ -259,6 +259,12 @@ en:{
  "auth.taken":"An account with this email already exists. Log in instead.","auth.weakPassword":"Use a valid email and a password of at least 8 characters.","auth.failed":"That didn't work. Try again in a moment.",
  "auth.fillBoth":"Enter your email and password.","auth.checkEmail":"Check your email. The link in it confirms your account and logs you in.",
  "set.viaEmail":"Logged in as {email}",
+ "rooms.menu":"My rooms","rooms.title":"My rooms","rooms.count":"{n} of {max} rooms","rooms.new":"+ New room","rooms.first":"My room","rooms.newName":"New room",
+ "rooms.copy":"{name} (copy)","rooms.current":"Current","rooms.open":"Open","rooms.rename":"Rename","rooms.duplicate":"Duplicate","rooms.delete":"Delete","rooms.save":"Save",
+ "rooms.delText":"Delete \u201c{name}\u201d? This can't be undone.","rooms.meta":"{w} \u00d7 {l} {u} \u00b7 {n} pieces \u00b7 {price}","rooms.edited":"Edited {date}",
+ "rooms.full":"You can keep up to {max} rooms. Delete one to make space.","rooms.guest":"My rooms keeps several rooms in your account. Log in or create an account to use it.",
+ "rooms.loading":"Loading your rooms\u2026","rooms.failed":"Couldn't load or save your rooms. Check your connection and try again.","rooms.nameTaken":"You already have a room with that name.",
+ "rooms.nameEmpty":"Give the room a name.","st.roomOpened":"Opened \u201c{name}\u201d.","st.roomNew":"Started \u201c{name}\u201d.",
  "err.not_granted":"Roomize needs your permission to use Claude. Using a built-in layout instead.","err.sampling_disabled":"Claude isn't available on this account. Using a built-in layout instead.",
  "err.rate_limited":"Too many designs in a short time. Wait a minute and try again.","err.session_expired":"Your session expired. Sign in again to design with AI.",
  "err.refused":"Claude couldn't design that. Try describing the room differently.","err.invalid_json":"The design came back incomplete. Press Design my room to try again.",
@@ -343,6 +349,12 @@ ko:{
  "auth.taken":"이미 가입된 이메일이에요. 로그인해 주세요.","auth.weakPassword":"올바른 이메일과 8자 이상의 비밀번호를 입력해 주세요.","auth.failed":"처리하지 못했어요. 잠시 후 다시 시도해 주세요.",
  "auth.fillBoth":"이메일과 비밀번호를 입력해 주세요.","auth.checkEmail":"메일함을 확인해 주세요. 메일의 링크를 누르면 계정이 인증되고 로그인돼요.",
  "set.viaEmail":"{email}(으)로 로그인됨",
+ "rooms.menu":"내 방 목록","rooms.title":"내 방 목록","rooms.count":"방 {n}개 / 최대 {max}개","rooms.new":"+ 새 방","rooms.first":"내 방","rooms.newName":"새 방",
+ "rooms.copy":"{name} (사본)","rooms.current":"현재 방","rooms.open":"열기","rooms.rename":"이름 바꾸기","rooms.duplicate":"복제","rooms.delete":"삭제","rooms.save":"저장",
+ "rooms.delText":"\u2018{name}\u2019을(를) 삭제할까요? 되돌릴 수 없어요.","rooms.meta":"{w} \u00d7 {l} {u} \u00b7 가구 {n}개 \u00b7 {price}","rooms.edited":"{date} 수정",
+ "rooms.full":"방은 최대 {max}개까지 저장할 수 있어요. 하나를 삭제하면 새로 만들 수 있어요.","rooms.guest":"계정에 여러 방을 저장하려면 로그인하거나 계정을 만들어 주세요.",
+ "rooms.loading":"방 목록을 불러오는 중\u2026","rooms.failed":"방을 불러오거나 저장하지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.","rooms.nameTaken":"같은 이름의 방이 이미 있어요.",
+ "rooms.nameEmpty":"방 이름을 입력해 주세요.","st.roomOpened":"\u2018{name}\u2019을(를) 열었어요.","st.roomNew":"\u2018{name}\u2019을(를) 시작했어요.",
  "err.not_granted":"Roomize가 Claude를 사용하려면 권한이 필요해요. 대신 기본 배치를 보여 드릴게요.","err.sampling_disabled":"이 계정에서는 Claude를 사용할 수 없어요. 대신 기본 배치를 보여 드릴게요.",
  "err.rate_limited":"짧은 시간에 너무 많이 요청했어요. 1분 뒤에 다시 시도해 주세요.","err.session_expired":"세션이 만료됐어요. AI로 디자인하려면 다시 로그인해 주세요.",
  "err.refused":"Claude가 이 요청을 디자인하지 못했어요. 방을 다르게 설명해 보세요.","err.invalid_json":"디자인이 불완전하게 왔어요. '내 방 디자인하기'를 다시 눌러 주세요.",
@@ -2214,13 +2226,8 @@ async function loadAccount(user){
   const name = (data && data.display_name) || meta.display_name || meta.name || meta.full_name || meta.nickname || (user.email || "Roomize").split("@")[0];
   profile = {displayName: name.slice(0, 40), settings: data && data.settings && Object.keys(data.settings).length ? data.settings : null};
   me = {name: profile.displayName, avatarUrl: meta.avatar_url || meta.picture || null, via: viaOf(user), email: user.email || ""};
-  // the account's saved room replaces the one in this browser
-  const {data: room} = await sb.from("rooms").select("data").eq("name", "current").maybeSingle();
-  if(room && room.data && Array.isArray(room.data.items)){
-    restore(JSON.stringify(room.data)); loaded = true;
-    try{ localStorage.setItem("roomize.v1", snapshot()); }catch(e){}
-    selectedId = null; buildRoom(); syncItems(); renderAll();
-  }
+  // open the room this browser had open last, or the most recently edited one
+  await openStartRoom();
 }
 (async () => {
   try{
@@ -2294,15 +2301,207 @@ for(const g of auth.querySelectorAll(".guestbtn")) g.onclick = async () => {
   enterRoom("guest", "Guest");
 };
 
-// The account's room is saved to the database a moment after each change
-let cloudTimer = null;
-function saveCloud(){
-  if(!sb || !authUser || !session || session.kind !== "account") return;
-  clearTimeout(cloudTimer);
-  cloudTimer = setTimeout(() => {
-    sb.from("rooms").upsert({user_id: authUser.id, name: "current", data: JSON.parse(snapshot()), updated_at: new Date().toISOString()}, {onConflict: "user_id,name"}).then(() => {}, () => {});
-  }, 1500);
+/* ---------- Rooms in the account ---------- */
+// The open room is saved to the database a moment after each change; an account keeps up to MAX_ROOMS rooms.
+const MAX_ROOMS = 20;
+let cloudTimer = null, currentRoom = null; // {id, name}
+const roomKey = () => "roomize.room." + (authUser ? authUser.id : "");
+const uniqueName = (base, taken) => { if(!taken.has(base)) return base; let i = 2; while(taken.has(`${base} (${i})`)) i++; return `${base} (${i})`; };
+function writeRoom(){
+  if(!sb || !authUser || !currentRoom) return Promise.resolve();
+  return sb.from("rooms").upsert({id: currentRoom.id, user_id: authUser.id, name: currentRoom.name, data: JSON.parse(snapshot()), updated_at: new Date().toISOString()}).then(() => {}, () => {});
 }
+function saveCloud(){
+  if(!sb || !authUser || !currentRoom) return;
+  clearTimeout(cloudTimer);
+  cloudTimer = setTimeout(writeRoom, 1500);
+}
+function flushCloud(){ if(!cloudTimer) return Promise.resolve(); clearTimeout(cloudTimer); cloudTimer = null; return writeRoom(); }
+function showRoomData(data){
+  restore(JSON.stringify(data)); loaded = true;
+  history.length = 0; $("undo").disabled = true;
+  try{ localStorage.setItem("roomize.v1", snapshot()); }catch(e){}
+  selectedId = null; buildRoom(); syncItems(); renderAll(); view3d();
+}
+function rememberRoom(){ try{ localStorage.setItem(roomKey(), currentRoom.id); }catch(e){} }
+async function openStartRoom(){
+  const {data: list, error} = await sb.from("rooms").select("id, name, updated_at").order("updated_at", {ascending:false});
+  if(error) return;
+  // rooms saved before My rooms existed were all called "current"
+  const taken = new Set(list.map(r => r.name));
+  for(const r of list.filter(r => r.name === "current")){
+    const nm = uniqueName(t("rooms.first"), taken); taken.add(nm);
+    await sb.from("rooms").update({name: nm}).eq("id", r.id); r.name = nm;
+  }
+  if(!list.length){
+    currentRoom = {id: crypto.randomUUID(), name: t("rooms.first")};
+    rememberRoom(); await writeRoom(); return;
+  }
+  let remembered = null; try{ remembered = localStorage.getItem(roomKey()); }catch(e){}
+  const pick = list.find(r => r.id === remembered) || list[0];
+  const {data: row} = await sb.from("rooms").select("data").eq("id", pick.id).maybeSingle();
+  currentRoom = {id: pick.id, name: pick.name}; rememberRoom();
+  if(row && row.data && Array.isArray(row.data.items)) showRoomData(row.data);
+}
+
+// My rooms page
+const roomsPage = $("roomspage");
+let roomRows = [];
+function planCanvas(data){
+  const cv = document.createElement("canvas"); cv.width = 460; cv.height = 300;
+  const x = cv.getContext("2d"), room = data.room || {}, W = +room.w || 3.6, L = +room.l || 4.2;
+  const sc = Math.min((cv.width - 60)/W, (cv.height - 50)/L), ox = (cv.width - W*sc)/2, oz = (cv.height - L*sc)/2;
+  const cs = getComputedStyle(document.documentElement), ink = cs.getPropertyValue("--ink").trim(), muted = cs.getPropertyValue("--muted").trim(), terra = cs.getPropertyValue("--terra").trim();
+  x.fillStyle = cs.getPropertyValue("--paper").trim(); x.fillRect(ox, oz, W*sc, L*sc);
+  x.globalAlpha = 0.55;
+  for(const it of (data.items || [])){
+    if(!CATALOG[it.type] || it.type === "rug" || CATALOG[it.type].wall) continue;
+    const O = obbOf(it); x.fillStyle = it.color || muted;
+    x.save(); x.translate(ox + O.x*sc, oz + O.z*sc); x.rotate(-it.rot*Math.PI/180); x.fillRect(-O.hx*sc, -O.hz*sc, O.hx*2*sc, O.hz*2*sc); x.restore();
+  }
+  x.globalAlpha = 1; x.lineWidth = 5; x.strokeStyle = ink; x.strokeRect(ox, oz, W*sc, L*sc);
+  for(const o of cleanOpenings(room.openings, {w:W, l:L, h:+room.h || 2.5})){
+    x.strokeStyle = o.kind === "door" ? terra : "#6fa8dc"; x.lineWidth = 7; x.beginPath();
+    const a = o.pos - o.w/2, b = o.pos + o.w/2;
+    if(o.wall === "back" || o.wall === "front"){ const zz = o.wall === "back" ? oz : oz + L*sc; x.moveTo(ox + a*sc, zz); x.lineTo(ox + b*sc, zz); }
+    else { const xx = o.wall === "left" ? ox : ox + W*sc; x.moveTo(xx, oz + a*sc); x.lineTo(xx, oz + b*sc); }
+    x.stroke();
+  }
+  return cv;
+}
+function roomTotal(data){
+  return (data.items || []).reduce((s, it) => { if(!CATALOG[it.type]) return s; const f = footprint(it); return s + unitPrice(it.type, f.w, f.d); }, 0);
+}
+function roomsMsg(text, err){ const m = $("roomsmsg"); m.textContent = text || ""; m.className = "setmsg" + (err ? " err" : ""); }
+async function loadRoomRows(){
+  const {data, error} = await sb.from("rooms").select("id, name, data, updated_at").order("updated_at", {ascending:false});
+  if(error){ roomsMsg(t("rooms.failed"), true); return false; }
+  roomRows = data; return true;
+}
+function renderRoomsPage(){
+  const acct = session && session.kind === "account" && sb && authUser;
+  $("roomsguest").hidden = !!acct; $("roomgrid").hidden = !acct; $("roomsnew").hidden = !acct; $("roomscount").hidden = !acct;
+  if(!acct) return;
+  const full = roomRows.length >= MAX_ROOMS;
+  $("roomscount").textContent = t("rooms.count", {n: roomRows.length, max: MAX_ROOMS}) + (full ? " · " + t("rooms.full", {max: MAX_ROOMS}) : "");
+  $("roomsnew").disabled = full;
+  const grid = $("roomgrid"); grid.textContent = "";
+  for(const r of roomRows){
+    const cur = currentRoom && r.id === currentRoom.id, data = cur ? JSON.parse(snapshot()) : (r.data || {});
+    const card = document.createElement("article"); card.className = "rcard" + (cur ? " current" : "");
+    const body = document.createElement("div"); body.className = "rbody";
+    const head = document.createElement("div"); head.className = "rname";
+    const h = document.createElement("h3"); h.textContent = r.name; head.append(h);
+    if(cur){ const b = document.createElement("span"); b.className = "rbadge"; b.textContent = t("rooms.current"); head.append(b); }
+    const room = data.room || {}, n = (data.items || []).length;
+    const meta = document.createElement("p"); meta.className = "rmeta";
+    meta.textContent = t("rooms.meta", {w: toShown(+room.w || 3.6), l: toShown(+room.l || 4.2), u: cmMode() ? "cm" : "m", n, price: won(roomTotal(data))});
+    const when = document.createElement("p"); when.className = "rmeta";
+    when.textContent = t("rooms.edited", {date: new Date(r.updated_at).toLocaleDateString(lang() === "ko" ? "ko-KR" : "en-GB", {year:"numeric", month:"short", day:"numeric"})});
+    const btns = document.createElement("div"); btns.className = "btnrow";
+    const mk = (label, cls, fn, disabled) => { const b = document.createElement("button"); b.type = "button"; b.className = "btn small" + (cls ? " " + cls : ""); b.textContent = label; b.disabled = !!disabled; b.onclick = fn; btns.append(b); return b; };
+    mk(t("rooms.open"), "go", () => openRoom(r), cur);
+    mk(t("rooms.rename"), "", () => startRename(card, r));
+    mk(t("rooms.duplicate"), "", () => duplicateRoom(r), full);
+    mk(t("rooms.delete"), "danger", () => confirmDelete(card, r));
+    body.append(head, meta, when, btns);
+    card.append(planCanvas(data), body); grid.append(card);
+  }
+}
+function startRename(card, r){
+  const head = card.querySelector(".rname"); if(card.querySelector(".rename")) return;
+  const form = document.createElement("form"); form.className = "rename";
+  const inp = document.createElement("input"); inp.value = r.name; inp.maxLength = 60; inp.setAttribute("aria-label", t("rooms.rename"));
+  const ok = document.createElement("button"); ok.className = "btn small go"; ok.type = "submit"; ok.textContent = t("rooms.save");
+  const no = document.createElement("button"); no.className = "btn small"; no.type = "button"; no.textContent = t("set.cancel"); no.onclick = renderRoomsPage;
+  form.append(inp, ok, no); head.replaceWith(form); inp.focus(); inp.select();
+  form.onsubmit = async e => {
+    e.preventDefault();
+    const name = inp.value.trim().replace(/\s+/g, " ");
+    if(!name){ roomsMsg(t("rooms.nameEmpty"), true); return; }
+    if(roomRows.some(x => x.id !== r.id && x.name === name)){ roomsMsg(t("rooms.nameTaken"), true); return; }
+    const {error} = await sb.from("rooms").update({name}).eq("id", r.id);
+    if(error){ roomsMsg(t("rooms.failed"), true); return; }
+    r.name = name; if(currentRoom && currentRoom.id === r.id) currentRoom.name = name;
+    roomsMsg(""); renderRoomsPage();
+  };
+}
+function confirmDelete(card, r){
+  if(card.querySelector(".confirm")) return;
+  const box = document.createElement("div"); box.className = "confirm";
+  const p = document.createElement("p"); p.textContent = t("rooms.delText", {name: r.name});
+  const row = document.createElement("div"); row.className = "btnrow";
+  const yes = document.createElement("button"); yes.type = "button"; yes.className = "btn small danger solid"; yes.textContent = t("rooms.delete");
+  const no = document.createElement("button"); no.type = "button"; no.className = "btn small"; no.textContent = t("set.cancel"); no.onclick = () => box.remove();
+  row.append(yes, no); box.append(p, row); card.querySelector(".rbody").append(box); yes.focus();
+  yes.onclick = async () => {
+    const {error} = await sb.from("rooms").delete().eq("id", r.id);
+    if(error){ roomsMsg(t("rooms.failed"), true); return; }
+    roomRows = roomRows.filter(x => x.id !== r.id);
+    if(currentRoom && currentRoom.id === r.id){
+      // the open room was deleted: open the next one, or start a fresh room
+      clearTimeout(cloudTimer); cloudTimer = null;
+      if(roomRows.length) await openRoom(roomRows[0], true);
+      else await newRoom(true);
+    }
+    roomsMsg(""); renderRoomsPage();
+  };
+}
+async function openRoom(r, stay){
+  await flushCloud();
+  const {data, error} = await sb.from("rooms").select("data").eq("id", r.id).maybeSingle();
+  if(error || !data){ roomsMsg(t("rooms.failed"), true); return; }
+  currentRoom = {id: r.id, name: r.name}; rememberRoom();
+  showRoomData(data.data);
+  setStatus(t("st.roomOpened", {name: r.name}));
+  if(!stay) closeRooms();
+}
+async function duplicateRoom(r){
+  if(roomRows.length >= MAX_ROOMS) return;
+  await flushCloud();
+  const src = currentRoom && r.id === currentRoom.id ? JSON.parse(snapshot()) : r.data;
+  const name = uniqueName(t("rooms.copy", {name: r.name}), new Set(roomRows.map(x => x.name)));
+  const row = {id: crypto.randomUUID(), user_id: authUser.id, name, data: src, updated_at: new Date().toISOString()};
+  const {error} = await sb.from("rooms").insert(row);
+  if(error){ roomsMsg(t("rooms.failed"), true); return; }
+  roomRows.unshift(row); roomsMsg(""); renderRoomsPage();
+}
+async function newRoom(stay){
+  if(roomRows.length >= MAX_ROOMS) return;
+  await flushCloud();
+  // a fresh room from the room defaults in Settings
+  Object.assign(state.room, JSON.parse(JSON.stringify(settings.room))); state.budget = settings.budget;
+  state.room.openings = cleanOpenings(state.room.openings, state.room);
+  applyDesign(preset("study"), true);
+  const name = uniqueName(t("rooms.newName"), new Set(roomRows.map(x => x.name)));
+  currentRoom = {id: crypto.randomUUID(), name}; rememberRoom();
+  showRoomData(JSON.parse(snapshot()));
+  await writeRoom();
+  roomRows.unshift({id: currentRoom.id, name, data: JSON.parse(snapshot()), updated_at: new Date().toISOString()});
+  setStatus(t("st.roomNew", {name}));
+  if(!stay) closeRooms();
+}
+async function openRooms(){
+  setCart(false); select(null);
+  roomsPage.hidden = false; roomsPage.scrollTop = 0;
+  document.body.classList.add("locked"); setHash("rooms");
+  $("l-rooms").focus({preventScroll:true});
+  roomsMsg(""); roomRows = [];
+  if(session && session.kind === "account" && sb && authUser){
+    $("roomgrid").textContent = ""; $("roomscount").textContent = t("rooms.loading");
+    await flushCloud();
+    if(await loadRoomRows()) renderRoomsPage();
+  } else renderRoomsPage();
+}
+function closeRooms(){
+  roomsPage.hidden = true; document.body.classList.remove("locked");
+  if(session) setHash("room");
+}
+$("roomsbtn").onclick = openRooms;
+$("roomsback").onclick = () => { closeRooms(); $("whobtn").focus(); };
+$("roomsnew").onclick = () => newRoom(false);
+$("roomslogin").onclick = async () => { closeRooms(); await signOutAccount(); session = null; $("who").hidden = true; showPage("login"); };
+roomsPage.addEventListener("keydown", e => { if(e.key === "Escape" && !e.target.closest(".rename")){ closeRooms(); $("whobtn").focus(); } });
 
 function enterRoom(kind, name, warn){
   session = {kind, name};
@@ -2321,6 +2520,7 @@ function enterRoom(kind, name, warn){
   else if(kind === "account") setStatus(`${t("st.welcome", {name})} ${loaded ? t("st.resume") : t("st.describe")}`);
 }
 async function signOutAccount(){
+  await flushCloud(); currentRoom = null;
   if(sb && session && session.kind === "account"){ try{ await sb.auth.signOut(); }catch(e){} }
   authUser = null; me = null; profile = null;
 }

@@ -436,3 +436,22 @@ body.locked{overflow:hidden}
 /* Email sign-in */
 .authform{display:flex;flex-direction:column;gap:12px}
 .checkmail{margin:0;padding:12px 14px;border-radius:10px;background:var(--olive-soft);color:var(--olive);font-weight:700;font-size:14px}
+
+/* My rooms */
+.roomshead{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.roomshead .lead{margin:4px 0 0;color:var(--muted);font-size:14px}
+#l-rooms{margin:0}
+#l-rooms:focus{outline:none}
+.roomgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.rcard{background:var(--paper);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+.rcard.current{border-color:var(--olive);box-shadow:0 0 0 1px var(--olive)}
+.rcard canvas{display:block;width:100%;height:auto;background:var(--stage)}
+.rcard .rbody{padding:12px 14px 14px;display:flex;flex-direction:column;gap:6px}
+.rcard .rname{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.rcard h3{margin:0;font-family:var(--f-display);font-weight:600;font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rcard .rbadge{flex:none;font-size:11.5px;font-weight:800;color:var(--olive);background:var(--olive-soft);border-radius:999px;padding:2px 8px}
+.rcard .rmeta{margin:0;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.rcard .btnrow{margin-top:6px}
+.rcard .rename{display:flex;gap:6px}
+.rcard .rename input{flex:1;min-width:0;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:14px;color:var(--ink)}
+.rcard .confirm{margin-top:6px}
