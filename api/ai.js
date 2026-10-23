@@ -9,34 +9,44 @@ const MODEL = process.env.ROOMIZE_MODEL || "claude-opus-5-5";
 const FALLBACK_MODELS = new Set(["claude-opus-5-5", "claude-sonnet-5-5"]);
 
 // Daily limits for accounts; guests (anonymous sign-in) get a small lifetime allowance instead.
+// "identify" names furniture in room-scan photos; it shares the translate counter in ai_usage.
 const LIMITS = {
   design: { daily: 30, guestLifetime: 3, maxTokens: 16000, effort: "medium" },
-  translate: { daily: 60, guestLifetime: 10, maxTokens: 2000, effort: "low" },
+  translate: { daily: 60, guestLifetime: 30, maxTokens: 2000, effort: "low" },
+  identify: { daily: 60, guestLifetime: 30, maxTokens: 300, counter: "translate", model: process.env.ROOMIZE_VISION_MODEL || "claude-haiku-4-5-20251001" },
 };
+const FURNITURE = ["bed_double","bed_single","nightstand","desk","office_chair","sofa","armchair","coffee_table","tv_stand","wardrobe","bookshelf","dresser","dining_table","dining_chair","rug","plant","floor_lamp","beanbag","wall_tv"];
+const IDENTIFY_PROMPT = `This photo comes from someone scanning their room with a phone. Name the one piece of furniture in the middle of the photo.
+Reply with JSON only, no other text: {"type": "<one of: ${FURNITURE.join(", ")}, or none>", "color": "#rrggbb", "confidence": <0 to 1>}
+"color" is the main colour of that piece. Use "none" if the middle of the photo isn't one of these.`;
 
 export default async function handler(req, res) {
   if (req.method !== "POST") return sendError(res, 405, "method_not_allowed");
-  const { task, prompt } = req.body || {};
+  const { task, prompt, image } = req.body || {};
   const limit = LIMITS[task];
-  if (!limit || typeof prompt !== "string" || !prompt.trim() || prompt.length > 30000) return sendError(res, 400, "bad_request");
+  if (!limit) return sendError(res, 400, "bad_request");
+  if (task === "identify") {
+    // a small JPEG from the scan camera, base64 without the data: prefix
+    if (typeof image !== "string" || image.length > 400000 || !/^[A-Za-z0-9+/=]+$/.test(image)) return sendError(res, 400, "bad_request");
+  } else if (typeof prompt !== "string" || !prompt.trim() || prompt.length > 30000) return sendError(res, 400, "bad_request");
 
   const user = await userFrom(req);
   if (!user) return sendError(res, 401, "not_signed_in");
   const guest = !!user.is_anonymous;
 
   const { data: allowed, error } = await admin.rpc("use_ai", {
-    p_user: user.id, p_kind: task, p_daily: guest ? limit.guestLifetime : limit.daily, p_lifetime: guest ? limit.guestLifetime : null,
+    p_user: user.id, p_kind: limit.counter || task, p_daily: guest ? limit.guestLifetime : limit.daily, p_lifetime: guest ? limit.guestLifetime : null,
   });
   if (error) return sendError(res, 500, "usage_check_failed");
   if (!allowed) return sendError(res, 429, "limit_reached", { guest });
 
-  const params = {
-    model: MODEL,
-    max_tokens: limit.maxTokens,
-    output_config: { effort: limit.effort },
-    messages: [{ role: "user", content: prompt }],
-  };
-  if (FALLBACK_MODELS.has(MODEL)) Object.assign(params, { betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" });
+  const model = limit.model || MODEL;
+  const content = task === "identify"
+    ? [{ type: "image", source: { type: "base64", media_type: "image/jpeg", data: image } }, { type: "text", text: IDENTIFY_PROMPT }]
+    : prompt;
+  const params = { model, max_tokens: limit.maxTokens, messages: [{ role: "user", content }] };
+  if (limit.effort) params.output_config = { effort: limit.effort };
+  if (FALLBACK_MODELS.has(model)) Object.assign(params, { betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" });
 
   res.setHeader("Content-Type", "text/plain; charset=utf-8");
   res.setHeader("Cache-Control", "no-store");
@@ -52,7 +62,7 @@ export default async function handler(req, res) {
     else if (final.stop_reason === "max_tokens") res.write("\n[[ROOMIZE_ERROR:invalid_json]]");
   } catch (err) {
     // Record why Claude failed (shows in Vercel → Logs). Never logs the API key or the user's prompt.
-    console.error("ai request failed", { task, model: MODEL, status: err?.status, type: err?.error?.error?.type || err?.name, message: err?.error?.error?.message || err?.message });
+    console.error("ai request failed", { task, model, status: err?.status, type: err?.error?.error?.type || err?.name, message: err?.error?.error?.message || err?.message });
     if (err instanceof Anthropic.RateLimitError) res.write("\n[[ROOMIZE_ERROR:rate_limited]]");
     else if (!(err instanceof Anthropic.APIUserAbortError)) res.write("\n[[ROOMIZE_ERROR:server_error]]");
   }

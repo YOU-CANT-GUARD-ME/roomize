@@ -267,6 +267,37 @@ en:{
  "auth.fillBoth":"Enter your email and password.","auth.checkEmail":"Check your email. The link in it confirms your account and logs you in.",
  "set.viaEmail":"Logged in as {email}",
  "nav.home":"Home","nav.tools":"Tools","nav.design":"Design","nav.designTitle":"Design with AI","nav.furniture":"Furniture","nav.room":"Room","nav.fit":"Fit check","nav.cart":"Cart",
+ "scan.card":"Scan a room","scan.cardSub":"Copy your room and furniture with your phone","scan.back":"Back","scan.title":"Scan your room",
+ "scan.lead":"Copy your current room and your own furniture into Roomize. Then try it all in a new room size to see what fits.",
+ "scan.s1":"Stand in the middle of the room and hold your phone at chest height. Stay in that spot the whole time.",
+ "scan.s2":"Turn slowly and mark the 4 floor corners, then the line where a wall meets the ceiling.",
+ "scan.s3":"Mark the corners of each door and window.",
+ "scan.s4":"For each piece of furniture: take a photo so AI can suggest what it is, then mark its two front corners on the floor.",
+ "scan.height":"Your height (cm)","scan.heightHelp":"Roomize works out distances from how high you hold the phone. You can correct the size after the scan.",
+ "scan.phoneTitle":"Use your phone for this","scan.phoneText":"Scanning needs a phone's camera and motion sensors. Scan this code with your phone, log in there, and the scan opens.",
+ "scan.start":"Start scan","scan.errMotion":"Roomize needs motion access to measure. Allow it and try again.",
+ "scan.errCamera":"Roomize couldn't open the camera. Allow camera access in your browser and try again.",
+ "scan.errNoSensor":"This device didn't send any motion readings. Open the scan on a phone.",
+ "scan.pCorners":"Corners","scan.pHeight":"Ceiling","scan.pOpenings":"Doors & windows","scan.pFurniture":"Furniture",
+ "scan.undo":"Undo","scan.mark":"Mark","scan.quit":"Exit","scan.next":"Next","scan.skip":"Skip","scan.finish":"Finish",
+ "scan.tCorner":"Corner {n} of 4: put the crosshair where two walls meet the floor, then tap the white button.",
+ "scan.tCeil":"Now aim at the line where a wall meets the ceiling and tap. This measures the height.",
+ "scan.tOpenings":"Add each door and window ({n} so far), then tap Next.","scan.door":"Door","scan.window":"Window",
+ "scan.tOpen1":"{kind}: mark one bottom corner.","scan.tOpen2":"{kind}: now mark the opposite top corner.",
+ "scan.tFurniture":"Add each piece of furniture ({n} so far), then tap Finish.",
+ "scan.tPhoto":"Point at the piece so it fills the middle of the screen, then tap to take a photo.","scan.tType":"What is it?",
+ "scan.tPiece1":"{name}: mark its front-left corner on the floor.","scan.tPiece2":"{name}: now its front-right corner on the floor.",
+ "scan.tWall1":"{name}: mark its left edge.","scan.tWall2":"{name}: now its right edge.",
+ "scan.addWindow":"+ Window","scan.addDoor":"+ Door","scan.addPiece":"+ Add a piece",
+ "scan.away":"About {d} {u} away","scan.aimFloor":"Aim lower, at the floor.","scan.aimCeil":"Aim higher, at the top of a wall.","scan.aimWall":"Aim at a wall.",
+ "scan.holdStill":"Hold the phone still for a moment.","scan.badCorners":"Those corners don't make a room. Mark them again, turning in one direction.",
+ "scan.guessing":"AI is looking at the photo…","scan.guess":"Looks like: {name}. Tap it, or pick another.","scan.pickType":"Pick what it is.","scan.bed":"Bed",
+ "scan.added":"Added {name}.","scan.revTitle":"Check your scan","scan.again":"Scan again","scan.name":"Room name","scan.defaultName":"Scanned room",
+ "scan.real":"Real length of the top wall in the plan","scan.realHelp":"Optional. If you know one wall's real length, type it and everything is resized to match.",
+ "scan.guestNote":"As a guest you have one room, so the scan replaces it. Log in to keep both.","scan.create":"Create this room",
+ "scan.dims":"{w} × {l} {u}, {h} {u} high · windows: {win} · doors: {door} · furniture: {n}",
+ "scan.made":"Your scanned room is ready. Change the size here to try your things in a new room.",
+ "scan.tryNew":"Try these things in a new room size","scan.newPlace":"{name} (new place)","scan.newPlaceDone":"Copied to \u201c{name}\u201d. Type the new room's size.",
  "rooms.menu":"Home",
  "home.hi":"Welcome back, {name}","home.hiGuest":"Welcome to Roomize","home.lead":"Describe the room you want. Roomize lays it out in 3D at real size.",
  "home.ph":"e.g. A cozy study bedroom with plants and a big desk by the window","home.budget":"Budget","home.go":"Design my room","home.rooms":"Your rooms",
@@ -369,6 +400,37 @@ ko:{
  "auth.fillBoth":"이메일과 비밀번호를 입력해 주세요.","auth.checkEmail":"메일함을 확인해 주세요. 메일의 링크를 누르면 계정이 인증되고 로그인돼요.",
  "set.viaEmail":"{email}(으)로 로그인됨",
  "nav.home":"홈","nav.tools":"도구","nav.design":"디자인","nav.designTitle":"AI로 디자인하기","nav.furniture":"가구","nav.room":"방 설정","nav.fit":"배치 검사","nav.cart":"장바구니",
+ "scan.card":"방 스캔하기","scan.cardSub":"휴대폰으로 지금 방과 가구를 그대로 옮겨요","scan.back":"뒤로","scan.title":"방 스캔하기",
+ "scan.lead":"지금 사는 방과 가구를 Roomize로 그대로 옮겨요. 그다음 새 방 크기에 넣어 보고 무엇이 들어가는지 확인하세요.",
+ "scan.s1":"방 한가운데에 서서 휴대폰을 가슴 높이로 드세요. 스캔하는 동안 그 자리에 계속 서 있어 주세요.",
+ "scan.s2":"천천히 돌면서 바닥의 네 모서리를 표시하고, 벽과 천장이 만나는 선을 표시해요.",
+ "scan.s3":"문과 창문마다 모서리를 표시해요.",
+ "scan.s4":"가구마다 사진을 찍으면 AI가 무엇인지 추천해 줘요. 그다음 바닥에 닿은 앞쪽 모서리 두 곳을 표시해요.",
+ "scan.height":"내 키 (cm)","scan.heightHelp":"휴대폰을 드는 높이로 거리를 계산해요. 스캔이 끝난 뒤 크기를 고칠 수 있어요.",
+ "scan.phoneTitle":"휴대폰으로 해 주세요","scan.phoneText":"스캔하려면 휴대폰의 카메라와 움직임 센서가 필요해요. 휴대폰으로 이 코드를 찍고 로그인하면 스캔이 열려요.",
+ "scan.start":"스캔 시작","scan.errMotion":"측정하려면 움직임 센서 권한이 필요해요. 허용한 뒤 다시 시도해 주세요.",
+ "scan.errCamera":"카메라를 열 수 없어요. 브라우저에서 카메라 권한을 허용한 뒤 다시 시도해 주세요.",
+ "scan.errNoSensor":"이 기기에서 움직임 센서 값이 오지 않아요. 휴대폰에서 스캔해 주세요.",
+ "scan.pCorners":"모서리","scan.pHeight":"천장","scan.pOpenings":"문·창문","scan.pFurniture":"가구",
+ "scan.undo":"되돌리기","scan.mark":"표시","scan.quit":"나가기","scan.next":"다음","scan.skip":"건너뛰기","scan.finish":"완료",
+ "scan.tCorner":"모서리 {n}/4: 두 벽과 바닥이 만나는 곳에 십자선을 맞추고 흰 버튼을 누르세요.",
+ "scan.tCeil":"이제 벽과 천장이 만나는 선을 겨누고 누르세요. 천장 높이를 재요.",
+ "scan.tOpenings":"문과 창문을 하나씩 추가하고 (지금 {n}개) 다음을 누르세요.","scan.door":"문","scan.window":"창문",
+ "scan.tOpen1":"{kind}: 아래쪽 모서리 하나를 표시하세요.","scan.tOpen2":"{kind}: 이제 반대쪽 위 모서리를 표시하세요.",
+ "scan.tFurniture":"가구를 하나씩 추가하고 (지금 {n}개) 완료를 누르세요.",
+ "scan.tPhoto":"가구가 화면 가운데에 꽉 차게 겨누고 눌러서 사진을 찍으세요.","scan.tType":"무엇인가요?",
+ "scan.tPiece1":"{name}: 바닥에 닿은 앞쪽 왼쪽 모서리를 표시하세요.","scan.tPiece2":"{name}: 이제 앞쪽 오른쪽 모서리를 표시하세요.",
+ "scan.tWall1":"{name}: 왼쪽 끝을 표시하세요.","scan.tWall2":"{name}: 이제 오른쪽 끝을 표시하세요.",
+ "scan.addWindow":"+ 창문","scan.addDoor":"+ 문","scan.addPiece":"+ 가구 추가",
+ "scan.away":"약 {d} {u} 떨어져 있어요","scan.aimFloor":"조금 더 아래, 바닥을 겨눠 주세요.","scan.aimCeil":"조금 더 위, 벽 꼭대기를 겨눠 주세요.","scan.aimWall":"벽을 겨눠 주세요.",
+ "scan.holdStill":"잠깐 휴대폰을 가만히 들고 있어 주세요.","scan.badCorners":"표시한 모서리로 방을 만들 수 없어요. 한 방향으로 돌면서 다시 표시해 주세요.",
+ "scan.guessing":"AI가 사진을 보고 있어요…","scan.guess":"{name}(으)로 보여요. 눌러서 고르거나 다른 걸 고르세요.","scan.pickType":"무엇인지 골라 주세요.","scan.bed":"침대",
+ "scan.added":"{name}을(를) 추가했어요.","scan.revTitle":"스캔 결과 확인","scan.again":"다시 스캔","scan.name":"방 이름","scan.defaultName":"스캔한 방",
+ "scan.real":"평면도 위쪽 벽의 실제 길이","scan.realHelp":"선택 사항이에요. 벽 하나의 실제 길이를 알면 입력하세요. 전체 크기가 그에 맞게 바뀌어요.",
+ "scan.guestNote":"게스트는 방이 하나라서 스캔한 방으로 바뀌어요. 둘 다 남기려면 로그인하세요.","scan.create":"이 방 만들기",
+ "scan.dims":"{w} × {l} {u}, 높이 {h} {u} · 창문 {win}개 · 문 {door}개 · 가구 {n}개",
+ "scan.made":"스캔한 방이 준비됐어요. 여기서 크기를 바꿔 새 방에 내 가구가 들어가는지 확인해 보세요.",
+ "scan.tryNew":"이 가구를 새 방 크기에 넣어 보기","scan.newPlace":"{name} (새 집)","scan.newPlaceDone":"\u201c{name}\u201d(으)로 복사했어요. 새 방의 크기를 입력하세요.",
  "rooms.menu":"홈",
  "home.hi":"{name}님, 다시 오셨네요","home.hiGuest":"Roomize에 오신 걸 환영해요","home.lead":"원하는 방을 글로 설명해 주세요. Roomize가 실제 크기의 3D로 꾸며 드려요.",
  "home.ph":"예: 식물이 많고 창가에 큰 책상이 있는 아늑한 공부방","home.budget":"예산","home.go":"내 방 디자인하기","home.rooms":"내 방",
@@ -1858,11 +1920,13 @@ floorPop.addEventListener("keydown", e => { if(e.key === "Escape"){ e.stopPropag
 // AI requests go to Roomize's own server (/api/ai), which holds the API key and enforces limits.
 // The reply streams back as text; the server ends it with [[ROOMIZE_ERROR:code]] if something went wrong.
 async function aiCall(task, prompt, opts = {}){
+  const payload = {task, prompt};
+  if(opts.image) payload.image = opts.image;
   const token = await accessToken();
   if(!token) throw {code:"not_signed_in"};
   let r;
   try{
-    r = await fetch("/api/ai", {method:"POST", headers:{"Content-Type":"application/json", Authorization:"Bearer " + token}, body:JSON.stringify({task, prompt}), signal:opts.signal});
+    r = await fetch("/api/ai", {method:"POST", headers:{"Content-Type":"application/json", Authorization:"Bearer " + token}, body:JSON.stringify(payload), signal:opts.signal});
   }catch(e){ throw {code: opts.signal && opts.signal.aborted ? "cancelled" : "network"}; }
   if(!r.ok){ const j = await r.json().catch(() => ({})); throw {code:j.error || "server_error", guest:!!j.guest}; }
   const reader = r.body.getReader(), dec = new TextDecoder();
@@ -2250,6 +2314,7 @@ auth.addEventListener("click", e => {
   e.preventDefault(); showPage(a.dataset.go);
 });
 const pageFromHash = () => ({"#signup": "signup", "#forgot": "forgot"})[location.hash] || "login";
+// pages that only open after logging in
 window.addEventListener("hashchange", () => { if(!session && !resetting && !/access_token=/.test(location.hash)) showPage(pageFromHash()); });
 
 // Accounts: Supabase handles email and guest (anonymous) sign-in; profiles and rooms live in its database
@@ -2463,7 +2528,7 @@ async function loadRoomRows(){
   if(error){ roomsMsg(t("rooms.failed"), true); return false; }
   roomRows = data; return true;
 }
-const newCard = $("roomsnew");
+const newCard = $("roomsnew"), scanCard = $("scancard");
 function renderHomeHead(){
   const acct = session && session.kind === "account";
   $("l-rooms").textContent = acct ? t("home.hi", {name: session.name}) : t("home.hiGuest");
@@ -2503,7 +2568,7 @@ function renderRoomsPage(){
     body.append(head, meta, when, btns);
     card.append(planCanvas(data), body); grid.append(card);
   }
-  grid.prepend(newCard);
+  grid.prepend(scanCard, newCard);
 }
 function startRename(card, r){
   const head = card.querySelector(".rname"); if(card.querySelector(".rename")) return;
@@ -2647,6 +2712,7 @@ function enterRoom(kind, name, warn){
   renderWho();
   homeBudget = 0;
   openRooms();
+  if(linkHash === "#scan" && !enterRoom.scanned){ enterRoom.scanned = true; openScan(); }
   if(warn) setStatus(warn, true);
 }
 async function signOutAccount(){
@@ -2657,6 +2723,7 @@ async function signOutAccount(){
 $("signout").onclick = async () => { await signOutAccount(); session = null; revealed = false; $("who").hidden = true; setCart(false); select(null); showPage("login"); };
 function renderWho(){
   const acct = session && session.kind === "account";
+  $("trynew").hidden = !acct;
   $("who").hidden = !session;
   $("whoname").textContent = acct ? session.name : t("who.guest");
   $("signout").textContent = acct ? t("who.signout") : t("who.login");
@@ -2840,6 +2907,444 @@ $("clearyes").onclick = () => {
   applyDesign(preset("study"), true); selectedId = null;
   applySettings(true); view3d();
   renderSettings(); $("datamsg").className = "setmsg"; $("datamsg").textContent = t("set.cleared");
+};
+
+
+/* ---------- Room scan ---------- */
+// You stand in one spot and turn. The phone's motion sensors give the direction the camera points;
+// floor points come from how high the phone is, and points on walls from the walls measured first.
+const D2R = Math.PI/180;
+// Direction of the back camera in the world (x east, y north, z up) from W3C device orientation angles
+function camDir(a, b, g){
+  a *= D2R; b *= D2R; g *= D2R;
+  const ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b), cg = Math.cos(g), sg = Math.sin(g);
+  // R = Rz(a)·Rx(b)·Ry(g); the camera looks along the device's -z axis
+  const vx = sg, vy = -sb*cg, vz = cb*cg;
+  return [-(ca*vx - sa*vy), -(sa*vx + ca*vy), -vz];
+}
+const floorHit = (d, h) => d[2] < -0.06 ? [d[0]*h/-d[2], d[1]*h/-d[2]] : null;
+// Fit a rectangle to the 4 floor corners; the wall through the first two corners becomes the back wall
+function fitRoom(pts){
+  let sx = 0, sy = 0;
+  pts.forEach((a, i) => { const b = pts[(i + 1) % pts.length], ang = Math.atan2(b[1]-a[1], b[0]-a[0]), len = Math.hypot(b[0]-a[0], b[1]-a[1]); sx += len*Math.cos(4*ang); sy += len*Math.sin(4*ang); });
+  const th = Math.atan2(sy, sx)/4, e1 = [Math.cos(th), Math.sin(th)], e2 = [-Math.sin(th), Math.cos(th)];
+  const dot = (p, e) => p[0]*e[0] + p[1]*e[1];
+  const ext = e => { const v = pts.map(p => dot(p, e)).sort((x, y) => x - y); return [(v[0] + v[1])/2, (v[v.length-1] + v[v.length-2])/2]; };
+  const [amin, amax] = ext(e1), [bmin, bmax] = ext(e2);
+  const m = [(pts[0][0] + pts[1][0])/2, (pts[0][1] + pts[1][1])/2], ma = dot(m, e1), mb = dot(m, e2);
+  const sides = [[Math.abs(ma - amin), e1], [Math.abs(ma - amax), [-e1[0], -e1[1]]], [Math.abs(mb - bmin), e2], [Math.abs(mb - bmax), [-e2[0], -e2[1]]]];
+  const v = sides.reduce((x, y) => y[0] < x[0] ? y : x)[1], u = [-v[1], v[0]];
+  const box = [[amin, bmin], [amin, bmax], [amax, bmin], [amax, bmax]].map(([a, b]) => [a*e1[0] + b*e2[0], a*e1[1] + b*e2[1]]);
+  const zmin = Math.min(...box.map(p => dot(p, v)));
+  const back = box.filter(p => dot(p, v) - zmin < 1e-6).sort((p, q) => dot(p, u) - dot(q, u));
+  const O = back[0];
+  return {u, v, O, W: Math.max(...box.map(p => dot(p, u))) - dot(O, u), L: Math.max(...box.map(p => dot(p, v))) - zmin};
+}
+// Where a ray from the camera meets a wall (or a given wall); s runs along the wall the same way as door and window "pos"
+function wallHit(P, dr, dz, h, W, L, only){
+  let best = null;
+  for(const wall of only ? [only] : WALLS4){
+    const zAxis = wall === "back" || wall === "front", val = {back:0, front:L, left:0, right:W}[wall];
+    const k = zAxis ? 1 : 0, dk = dr[k];
+    if(Math.abs(dk) < 1e-6) continue;
+    const t = (val - P[k])/dk;
+    if(t <= 0) continue;
+    const s = zAxis ? P[0] + dr[0]*t : P[1] + dr[1]*t, len = zAxis ? W : L;
+    if(!only && (s < -0.3 || s > len + 0.3)) continue;
+    if(!best || t < best.t) best = {wall, t, s: clamp(s, 0, len), y: h + dz*t};
+  }
+  return best;
+}
+const snapRot = r => { r = ((r % 360) + 360) % 360; const n = Math.round(r/90)*90; return (Math.abs(r - n) <= 12 ? n : Math.round(r/5)*5) % 360; };
+// Turn the marked directions into a room; everything scales with the phone height h
+function scanModel(raw, h, defH){
+  const pts = raw.corners.map(d => floorHit(d, h));
+  if(pts.length < 4 || pts.some(p => !p)) return {pts};
+  const fit = fitRoom(pts), W = fit.W, L = fit.L;
+  const toR = p => [(p[0]-fit.O[0])*fit.u[0] + (p[1]-fit.O[1])*fit.u[1], (p[0]-fit.O[0])*fit.v[0] + (p[1]-fit.O[1])*fit.v[1]];
+  const rd = d => [d[0]*fit.u[0] + d[1]*fit.u[1], d[0]*fit.v[0] + d[1]*fit.v[1]];
+  const P = toR([0, 0]);
+  const hit = (d, only) => wallHit(P, rd(d), d[2], h, W, L, only);
+  let H = defH;
+  if(raw.ceil){ const c = hit(raw.ceil); if(c && c.y > h + 0.3) H = clamp(c.y, 2, 4); }
+  const openings = [];
+  for(const o of raw.openings){
+    const A = hit(o.a), B = A && hit(o.b, A.wall);
+    if(!B) continue;
+    const pos = (A.s + B.s)/2, w = Math.abs(A.s - B.s);
+    if(o.kind === "door") openings.push({kind:"door", wall:A.wall, pos, w, swing:"right"});
+    else openings.push({kind:"window", wall:A.wall, pos, w, sill:Math.min(A.y, B.y), h:Math.abs(A.y - B.y)});
+  }
+  const items = [];
+  for(const it of raw.items){
+    const cat = CATALOG[it.type];
+    if(cat.wall){
+      const A = hit(it.a), B = A && hit(it.b, A.wall);
+      if(!B) continue;
+      const s = (A.s + B.s)/2, at = {back:[s, 0], front:[s, L], left:[0, s], right:[W, s]}[A.wall];
+      items.push({type:it.type, x:at[0], z:at[1], rot:0, color:it.color});
+      continue;
+    }
+    const a = floorHit(it.a, h), b = floorHit(it.b, h);
+    if(!a || !b) continue;
+    const A = toR(a), B = toR(b), ex = B[0] - A[0], ez = B[1] - A[1], len = Math.hypot(ex, ez) || 1;
+    const M = [(A[0] + B[0])/2, (A[1] + B[1])/2];
+    // the edge you marked is the front, so the piece faces you
+    let n = [-ez/len, ex/len];
+    if((P[0] - M[0])*n[0] + (P[1] - M[1])*n[1] < 0) n = [-n[0], -n[1]];
+    let type = it.type;
+    if(type === "bed_double" || type === "bed_single") type = len < 1.3 ? "bed_single" : "bed_double";
+    const rot = snapRot(Math.atan2(n[0], n[1])/D2R), f = [Math.sin(rot*D2R), Math.cos(rot*D2R)];
+    const depth = CATALOG[type].resizable ? 1.4 : CATALOG[type].d;
+    const out = {type, x:M[0] - f[0]*depth/2, z:M[1] - f[1]*depth/2, rot, color:it.color};
+    if(CATALOG[type].resizable){ out.w = clamp(len, 0.6, 5); out.d = depth; }
+    items.push(out);
+  }
+  return {pts, fit, P, W, L, H, openings, items};
+}
+
+const scanPage = $("scanpage"), scanVideo = $("scanvideo");
+let scanRaw = null, scanStep = "corners", scanPending = null, scanStream = null, scanBuf = [], scanSensorTimer = null, scanReadTimer = 0;
+const SCAN_STEPS = ["corners", "height", "openings", "furniture"];
+const HEIGHT_KEY = "roomize.scanHeight";
+const scanHeightCm = () => clamp(+$("scanheight").value || 170, 120, 220);
+// a phone held at chest height; scanScale corrects it when you type a wall's real length
+let scanScale = 1;
+const scanPhoneH = () => scanHeightCm()/100*0.75*scanScale;
+const scanModelNow = () => scanModel(scanRaw, scanPhoneH(), settings.room.h || 2.5);
+const hasMotion = () => typeof DeviceOrientationEvent !== "undefined" && matchMedia("(pointer: coarse)").matches;
+function showScan(view){
+  for(const v of ["scanintro", "scanlive", "scanreview"]) $(v).hidden = v !== view;
+}
+function openScan(){
+  setCart(false); select(null); exitWalk();
+  scanPage.hidden = false; scanPage.scrollTop = 0;
+  document.body.classList.add("locked"); setHash("scan");
+  try{ const v = localStorage.getItem(HEIGHT_KEY); if(v) $("scanheight").value = v; }catch(e){}
+  $("scanerr").textContent = "";
+  showScan("scanintro");
+  const phone = !hasMotion();
+  $("scanphone").hidden = !phone;
+  if(phone) drawScanQR();
+  $("l-scan").focus({preventScroll:true});
+}
+function closeScan(){
+  stopCamera();
+  scanPage.hidden = true;
+  if(!roomsPage.hidden) setHash("home");
+  else { document.body.classList.remove("locked"); if(session) setHash("room"); }
+}
+let qrLoading = null;
+function drawScanQR(){
+  const url = location.origin + location.pathname + "#scan";
+  $("scanurl").textContent = url;
+  if(!qrLoading) qrLoading = new Promise((ok, no) => { const sc = document.createElement("script"); sc.src = "https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"; sc.onload = ok; sc.onerror = no; document.head.append(sc); });
+  qrLoading.then(() => { const q = window.qrcode(0, "M"); q.addData(url); q.make(); $("scanqr").innerHTML = q.createSvgTag({cellSize:4, margin:0, scalable:true}); }, () => { $("scanqr").hidden = true; });
+}
+function onOrient(e){
+  if(e.alpha == null || e.beta == null) return;
+  const now = performance.now();
+  scanBuf.push({t:now, d:camDir(e.alpha, e.beta, e.gamma || 0)});
+  while(scanBuf.length && now - scanBuf[0].t > 300) scanBuf.shift();
+  if(now - scanReadTimer > 120){ scanReadTimer = now; renderScanRead(); }
+}
+// average the last moment of readings so a shaky hand doesn't matter
+function aimDir(){
+  const now = performance.now(), recent = scanBuf.filter(r => now - r.t < 160);
+  const list = recent.length ? recent : scanBuf.slice(-1);
+  if(!list.length) return null;
+  const s = list.reduce((a, r) => [a[0] + r.d[0], a[1] + r.d[1], a[2] + r.d[2]], [0, 0, 0]), n = Math.hypot(...s) || 1;
+  return [s[0]/n, s[1]/n, s[2]/n];
+}
+async function startScan(){
+  $("scanerr").textContent = "";
+  // iPhone asks for motion access; this has to happen straight from the tap
+  let perm = "granted";
+  try{ if(typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function") perm = await DeviceOrientationEvent.requestPermission(); }catch(e){ perm = "denied"; }
+  if(perm !== "granted"){ $("scanerr").textContent = t("scan.errMotion"); return; }
+  try{
+    scanStream = await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"}, width:{ideal:1280}, height:{ideal:720}}, audio:false});
+  }catch(e){ $("scanerr").textContent = t("scan.errCamera"); return; }
+  try{ localStorage.setItem(HEIGHT_KEY, String(scanHeightCm())); }catch(e){}
+  scanVideo.srcObject = scanStream; scanVideo.play().catch(() => {});
+  scanBuf = [];
+  window.addEventListener("deviceorientation", onOrient);
+  scanRaw = {corners:[], ceil:null, openings:[], items:[]}; scanStep = "corners"; scanPending = null; scanScale = 1;
+  showScan("scanlive"); renderScan();
+  clearTimeout(scanSensorTimer);
+  scanSensorTimer = setTimeout(() => {
+    if(scanBuf.length) return;
+    stopCamera(); showScan("scanintro");
+    $("scanerr").textContent = t("scan.errNoSensor");
+    $("scanphone").hidden = false; drawScanQR();
+  }, 3000);
+}
+function stopCamera(){
+  clearTimeout(scanSensorTimer);
+  window.removeEventListener("deviceorientation", onOrient);
+  if(scanStream){ scanStream.getTracks().forEach(tr => tr.stop()); scanStream = null; }
+  scanVideo.srcObject = null;
+}
+function scanSay(text, warn){ const r = $("scanread"); r.textContent = text; r.classList.toggle("warn", !!warn); clearTimeout(scanSay.timer); scanSay.timer = setTimeout(renderScanRead, 2200); scanSay.until = performance.now() + 2200; }
+function renderScanRead(){
+  if(scanSay.until && performance.now() < scanSay.until) return;
+  const r = $("scanread"); r.classList.remove("warn");
+  const d = aimDir();
+  if(!d || !scanRaw){ r.textContent = ""; return; }
+  const floorStep = scanStep === "corners" || (scanStep === "furniture" && scanPending && scanPending.stage === "pts" && !CATALOG[scanPending.type].wall);
+  if(floorStep){ const p = floorHit(d, scanPhoneH()); r.textContent = p ? t("scan.away", {d: toShown(Math.hypot(p[0], p[1])), u: cmMode() ? "cm" : "m"}) : t("scan.aimFloor"); }
+  else r.textContent = "";
+}
+// what the instruction at the top says
+function scanText(){
+  const p = scanPending;
+  if(scanStep === "corners") return t("scan.tCorner", {n: scanRaw.corners.length + 1});
+  if(scanStep === "height") return t("scan.tCeil");
+  if(scanStep === "openings"){
+    if(!p) return t("scan.tOpenings", {n: scanRaw.openings.length});
+    const kind = t(p.kind === "door" ? "scan.door" : "scan.window");
+    return t(p.pts.length ? "scan.tOpen2" : "scan.tOpen1", {kind});
+  }
+  if(!p) return t("scan.tFurniture", {n: scanRaw.items.length});
+  if(p.stage === "photo") return t("scan.tPhoto");
+  if(p.stage === "type") return t("scan.tType");
+  const wall = CATALOG[p.type].wall, name = itemName(p.type);
+  return t(wall ? (p.pts.length ? "scan.tWall2" : "scan.tWall1") : (p.pts.length ? "scan.tPiece2" : "scan.tPiece1"), {name});
+}
+function renderScan(){
+  if(!scanRaw) return;
+  const i = SCAN_STEPS.indexOf(scanStep);
+  for(const li of $("scanprog").children){ const j = SCAN_STEPS.indexOf(li.dataset.step); li.className = j < i ? "done" : j === i ? "on" : ""; }
+  $("scantext").textContent = scanText();
+  const acts = $("scanacts"); acts.textContent = "";
+  const act = (label, fn, disabled) => { const b = document.createElement("button"); b.type = "button"; b.className = "btn small"; b.textContent = label; b.disabled = !!disabled; b.onclick = fn; acts.append(b); };
+  if(scanStep === "openings" && !scanPending){
+    const wins = scanRaw.openings.filter(o => o.kind === "window").length, doors = scanRaw.openings.length - wins;
+    act(t("scan.addWindow"), () => { scanPending = {kind:"window", pts:[]}; renderScan(); }, wins >= MAX_WINDOWS);
+    act(t("scan.addDoor"), () => { scanPending = {kind:"door", pts:[]}; renderScan(); }, doors >= MAX_DOORS);
+  }
+  if(scanStep === "furniture" && !scanPending) act(t("scan.addPiece"), () => { scanPending = {stage:"photo", pts:[]}; renderScan(); }, scanRaw.items.length >= 30);
+  if(scanPending && scanPending.stage !== "type") act(t("set.cancel"), () => { scanPending = null; renderScan(); });
+  $("scanpick").hidden = !(scanPending && scanPending.stage === "type");
+  const waiting = scanStep === "openings" && !scanPending || scanStep === "furniture" && (!scanPending || scanPending.stage === "type");
+  $("scanmark").disabled = waiting;
+  const next = $("scannext");
+  next.textContent = scanStep === "furniture" ? t("scan.finish") : scanStep === "height" && !scanRaw.ceil ? t("scan.skip") : t("scan.next");
+  next.disabled = scanStep === "corners" && scanRaw.corners.length < 4 || !!scanPending;
+  $("scanundo").disabled = scanStep === "corners" && !scanRaw.corners.length && !scanPending;
+  drawScanMap();
+}
+function drawScanMap(){
+  const cv = $("scanmap"), x = cv.getContext("2d"), S = cv.width;
+  x.clearRect(0, 0, S, S);
+  const m = scanModelNow();
+  x.lineWidth = 4; x.strokeStyle = "#fff"; x.fillStyle = "#fff";
+  if(!m.fit){
+    // corners so far, around you in the middle
+    const far = Math.max(2, ...m.pts.filter(Boolean).map(p => Math.hypot(p[0], p[1])));
+    const k = (S/2 - 24)/far;
+    x.fillStyle = "#c46a4a"; x.beginPath(); x.arc(S/2, S/2, 8, 0, 7); x.fill();
+    x.fillStyle = "#fff";
+    for(const p of m.pts) if(p){ x.beginPath(); x.arc(S/2 + p[0]*k, S/2 - p[1]*k, 9, 0, 7); x.fill(); }
+    return;
+  }
+  const k = (S - 40)/Math.max(m.W, m.L), ox = (S - m.W*k)/2, oz = (S - m.L*k)/2;
+  x.globalAlpha = 0.7;
+  for(const it of m.items){
+    const O = obbOf(it); x.fillStyle = it.color || "#fff";
+    x.save(); x.translate(ox + O.x*k, oz + O.z*k); x.rotate(-it.rot*D2R); x.fillRect(-O.hx*k, -O.hz*k, O.hx*2*k, O.hz*2*k); x.restore();
+  }
+  x.globalAlpha = 1; x.strokeRect(ox, oz, m.W*k, m.L*k);
+  for(const o of m.openings){
+    x.strokeStyle = o.kind === "door" ? "#c46a4a" : "#6fa8dc"; x.lineWidth = 8; x.beginPath();
+    const a = o.pos - o.w/2, b = o.pos + o.w/2;
+    if(o.wall === "back" || o.wall === "front"){ const zz = o.wall === "back" ? oz : oz + m.L*k; x.moveTo(ox + a*k, zz); x.lineTo(ox + b*k, zz); }
+    else { const xx = o.wall === "left" ? ox : ox + m.W*k; x.moveTo(xx, oz + a*k); x.lineTo(xx, oz + b*k); }
+    x.stroke();
+  }
+  x.fillStyle = "#c46a4a"; x.beginPath(); x.arc(ox + m.P[0]*k, oz + m.P[1]*k, 8, 0, 7); x.fill();
+}
+// A small photo for the AI and the piece's colour, both from the middle of the camera picture
+function grabPhoto(){
+  const vw = scanVideo.videoWidth, vh = scanVideo.videoHeight;
+  if(!vw || !vh) return {image:null, color:null};
+  const sc = Math.min(1, 512/Math.max(vw, vh)), cv = document.createElement("canvas");
+  cv.width = Math.round(vw*sc); cv.height = Math.round(vh*sc);
+  const x = cv.getContext("2d"); x.drawImage(scanVideo, 0, 0, cv.width, cv.height);
+  const bw = Math.max(4, Math.round(cv.width*0.16)), bh = Math.max(4, Math.round(cv.height*0.16));
+  const px = x.getImageData(Math.round((cv.width - bw)/2), Math.round((cv.height - bh)/2), bw, bh).data;
+  let r = 0, g = 0, b = 0;
+  for(let i = 0; i < px.length; i += 4){ r += px[i]; g += px[i+1]; b += px[i+2]; }
+  const n = px.length/4, hex = v => Math.round(v/n).toString(16).padStart(2, "0");
+  return {image: cv.toDataURL("image/jpeg", 0.7).split(",")[1], color: "#" + hex(r) + hex(g) + hex(b)};
+}
+const PICK_TYPES = Object.keys(CATALOG).filter(k => k !== "bed_single");
+function renderPick(){
+  const p = scanPending, box = $("scantypes"); box.textContent = "";
+  $("scanguess").textContent = p.guessing ? t("scan.guessing") : p.guess ? t("scan.guess", {name: itemName(p.guess)}) : t("scan.pickType");
+  const order = p.guess ? [p.guess, ...PICK_TYPES.filter(k => k !== p.guess)] : PICK_TYPES;
+  for(const type of order){
+    const b = document.createElement("button"); b.type = "button"; b.className = "chip" + (type === p.guess ? " guess" : "");
+    b.textContent = type === "bed_double" ? t("scan.bed") : itemName(type);
+    b.onclick = () => { p.type = type; p.stage = "pts"; renderScan(); };
+    box.append(b);
+  }
+}
+async function guessPiece(p){
+  if(!p.image || aiOff) return;
+  p.guessing = true; renderPick();
+  try{
+    const text = await aiCall("identify", "", {image: p.image});
+    const a = text.indexOf("{"), b = text.lastIndexOf("}"), j = JSON.parse(text.slice(a, b + 1));
+    let type = String(j.type || "").toLowerCase().replace(/[\s-]+/g, "_");
+    type = CATALOG[type] ? type : ALIASES[type];
+    if(type === "bed_single") type = "bed_double";
+    if(type) p.guess = type;
+    if(isHex(j.color)) p.color = j.color;
+  }catch(e){}
+  p.guessing = false;
+  if(scanPending === p && p.stage === "type") renderPick();
+}
+function scanMark(){
+  if(!scanRaw) return;
+  const d = aimDir();
+  if(!d){ scanSay(t("scan.holdStill"), true); return; }
+  const h = scanPhoneH(), m = scanModelNow(), p = scanPending;
+  const flash = () => { const l = $("scanlive"); l.classList.add("flash"); setTimeout(() => l.classList.remove("flash"), 180); if(navigator.vibrate) navigator.vibrate(15); };
+  const onWall = dd => m.fit && wallHit(m.P, [dd[0]*m.fit.u[0] + dd[1]*m.fit.u[1], dd[0]*m.fit.v[0] + dd[1]*m.fit.v[1]], dd[2], h, m.W, m.L);
+  if(scanStep === "corners"){
+    if(!floorHit(d, h)){ scanSay(t("scan.aimFloor"), true); return; }
+    scanRaw.corners.push(d); flash();
+    if(scanRaw.corners.length === 4){
+      const fit = scanModelNow();
+      if(!fit.fit || fit.W < 1.2 || fit.L < 1.2){ scanRaw.corners = []; scanSay(t("scan.badCorners"), true); renderScan(); return; }
+      scanStep = "height";
+    }
+  } else if(scanStep === "height"){
+    const hit = onWall(d);
+    if(d[2] < 0.03 || !hit){ scanSay(t("scan.aimCeil"), true); return; }
+    scanRaw.ceil = d; flash(); scanStep = "openings";
+  } else if(scanStep === "openings"){
+    if(!p) return;
+    if(!onWall(d)){ scanSay(t("scan.aimWall"), true); return; }
+    p.pts.push(d); flash();
+    if(p.pts.length === 2){ scanRaw.openings.push({kind:p.kind, a:p.pts[0], b:p.pts[1]}); scanPending = null; }
+  } else if(scanStep === "furniture"){
+    if(!p) return;
+    if(p.stage === "photo"){
+      const shot = grabPhoto(); flash();
+      Object.assign(p, {stage:"type", image:shot.image, color:shot.color});
+      renderScan(); renderPick(); guessPiece(p); return;
+    }
+    if(p.stage !== "pts") return;
+    const wall = CATALOG[p.type].wall;
+    if(wall ? !onWall(d) : !floorHit(d, h)){ scanSay(t(wall ? "scan.aimWall" : "scan.aimFloor"), true); return; }
+    p.pts.push(d); flash();
+    if(p.pts.length === 2){
+      scanRaw.items.push({type:p.type, color:isHex(p.color) ? p.color : CATALOG[p.type].color, a:p.pts[0], b:p.pts[1]});
+      scanPending = null; scanSay(t("scan.added", {name: itemName(p.type)}));
+    }
+  }
+  renderScan();
+}
+function scanUndo(){
+  const p = scanPending;
+  if(p){ if(p.pts && p.pts.length) p.pts.pop(); else scanPending = null; renderScan(); return; }
+  if(scanStep === "corners") scanRaw.corners.pop();
+  else if(scanStep === "height"){ scanStep = "corners"; scanRaw.corners.pop(); }
+  else if(scanStep === "openings"){ if(scanRaw.openings.length) scanRaw.openings.pop(); else { scanStep = "height"; scanRaw.ceil = null; } }
+  else if(scanStep === "furniture"){ if(scanRaw.items.length) scanRaw.items.pop(); else scanStep = "openings"; }
+  renderScan();
+}
+function scanNext(){
+  if(scanPending) return;
+  if(scanStep === "furniture"){ stopCamera(); openScanReview(); return; }
+  if(scanStep === "corners" && scanRaw.corners.length < 4) return;
+  scanStep = SCAN_STEPS[SCAN_STEPS.indexOf(scanStep) + 1];
+  renderScan();
+}
+// Review: the plan, the measured size, and a way to correct the scale
+function scanRoomOf(m){
+  const r2 = v => Math.round(v*100)/100;
+  const room = {w:r2(clamp(m.W, 2, 10)), l:r2(clamp(m.L, 2, 10)), h:r2(clamp(m.H, 2, 4)), wall:settings.room.wall, floor:settings.room.floor, floorColor:settings.room.floorColor || null};
+  room.openings = m.openings.length ? cleanOpenings(m.openings, room) : [defaultOpenings(room)[1]];
+  return room;
+}
+function openScanReview(){
+  showScan("scanreview"); scanPage.scrollTop = 0;
+  $("scanheight2").value = scanHeightCm();
+  $("scanreal").value = "";
+  if(!$("scanname").value) $("scanname").value = t("scan.defaultName");
+  $("scanguest").hidden = !!(session && session.kind === "account");
+  $("scanmsg").textContent = "";
+  renderScanReview();
+  $("l-scanrev").focus({preventScroll:true});
+}
+function renderScanReview(){
+  const m = scanModelNow();
+  if(!m.fit) return;
+  const room = scanRoomOf(m), wins = room.openings.filter(o => o.kind === "window").length;
+  for(const u of scanPage.querySelectorAll(".unit")) u.textContent = cmMode() ? "cm" : "m";
+  $("scandims").textContent = t("scan.dims", {w: toShown(room.w), l: toShown(room.l), h: toShown(room.h), u: cmMode() ? "cm" : "m", win: wins, door: room.openings.length - wins, n: m.items.length});
+  const plan = $("scanplan"); plan.textContent = "";
+  plan.append(planCanvas({room, items: m.items}));
+}
+$("scanheight2").addEventListener("input", () => { $("scanheight").value = clamp(+$("scanheight2").value || 170, 120, 220); scanScale = 1; $("scanreal").value = ""; renderScanReview(); });
+$("scanreal").addEventListener("change", () => {
+  const real = fromShown(+$("scanreal").value), m = scanModelNow();
+  if(!(real > 0.5) || !m.fit) return;
+  // every distance grows with the phone height, so scaling it scales the whole room
+  scanScale *= real/m.W;
+  renderScanReview();
+});
+async function createScannedRoom(){
+  const m = scanModelNow();
+  if(!m.fit) return;
+  const acct = session && session.kind === "account" && sb && authUser;
+  if(acct && roomRows.length >= MAX_ROOMS){ $("scanmsg").textContent = t("rooms.full", {max: MAX_ROOMS}); return; }
+  const btn = $("scancreate"); btn.disabled = true;
+  await flushCloud();
+  const name = ($("scanname").value.trim().replace(/\s+/g, " ") || t("scan.defaultName")).slice(0, 60);
+  Object.assign(state.room, scanRoomOf(m));
+  applyDesign({name, items: m.items, tips: []}, true);
+  if(acct){
+    const nm = uniqueName(name, new Set(roomRows.map(x => x.name)));
+    currentRoom = {id: crypto.randomUUID(), name: nm}; rememberRoom();
+  }
+  showRoomData(JSON.parse(snapshot())); save();
+  if(acct){ await writeRoom(); roomRows.unshift({id: currentRoom.id, name: currentRoom.name, data: JSON.parse(snapshot()), updated_at: new Date().toISOString()}); }
+  btn.disabled = false; $("scanname").value = "";
+  scanRaw = null; closeScan();
+  if(!roomsPage.hidden) closeRooms();
+  setPanel("room");
+  setStatus(t("scan.made"));
+}
+$("scanstart").onclick = startScan;
+$("scanclose").onclick = closeScan;
+$("scanquit").onclick = () => { stopCamera(); showScan("scanintro"); };
+$("scanagain").onclick = () => { showScan("scanintro"); $("scanstart").focus(); };
+$("scanmark").onclick = scanMark;
+$("scanvideo").addEventListener("click", scanMark);
+$("scanundo").onclick = scanUndo;
+$("scannext").onclick = scanNext;
+$("scanpickno").onclick = () => { scanPending = null; renderScan(); };
+$("scancreate").onclick = createScannedRoom;
+$("scancard").onclick = openScan;
+$("scanroom").onclick = openScan;
+scanPage.addEventListener("keydown", e => { if(e.key === "Escape" && !$("scanintro").hidden) closeScan(); });
+
+// Copy the open room so its furniture can be tried in a different room size
+$("trynew").onclick = async () => {
+  if(!(session && session.kind === "account" && sb && authUser && currentRoom)) return;
+  if(!roomRows.length) await loadRoomRows();
+  if(roomRows.length >= MAX_ROOMS){ setStatus(t("rooms.full", {max: MAX_ROOMS}), true); return; }
+  await flushCloud();
+  const name = uniqueName(t("scan.newPlace", {name: currentRoom.name}), new Set(roomRows.map(x => x.name)));
+  currentRoom = {id: crypto.randomUUID(), name}; rememberRoom();
+  await writeRoom();
+  roomRows.unshift({id: currentRoom.id, name, data: JSON.parse(snapshot()), updated_at: new Date().toISOString()});
+  setStatus(t("scan.newPlaceDone", {name}));
+  $("rw").focus(); $("rw").select();
 };
 
 applySettings(false);

@@ -18,7 +18,8 @@ Describe a room, see it in 3D at real size, furnish it on budget. Built for ÏûêÏ
 
 - **Login:** Supabase Auth with email and password. Guests get an anonymous session.
 - **AI:** the website never sees the Anthropic API key. It calls `/api/ai` with the user's Supabase token; the server checks the token, counts the request in `ai_usage`, then calls Claude (`claude-opus-5-5` by default) and streams the reply.
-- **Limits:** accounts get 30 AI designs and 60 note translations a day; guests get 3 designs and 10 translations in total. Change them in `api/ai.js`.
+- **Limits:** accounts get 30 AI designs a day, plus 60 small AI requests (note translations and furniture photos from the room scan). Guests get 3 designs and 30 small requests in total. Change them in `api/ai.js`.
+- **Room scan:** the phone's motion sensors measure the room; furniture photos go to `/api/ai` with task `identify` (Claude Haiku 4.5 by default, `ROOMIZE_VISION_MODEL` to change it).
 - **Saving:** settings go to `profiles`, the current room to `rooms`. Row-level security means each user can only read and write their own rows.
 
 ## Setup

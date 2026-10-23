@@ -154,6 +154,10 @@
         <div class="bar"><i class="mf"></i></div>
       </div>
       <div class="openpop openinline" id="openpop"></div>
+      <div class="roomtools">
+        <button class="btn small" id="trynew" type="button" data-i18n="scan.tryNew">Try these things in a new room size</button>
+        <button class="btn small" id="scanroom" type="button" data-i18n="scan.card">Scan a room</button>
+      </div>
     </section>
 
     <section class="pane" data-pane="fit" hidden>
@@ -371,12 +375,123 @@
     </div>
     <p class="setmsg" id="roomsmsg" role="status"></p>
     <div class="roomgrid" id="roomgrid"></div>
+    <button class="rcard newcard scancard" id="scancard" type="button"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13.5" r="3.5"/></svg><span data-i18n="scan.card">Scan a room</span><small data-i18n="scan.cardSub">Copy your room and furniture with your phone</small></button>
     <button class="rcard newcard" id="roomsnew" type="button"><span class="plus" aria-hidden="true">+</span><span data-i18n="home.newEmpty">New empty room</span></button>
     <div class="setcard" id="roomsguest" hidden>
       <p class="lead" style="margin:0" data-i18n="home.guest">Guests get one room. Log in or create an account to keep several rooms and save them online.</p>
       <div class="btnrow"><button class="btn go" id="roomslogin" type="button" data-i18n="set.loginBtn">Log in or create an account</button></div>
     </div>
   </div>
+</div>
+
+<div class="scanpage" id="scanpage" hidden>
+  <section class="scanintro" id="scanintro" aria-labelledby="l-scan">
+    <header class="sethead">
+      <div class="logo"><svg width="30" height="30" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M6.4 7.4 C13 6.8 22 6.9 29.5 6.6 C29.7 14 29.6 22 29.9 29.4 L20 29.6"/>
+        <path d="M12.2 29.8 L6.3 29.7 C6.6 22 6.2 14.5 6.4 7.4"/>
+        <path d="M20 29.6 L20 22.1"/>
+        <path d="M20 22.1 A7.6 7.6 0 0 0 12.4 29.7" stroke-width="1.4" stroke-dasharray="1.6 2.2"/>
+        <path d="M6.5 17.2 C10 17 13 17.1 15.6 16.9 L15.7 12.4"/>
+      </svg><span>Roomize</span></div>
+      <div class="right"><button class="btn" id="scanclose" type="button" data-i18n="scan.back">Back</button></div>
+    </header>
+    <div class="setbody">
+      <div>
+        <h1 id="l-scan" tabindex="-1" data-i18n="scan.title">Scan your room</h1>
+        <p class="lead" data-i18n="scan.lead">Copy your current room and your own furniture into Roomize. Then try it all in a new room size to see what fits.</p>
+      </div>
+      <ol class="scansteps">
+        <li data-i18n="scan.s1">Stand in the middle of the room and hold your phone at chest height. Stay in that spot the whole time.</li>
+        <li data-i18n="scan.s2">Turn slowly and mark the 4 floor corners, then the line where a wall meets the ceiling.</li>
+        <li data-i18n="scan.s3">Mark the corners of each door and window.</li>
+        <li data-i18n="scan.s4">For each piece of furniture: take a photo so AI can suggest what it is, then mark its two front corners on the floor.</li>
+      </ol>
+      <div class="setcard">
+        <div class="fieldset">
+          <label for="scanheight" data-i18n="scan.height">Your height (cm)</label>
+          <input id="scanheight" type="number" min="120" max="220" step="1" value="170" inputmode="numeric">
+          <span class="help" data-i18n="scan.heightHelp">Roomize works out distances from how high you hold the phone. You can correct the size after the scan.</span>
+        </div>
+      </div>
+      <div class="setcard" id="scanphone" hidden>
+        <h2 data-i18n="scan.phoneTitle">Use your phone for this</h2>
+        <p class="lead" data-i18n="scan.phoneText">Scanning needs a phone's camera and motion sensors. Scan this code with your phone, log in there, and the scan opens.</p>
+        <div class="scanqr" id="scanqr"></div>
+        <p class="scanurl" id="scanurl"></p>
+      </div>
+      <p class="setmsg err" id="scanerr" role="alert"></p>
+      <div class="btnrow"><button class="btn go big" id="scanstart" type="button" data-i18n="scan.start">Start scan</button></div>
+    </div>
+  </section>
+
+  <section class="scanlive" id="scanlive" hidden aria-label="Scanning">
+    <video id="scanvideo" playsinline muted autoplay></video>
+    <div class="scancross" aria-hidden="true"><i></i></div>
+    <div class="scantop">
+      <ol class="scanprog" id="scanprog">
+        <li data-step="corners" data-i18n="scan.pCorners">Corners</li>
+        <li data-step="height" data-i18n="scan.pHeight">Ceiling</li>
+        <li data-step="openings" data-i18n="scan.pOpenings">Doors & windows</li>
+        <li data-step="furniture" data-i18n="scan.pFurniture">Furniture</li>
+      </ol>
+      <p class="scantext" id="scantext" aria-live="polite"></p>
+      <p class="scanread" id="scanread"></p>
+    </div>
+    <canvas class="scanmap" id="scanmap" width="300" height="300" aria-hidden="true"></canvas>
+    <div class="scanpick card" id="scanpick" hidden>
+      <p class="scanguess" id="scanguess"></p>
+      <div class="chips" id="scantypes"></div>
+      <button class="btn small" id="scanpickno" type="button" data-i18n="set.cancel">Cancel</button>
+    </div>
+    <div class="scanbottom">
+      <div class="scanacts" id="scanacts"></div>
+      <div class="scanbar">
+        <button class="btn" id="scanundo" type="button" data-i18n="scan.undo">Undo</button>
+        <button class="scanmark" id="scanmark" type="button" aria-label="Mark" data-i18n-aria="scan.mark"><span></span></button>
+        <button class="btn go" id="scannext" type="button">Next</button>
+      </div>
+    </div>
+    <button class="btn small scanquit" id="scanquit" type="button" data-i18n="scan.quit">Exit</button>
+  </section>
+
+  <section class="scanreview" id="scanreview" hidden aria-labelledby="l-scanrev">
+    <header class="sethead">
+      <div class="logo"><svg width="30" height="30" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M6.4 7.4 C13 6.8 22 6.9 29.5 6.6 C29.7 14 29.6 22 29.9 29.4 L20 29.6"/>
+        <path d="M12.2 29.8 L6.3 29.7 C6.6 22 6.2 14.5 6.4 7.4"/>
+        <path d="M20 29.6 L20 22.1"/>
+        <path d="M20 22.1 A7.6 7.6 0 0 0 12.4 29.7" stroke-width="1.4" stroke-dasharray="1.6 2.2"/>
+        <path d="M6.5 17.2 C10 17 13 17.1 15.6 16.9 L15.7 12.4"/>
+      </svg><span>Roomize</span></div>
+      <div class="right"><button class="btn" id="scanagain" type="button" data-i18n="scan.again">Scan again</button></div>
+    </header>
+    <div class="setbody">
+      <div>
+        <h1 id="l-scanrev" tabindex="-1" data-i18n="scan.revTitle">Check your scan</h1>
+        <p class="lead" id="scandims"></p>
+      </div>
+      <div class="scanplan" id="scanplan"></div>
+      <div class="setcard">
+        <div class="fieldset">
+          <label for="scanname" data-i18n="scan.name">Room name</label>
+          <input id="scanname" type="text" maxlength="60">
+        </div>
+        <div class="fieldset">
+          <label for="scanreal"><span data-i18n="scan.real">Real length of the top wall in the plan</span> (<span class="unit">m</span>)</label>
+          <input id="scanreal" type="number" min="1" max="1000" step="0.01" inputmode="decimal">
+          <span class="help" data-i18n="scan.realHelp">Optional. If you know one wall's real length, type it and everything is resized to match.</span>
+        </div>
+        <div class="fieldset">
+          <label for="scanheight2" data-i18n="scan.height">Your height (cm)</label>
+          <input id="scanheight2" type="number" min="120" max="220" step="1" inputmode="numeric">
+        </div>
+      </div>
+      <p class="setmsg" id="scanguest" hidden data-i18n="scan.guestNote">As a guest you have one room, so the scan replaces it. Log in to keep both.</p>
+      <p class="setmsg err" id="scanmsg" role="alert"></p>
+      <div class="btnrow"><button class="btn go big" id="scancreate" type="button" data-i18n="scan.create">Create this room</button></div>
+    </div>
+  </section>
 </div>
 
 <div class="settings" id="settings" hidden>
