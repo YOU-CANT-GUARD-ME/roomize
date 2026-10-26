@@ -1410,6 +1410,7 @@ function enterWalk(){
   const touch = matchMedia("(pointer: coarse)").matches;
   hud.classList.toggle("touch", touch);
   $("walkhint").textContent = t(touch ? "walk.hintTouch" : "walk.hintDesk");
+  setupWalkMap();
   markView("walk");
 }
 function exitWalk(){
@@ -1443,30 +1444,103 @@ function stepWalk(){
   camera.rotation.set(walk.pitch, walk.yaw, 0, "YXZ");
   drawWalkMap();
 }
-function drawWalkMap(){
-  const cv = $("walkmap"), x = cv.getContext("2d"), W = state.room.w, L = state.room.l, S = cv.width;
-  const sc = (S - 40)/Math.max(W, L), ox = (S - W*sc)/2, oz = (S - L*sc)/2, cs = getComputedStyle(document.documentElement);
-  const ink = cs.getPropertyValue("--ink").trim(), muted = cs.getPropertyValue("--muted").trim(), olive = cs.getPropertyValue("--olive").trim(), terra = cs.getPropertyValue("--terra").trim();
-  x.clearRect(0, 0, S, S);
-  x.lineWidth = 6; x.strokeStyle = ink; x.strokeRect(ox, oz, W*sc, L*sc);
+// The mini map: the room is drawn once into a sharp off-screen layer, then only you move on top of it
+let walkMapBase = null;
+function setupWalkMap(){
+  const cv = $("walkmap"), css = cv.clientWidth || 180, dpr = Math.min(3, window.devicePixelRatio || 1);
+  cv.width = cv.height = Math.round(css*dpr);
+  walkMapBase = buildWalkMapBase(cv.width);
+}
+function walkMapFrame(S){
+  const W = state.room.w, L = state.room.l, pad = S*0.09, sc = (S - pad*2)/Math.max(W, L);
+  return {sc, ox: (S - W*sc)/2, oz: (S - L*sc)/2};
+}
+// along-wall and into-the-room directions, and the centre of an opening, in room coordinates
+function openingAxes(o){
+  const W = state.room.w, L = state.room.l;
+  if(o.wall === "back") return {a:[1, 0], n:[0, 1], c:[o.pos, 0]};
+  if(o.wall === "front") return {a:[-1, 0], n:[0, -1], c:[o.pos, L]};
+  if(o.wall === "left") return {a:[0, -1], n:[1, 0], c:[0, o.pos]};
+  return {a:[0, 1], n:[-1, 0], c:[W, o.pos]};
+}
+function buildWalkMapBase(S){
+  const cv = document.createElement("canvas"); cv.width = cv.height = S;
+  const x = cv.getContext("2d"), W = state.room.w, L = state.room.l, {sc, ox, oz} = walkMapFrame(S), u = S/180;
+  const cs = getComputedStyle(document.documentElement), col = n => cs.getPropertyValue(n).trim();
+  const ink = col("--ink"), muted = col("--muted"), terra = col("--terra");
+  const P = (px, pz) => [ox + px*sc, oz + pz*sc];
+  const rr = (w, h, r) => { x.beginPath(); x.roundRect ? x.roundRect(-w/2, -h/2, w, h, r) : x.rect(-w/2, -h/2, w, h); };
+  // floor in the room's own colour, with a faint 50 cm grid
+  x.fillStyle = floorColorOf(state.room); x.fillRect(ox, oz, W*sc, L*sc);
+  x.strokeStyle = "rgba(0,0,0,.08)"; x.lineWidth = Math.max(1, u*0.6);
+  for(let g = 0.5; g < W; g += 0.5){ x.beginPath(); x.moveTo(...P(g, 0)); x.lineTo(...P(g, L)); x.stroke(); }
+  for(let g = 0.5; g < L; g += 0.5){ x.beginPath(); x.moveTo(...P(0, g)); x.lineTo(...P(W, g)); x.stroke(); }
+  // rugs first, then furniture in its real colours
+  const pieces = [...state.items].sort((p, q) => (q.type === "rug") - (p.type === "rug"));
+  for(const it of pieces){
+    const c = CATALOG[it.type], O = obbOf(it), [cx, cz] = P(O.x, O.z);
+    if(c.wall) continue;
+    x.save(); x.translate(cx, cz); x.rotate(-it.rot*Math.PI/180);
+    const w = O.hx*2*sc, h = O.hz*2*sc;
+    if(it.type === "rug"){ x.globalAlpha = 0.55; x.fillStyle = it.color; rr(w, h, 3*u); x.fill(); x.globalAlpha = 1; }
+    else {
+      x.shadowColor = "rgba(0,0,0,.25)"; x.shadowBlur = 3*u; x.shadowOffsetY = u;
+      x.fillStyle = it.color; rr(w, h, 2.5*u); x.fill();
+      x.shadowColor = "transparent"; x.lineWidth = Math.max(1, u); x.strokeStyle = "#" + shade(it.color, -0.35).getHexString(); x.stroke();
+      // the front edge, so you can tell which way a piece faces
+      x.strokeStyle = "rgba(255,255,255,.55)"; x.lineWidth = Math.max(1, 1.4*u); x.beginPath(); x.moveTo(-w/2 + 2*u, h/2 - 1.6*u); x.lineTo(w/2 - 2*u, h/2 - 1.6*u); x.stroke();
+    }
+    x.restore();
+  }
+  // walls, with gaps for doors and windows
+  const wallW = 5*u, segs = {back:[], front:[], left:[], right:[]};
+  for(const o of openings()) segs[o.wall].push([o.pos - o.w/2, o.pos + o.w/2]);
+  const wallEnds = {back:[[0,0],[W,0]], front:[[0,L],[W,L]], left:[[0,0],[0,L]], right:[[W,0],[W,L]]};
+  x.strokeStyle = ink; x.lineWidth = wallW; x.lineCap = "square";
+  for(const wall of WALLS4){
+    const [s, e] = wallEnds[wall], len = wallLen(wall, state.room), at = t => [s[0] + (e[0]-s[0])*t/len, s[1] + (e[1]-s[1])*t/len];
+    let cur = 0;
+    for(const [a, b] of segs[wall].sort((p, q) => p[0] - q[0])){ if(a > cur){ x.beginPath(); x.moveTo(...P(...at(cur))); x.lineTo(...P(...at(a))); x.stroke(); } cur = Math.max(cur, b); }
+    if(cur < len){ x.beginPath(); x.moveTo(...P(...at(cur))); x.lineTo(...P(...at(len))); x.stroke(); }
+  }
+  x.lineCap = "butt";
   for(const o of openings()){
-    const z0 = openingZone(o, 0.001);
-    x.strokeStyle = o.kind === "door" ? terra : "#6fa8dc"; x.lineWidth = 8;
-    x.beginPath();
-    if(o.wall === "back" || o.wall === "front"){ const zz = o.wall === "back" ? oz : oz + L*sc; x.moveTo(ox + (o.pos - o.w/2)*sc, zz); x.lineTo(ox + (o.pos + o.w/2)*sc, zz); }
-    else { const xx = o.wall === "left" ? ox : ox + W*sc; x.moveTo(xx, oz + (o.pos - o.w/2)*sc); x.lineTo(xx, oz + (o.pos + o.w/2)*sc); }
-    x.stroke();
+    const {a, n, c} = openingAxes(o), e1 = [c[0] - a[0]*o.w/2, c[1] - a[1]*o.w/2], e2 = [c[0] + a[0]*o.w/2, c[1] + a[1]*o.w/2];
+    if(o.kind === "window"){
+      // glass: two thin lines inside the wall
+      x.strokeStyle = "#6fa8dc"; x.lineWidth = Math.max(1, 1.4*u);
+      for(const off of [-0.035, 0.035]){ x.beginPath(); x.moveTo(...P(e1[0] + n[0]*off, e1[1] + n[1]*off)); x.lineTo(...P(e2[0] + n[0]*off, e2[1] + n[1]*off)); x.stroke(); }
+      continue;
+    }
+    // door: the leaf standing open and the arc it sweeps
+    const hinge = o.swing === "left" ? -1 : 1, H = [c[0] + a[0]*hinge*o.w/2, c[1] + a[1]*hinge*o.w/2];
+    const v1 = [-a[0]*hinge, -a[1]*hinge], v2 = n, a1 = Math.atan2(v1[1], v1[0]), a2 = Math.atan2(v2[1], v2[0]);
+    const ccw = v1[0]*v2[1] - v1[1]*v2[0] < 0, [hx, hz] = P(...H);
+    x.strokeStyle = muted; x.lineWidth = Math.max(1, u); x.setLineDash([3*u, 3*u]);
+    x.beginPath(); x.arc(hx, hz, o.w*sc, a1, a2, ccw); x.stroke(); x.setLineDash([]);
+    x.strokeStyle = terra; x.lineWidth = 2.4*u; x.beginPath(); x.moveTo(hx, hz); x.lineTo(...P(H[0] + n[0]*o.w, H[1] + n[1]*o.w)); x.stroke();
   }
-  x.fillStyle = muted; x.globalAlpha = 0.45;
+  // wall-mounted pieces sit on the wall line
   for(const it of state.items){
-    if(it.type === "rug") continue;
-    const O = obbOf(it); x.save(); x.translate(ox + O.x*sc, oz + O.z*sc); x.rotate(-it.rot*Math.PI/180);
-    x.fillRect(-O.hx*sc, -O.hz*sc, O.hx*2*sc, O.hz*2*sc); x.restore();
+    if(!CATALOG[it.type].wall) continue;
+    const O = obbOf(it), [cx, cz] = P(O.x, O.z);
+    x.save(); x.translate(cx, cz); x.rotate(-it.rot*Math.PI/180); x.fillStyle = it.color; rr(O.hx*2*sc, 3*u, u); x.fill(); x.restore();
   }
-  x.globalAlpha = 1;
-  const px = ox + walk.x*sc, pz = oz + walk.z*sc, a = -walk.yaw - Math.PI/2;
-  x.fillStyle = olive; x.globalAlpha = 0.3; x.beginPath(); x.moveTo(px, pz); x.arc(px, pz, 46, a - 0.6, a + 0.6); x.closePath(); x.fill();
-  x.globalAlpha = 1; x.beginPath(); x.arc(px, pz, 9, 0, Math.PI*2); x.fill();
+  return cv;
+}
+function drawWalkMap(){
+  const cv = $("walkmap"), x = cv.getContext("2d"), S = cv.width;
+  if(!walkMapBase || walkMapBase.width !== S) setupWalkMap();
+  const {sc, ox, oz} = walkMapFrame(S), u = S/180, olive = getComputedStyle(document.documentElement).getPropertyValue("--olive").trim();
+  x.clearRect(0, 0, S, S); x.drawImage(walkMapBase, 0, 0);
+  const px = ox + walk.x*sc, pz = oz + walk.z*sc, a = -walk.yaw - Math.PI/2, r = 2.2*sc;
+  // what you can see: a soft cone that fades out
+  const g = x.createRadialGradient(px, pz, 0, px, pz, r);
+  g.addColorStop(0, olive + "88"); g.addColorStop(1, olive + "00");
+  x.fillStyle = g; x.beginPath(); x.moveTo(px, pz); x.arc(px, pz, r, a - 0.55, a + 0.55); x.closePath(); x.fill();
+  x.fillStyle = "#fff"; x.beginPath(); x.arc(px, pz, 7*u, 0, Math.PI*2); x.fill();
+  x.fillStyle = olive; x.beginPath(); x.arc(px, pz, 5*u, 0, Math.PI*2); x.fill();
+  x.fillStyle = "#fff"; x.beginPath(); x.moveTo(px + Math.cos(a)*4*u, pz + Math.sin(a)*4*u); x.lineTo(px + Math.cos(a + 2.5)*2.6*u, pz + Math.sin(a + 2.5)*2.6*u); x.lineTo(px + Math.cos(a - 2.5)*2.6*u, pz + Math.sin(a - 2.5)*2.6*u); x.closePath(); x.fill();
 }
 // looking around: pointer lock where the browser allows it, otherwise drag
 function walkLook(dx, dy, k){ walk.yaw -= dx*k; walk.pitch = clamp(walk.pitch - dy*k, -1.3, 1.3); }
