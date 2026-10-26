@@ -625,3 +625,52 @@ body.locked{overflow:hidden}
 .roomtools{display:flex;flex-direction:column;gap:8px;border-top:1px dashed var(--line);padding-top:12px}
 .roomtools .btn{align-self:flex-start}
 @media (max-width: 600px){ .rcard.newcard.scancard{min-height:120px} }
+
+/* My furniture */
+.minebody{max-width:680px}
+.mineadd{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mineadd .btn{justify-content:center;gap:8px;cursor:pointer}
+.mineedit{gap:14px}
+.minehead{display:flex;gap:14px;align-items:center}
+.minehead h2{margin:0}
+.minehead .lead{margin:4px 0 0}
+.minethumb{flex:none;width:72px;height:72px;border-radius:12px;background:var(--bg);overflow:hidden;display:grid;place-items:center}
+.minethumb img{width:100%;height:100%;object-fit:cover}
+.minethumb .spin{width:22px;height:22px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--olive);animation:scanturn .8s linear infinite}
+.mineedit .row{display:flex;gap:8px}
+.mineedit .row .btn{flex:1;justify-content:center;padding:11px}
+.minegrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.minegrid .btn{justify-content:center;padding:10px 4px;font-size:13px}
+.minedetails{display:flex;flex-direction:column;gap:14px}
+.flabel{font-weight:700;font-size:14px}
+.minesize{display:flex;align-items:flex-end;gap:8px}
+.minesize label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted)}
+.minesize input{width:90px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 10px;font-size:16px;color:var(--ink)}
+.minesize > span{padding-bottom:10px;color:var(--muted)}
+.minecancel2{align-self:flex-start}
+.minelisthead{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.minelisthead h2{margin:0;font-family:var(--f-display);font-weight:600;font-size:20px}
+.minelist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.minelist li{display:flex;align-items:center;gap:12px;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.minelist .sw{flex:none;width:30px;height:30px;border-radius:8px;border:1px solid var(--line)}
+.minelist .info{flex:1;min-width:0;display:flex;flex-direction:column}
+.minelist .info b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.minelist .info small{color:var(--muted);font-size:13px}
+.minelist .btn{flex:none}
+.mineempty{margin:0;color:var(--muted)}
+.mineempty[hidden]{display:none}
+.mineplace h2{margin:0}
+.minestrip{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px 16px;cursor:pointer;color:var(--ink);font:inherit}
+.minestrip:hover{border-color:var(--olive)}
+.minestrip .ico{flex:none;width:44px;height:44px;border-radius:12px;background:var(--olive-soft);color:var(--olive);display:grid;place-items:center}
+.minestrip .txt{flex:1;display:flex;flex-direction:column;gap:2px}
+.minestrip .txt b{font-size:16px}
+.minestrip .txt small{color:var(--muted);font-size:13.5px}
+.minestrip .go{font-size:26px;color:var(--muted)}
+.items .mine{font-style:normal;font-size:11px;font-weight:800;color:var(--olive);background:var(--olive-soft);border-radius:999px;padding:1px 7px}
+.scanputmine{display:flex;align-items:center;gap:10px;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-weight:700;cursor:pointer}
+.scanputmine[hidden]{display:none}
+.scanputmine input{width:20px;height:20px;accent-color:var(--olive)}
+@media (max-width: 600px){ .mineadd{grid-template-columns:1fr} }
+.mineadd .btn{display:flex;align-items:center}
+.minepage h1:focus{outline:none}

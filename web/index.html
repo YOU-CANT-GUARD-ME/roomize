@@ -120,6 +120,10 @@
         <button class="btn small" id="add" type="button" data-i18n="btn.add">Add</button>
       </div>
       <ul class="items" id="items"></ul>
+      <div class="roomtools">
+        <button class="btn small" id="mineplace2" type="button" data-i18n="mine.placeHereShort">Put my furniture in this room</button>
+        <button class="btn small" id="minebtn2" type="button" data-i18n="mine.title">My furniture</button>
+      </div>
       </section>
       <p class="hint" data-i18n="hint">Drag a piece to move it. R rotates, Delete removes. Drag the floor to look around. H hides the panels.</p>
       <span id="area" hidden></span>
@@ -367,6 +371,11 @@
         <p class="setmsg" id="homemsg" role="status"></p>
       </div>
     </section>
+    <button class="minestrip" id="homemine" type="button">
+      <span class="ico"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11V8a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v3"/><path d="M3 13a2 2 0 0 1 4 0v2h10v-2a2 2 0 0 1 4 0v4H3z"/><path d="M5 17v2M19 17v2"/></svg></span>
+      <span class="txt"><b data-i18n="mine.title">My furniture</b><small id="homeminesub"></small></span>
+      <span class="go" aria-hidden="true">›</span>
+    </button>
     <div class="roomshead">
       <div>
         <h2 data-i18n="home.rooms">Your rooms</h2>
@@ -375,11 +384,85 @@
     </div>
     <p class="setmsg" id="roomsmsg" role="status"></p>
     <div class="roomgrid" id="roomgrid"></div>
-    <button class="rcard newcard scancard" id="scancard" type="button"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13.5" r="3.5"/></svg><span data-i18n="scan.card">Scan a room</span><small data-i18n="scan.cardSub">Copy your room and furniture with your phone</small></button>
+    <button class="rcard newcard scancard" id="scancard" type="button"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13.5" r="3.5"/></svg><span data-i18n="scan.card">Scan a room</span><small data-i18n="scan.cardSub">Measure an empty room with your phone</small></button>
     <button class="rcard newcard" id="roomsnew" type="button"><span class="plus" aria-hidden="true">+</span><span data-i18n="home.newEmpty">New empty room</span></button>
     <div class="setcard" id="roomsguest" hidden>
       <p class="lead" style="margin:0" data-i18n="home.guest">Guests get one room. Log in or create an account to keep several rooms and save them online.</p>
       <div class="btnrow"><button class="btn go" id="roomslogin" type="button" data-i18n="set.loginBtn">Log in or create an account</button></div>
+    </div>
+  </div>
+</div>
+
+<div class="settings minepage" id="minepage" hidden>
+  <header class="sethead">
+    <div class="logo"><svg width="30" height="30" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M6.4 7.4 C13 6.8 22 6.9 29.5 6.6 C29.7 14 29.6 22 29.9 29.4 L20 29.6"/>
+        <path d="M12.2 29.8 L6.3 29.7 C6.6 22 6.2 14.5 6.4 7.4"/>
+        <path d="M20 29.6 L20 22.1"/>
+        <path d="M20 22.1 A7.6 7.6 0 0 0 12.4 29.7" stroke-width="1.4" stroke-dasharray="1.6 2.2"/>
+        <path d="M6.5 17.2 C10 17 13 17.1 15.6 16.9 L15.7 12.4"/>
+      </svg><span>Roomize</span></div>
+    <div class="right"><button class="btn" id="mineback" type="button" data-i18n="scan.back">Back</button></div>
+  </header>
+  <div class="setbody minebody">
+    <div>
+      <h1 id="l-mine" tabindex="-1" data-i18n="mine.title">My furniture</h1>
+      <p class="lead" data-i18n="mine.lead">Add the furniture you own. Then put it into any room and see if it fits, like the new place you're moving into.</p>
+    </div>
+    <div class="mineadd" id="mineadd">
+      <label class="btn go big" id="minephoto"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13.5" r="3.5"/></svg><span data-i18n="mine.addPhoto">Add with a photo</span><input id="minefile" type="file" accept="image/*" hidden></label>
+      <button class="btn big" id="minemanual" type="button" data-i18n="mine.addManual">Add without a photo</button>
+    </div>
+    <section class="setcard mineedit" id="mineedit" hidden aria-labelledby="mineq">
+      <div class="minehead">
+        <div class="minethumb" id="minethumb" aria-hidden="true"></div>
+        <div>
+          <h2 id="mineq"></h2>
+          <p class="lead" id="minesub"></p>
+        </div>
+      </div>
+      <div class="row" id="mineguess" hidden>
+        <button class="btn" id="mineno" type="button" data-i18n="scan.no">No, pick</button>
+        <button class="btn go" id="mineyes" type="button" data-i18n="scan.yes">Yes</button>
+      </div>
+      <div class="minegrid" id="minetypes" hidden></div>
+      <div class="minedetails" id="minedetails" hidden>
+        <div class="fieldset">
+          <label for="minename" data-i18n="mine.name">Name (optional)</label>
+          <input id="minename" type="text" maxlength="40">
+        </div>
+        <div class="fieldset">
+          <span class="flabel" data-i18n="mine.size">Size</span>
+          <div class="minesize">
+            <label><span data-i18n="mine.width">width</span><input id="minew" type="number" min="20" max="500" step="1" inputmode="numeric"></label>
+            <span aria-hidden="true">×</span>
+            <label><span data-i18n="mine.depth">depth</span><input id="mined" type="number" min="20" max="500" step="1" inputmode="numeric"></label>
+            <span>cm</span>
+          </div>
+          <span class="help" data-i18n="mine.sizeHelp">Already filled in with a normal size. Measure yours with a tape for an exact fit.</span>
+        </div>
+        <div class="fieldset">
+          <span class="flabel" data-i18n="mine.color">Colour</span>
+          <div class="swatches" id="mineswatches"></div>
+        </div>
+        <div class="row">
+          <button class="btn" id="minecancel" type="button" data-i18n="set.cancel">Cancel</button>
+          <button class="btn go" id="minesave" type="button" data-i18n="mine.save">Save</button>
+        </div>
+      </div>
+      <button class="btn small minecancel2" id="minecancel2" type="button" data-i18n="set.cancel">Cancel</button>
+    </section>
+    <p class="setmsg" id="minemsg" role="status"></p>
+    <div class="minelisthead"><h2 data-i18n="mine.yours">Your furniture</h2><span class="lead" id="minecount"></span></div>
+    <ul class="minelist" id="minelist"></ul>
+    <p class="mineempty" id="mineempty" data-i18n="mine.empty">Nothing here yet. Add your bed, desk, wardrobe and anything else you'll bring.</p>
+    <div class="mineplace setcard" id="mineplacebox" hidden>
+      <h2 data-i18n="mine.placeTitle">Will it fit?</h2>
+      <p class="lead" data-i18n="mine.placeLead">Put all of it into a room. Roomize finds a spot for each piece and shows anything that doesn't fit.</p>
+      <div class="btnrow">
+        <button class="btn go" id="mineplace" type="button" data-i18n="mine.placeHere">Put it in my current room</button>
+        <button class="btn" id="minescan" type="button" data-i18n="mine.placeScan">Scan a new room first</button>
+      </div>
     </div>
   </div>
 </div>
@@ -408,12 +491,12 @@
           <circle cx="30" cy="18" r="6" class="a-dot"/><circle cx="170" cy="18" r="6" class="a-dot"/><circle cx="170" cy="142" r="6" class="a-dot"/><circle cx="30" cy="142" r="6" class="a-dot"/>
         </svg>
         <h1 id="l-scan" tabindex="-1" data-i18n="scan.title">Scan your room</h1>
-        <p class="lead" data-i18n="scan.lead">Copy your room and your furniture into Roomize. It takes about 3 minutes.</p>
+        <p class="lead" data-i18n="scan.lead">Measure an empty room, like the new place you're moving into. It takes about a minute.</p>
       </div>
       <ol class="scancards">
         <li><span class="num">1</span><b data-i18n="scan.c1">Corners</b><span data-i18n="scan.c1t">Aim at the 4 corners of the floor</span></li>
-        <li><span class="num">2</span><b data-i18n="scan.c2">Doors and windows</b><span data-i18n="scan.c2t">Aim at two corners of each</span></li>
-        <li><span class="num">3</span><b data-i18n="scan.c3">Furniture</b><span data-i18n="scan.c3t">Take a photo, then aim at its front feet</span></li>
+        <li><span class="num">2</span><b data-i18n="scan.c2h">Ceiling</b><span data-i18n="scan.c2ht">Aim at the top of a wall</span></li>
+        <li><span class="num">3</span><b data-i18n="scan.c2">Doors and windows</b><span data-i18n="scan.c2t">Aim at two corners of each</span></li>
       </ol>
       <ul class="scantips">
         <li><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="10" r="3"/><path d="M12 21s7-6.2 7-11a7 7 0 0 0-14 0c0 4.8 7 11 7 11z"/></svg><span data-i18n="scan.tip1">Stand in the middle of the room</span></li>
@@ -448,7 +531,7 @@
     <p class="scanpop" id="scanpop" aria-live="polite"></p>
     <div class="scanhead">
       <ol class="scanprog" id="scanprog" aria-label="Progress">
-        <li data-step="corners"></li><li data-step="height"></li><li data-step="doors"></li><li data-step="windows"></li><li data-step="furniture"></li>
+        <li data-step="corners"></li><li data-step="height"></li><li data-step="doors"></li><li data-step="windows"></li>
       </ol>
       <button class="scanx" id="scanquit" type="button" aria-label="Exit" data-i18n-aria="scan.quit"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
@@ -505,6 +588,7 @@
           <input id="scanheight2" type="number" min="120" max="220" step="1" inputmode="numeric">
         </div>
       </details>
+      <label class="scanputmine" id="scanputminebox" hidden><input type="checkbox" id="scanputmine" checked><span id="scanputminetext"></span></label>
       <p class="setmsg" id="scanguest" hidden data-i18n="scan.guestNote">As a guest you have one room, so the scan replaces it. Log in to keep both.</p>
       <p class="setmsg err" id="scanmsg" role="alert"></p>
       <button class="btn go big wide" id="scancreate" type="button" data-i18n="scan.create">Create this room</button>

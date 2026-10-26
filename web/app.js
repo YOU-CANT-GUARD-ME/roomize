@@ -121,7 +121,7 @@ const isHex = c => typeof c === "string" && /^#[0-9a-f]{6}$/i.test(c);
 
 function footprint(it){
   const c = CATALOG[it.type];
-  const w = c.resizable && it.w ? it.w : c.w, d = c.resizable && it.d ? it.d : c.d;
+  const w = (c.resizable || it.owned) && it.w ? it.w : c.w, d = (c.resizable || it.owned) && it.d ? it.d : c.d;
   const r = it.rot*Math.PI/180;
   return {w, d, hx:(Math.abs(w*Math.cos(r))+Math.abs(d*Math.sin(r)))/2, hz:(Math.abs(w*Math.sin(r))+Math.abs(d*Math.cos(r)))/2};
 }
@@ -156,6 +156,15 @@ function normItem(raw){
     if(Number.isFinite(+raw.w)) it.w = clamp(+raw.w, 0.6, 5);
     if(Number.isFinite(+raw.d)) it.d = clamp(+raw.d, 0.6, 5);
   }
+  // furniture you already own: its own size and name, and it isn't in the cart
+  if(raw.owned === true){
+    it.owned = true;
+    if(!c.resizable){
+      if(Number.isFinite(+raw.w) && +raw.w > 0) it.w = clamp(+raw.w, 0.2, 5);
+      if(Number.isFinite(+raw.d) && +raw.d > 0) it.d = clamp(+raw.d, 0.2, 5);
+    }
+    if(typeof raw.label === "string" && raw.label.trim()) it.label = raw.label.trim().slice(0, 40);
+  }
   clampItem(it);
   return it;
 }
@@ -172,7 +181,20 @@ function save(){ try{ localStorage.setItem("roomize.v1", snapshot()); }catch(e){
 /* ---------- Settings (saved in this browser; copied to the profile when signed in) ---------- */
 const SET_KEY = "roomize.settings";
 const DEVICE_LANG = /^ko/i.test((navigator.languages && navigator.languages[0]) || navigator.language || "") ? "ko" : "en";
-const SET_DEFAULTS = {lang:DEVICE_LANG, theme:"system", grid:true, units:"m", quality:"high", budget:0, room:{w:3.6, l:4.2, h:2.5, wall:"#dfe5dc", floor:"wood_light", floorColor:null}};
+const SET_DEFAULTS = {mine:[], lang:DEVICE_LANG, theme:"system", grid:true, units:"m", quality:"high", budget:0, room:{w:3.6, l:4.2, h:2.5, wall:"#dfe5dc", floor:"wood_light", floorColor:null}};
+const MAX_MINE = 40;
+function cleanMine(list){
+  if(!Array.isArray(list)) return [];
+  const out = [];
+  for(const m of list){
+    if(!m || !CATALOG[m.type] || out.length >= MAX_MINE) continue;
+    const c = CATALOG[m.type];
+    out.push({id: typeof m.id === "string" ? m.id.slice(0, 40) : "m" + Math.random().toString(36).slice(2, 9), type: m.type,
+      name: typeof m.name === "string" ? m.name.trim().slice(0, 40) : "", color: isHex(m.color) ? m.color : c.color,
+      w: Number.isFinite(+m.w) && +m.w > 0 ? clamp(+m.w, 0.2, 5) : null, d: Number.isFinite(+m.d) && +m.d > 0 ? clamp(+m.d, 0.2, 5) : null});
+  }
+  return out;
+}
 function cleanSettings(src){
   const o = JSON.parse(JSON.stringify(SET_DEFAULTS));
   if(!src || typeof src !== "object") return o;
@@ -182,6 +204,7 @@ function cleanSettings(src){
   if(["m","cm"].includes(src.units)) o.units = src.units;
   if(["high","low"].includes(src.quality)) o.quality = src.quality;
   if(Number.isFinite(+src.budget)) o.budget = Math.max(0, Math.round(+src.budget));
+  o.mine = cleanMine(src.mine);
   const r = src.room;
   if(r && typeof r === "object"){
     o.room.w = clamp(+r.w || 3.6, 2, 10); o.room.l = clamp(+r.l || 4.2, 2, 10); o.room.h = clamp(+r.h || 2.5, 2.1, 4);
@@ -267,8 +290,22 @@ en:{
  "auth.fillBoth":"Enter your email and password.","auth.checkEmail":"Check your email. The link in it confirms your account and logs you in.",
  "set.viaEmail":"Logged in as {email}",
  "nav.home":"Home","nav.tools":"Tools","nav.design":"Design","nav.designTitle":"Design with AI","nav.furniture":"Furniture","nav.room":"Room","nav.fit":"Fit check","nav.cart":"Cart",
- "scan.card":"Scan a room","scan.cardSub":"Copy your room and furniture with your phone","scan.back":"Back","scan.title":"Scan your room",
- "scan.lead":"Copy your room and your furniture into Roomize. It takes about 3 minutes.",
+ "mine.title":"My furniture","mine.lead":"Add the furniture you own. Then put it into any room and see if it fits, like the new place you're moving into.",
+ "mine.addPhoto":"Add with a photo","mine.addManual":"Add without a photo","mine.name":"Name (optional)","mine.size":"Size","mine.width":"width","mine.depth":"depth",
+ "mine.sizeHelp":"Already filled in with a normal size. Measure yours with a tape for an exact fit.","mine.color":"Colour","mine.save":"Save",
+ "mine.yours":"Your furniture","mine.empty":"Nothing here yet. Add your bed, desk, wardrobe and anything else you'll bring.",
+ "mine.placeTitle":"Will it fit?","mine.placeLead":"Put all of it into a room. Roomize finds a spot for each piece and shows anything that doesn't fit.",
+ "mine.placeHere":"Put it in my current room","mine.placeScan":"Scan a new room first","mine.placeHereShort":"Put my furniture in this room",
+ "mine.count":"{n} pieces","mine.homeEmpty":"Add the furniture you own, then see if it fits a new room","mine.edit":"Edit",
+ "mine.editTitle":"Edit {name}","mine.detailsSub":"Check the size and colour, then save.","mine.added":"Added {name}.","mine.updated":"Saved {name}.","mine.removed":"Removed {name}.",
+ "mine.badPhoto":"That photo couldn't be opened. Try another one.","mine.aiLimit":"You've used today's AI photo checks. Pick what it is yourself.",
+ "mine.badge":"yours","mine.putInScan":"Put my furniture in it ({n} pieces)",
+ "mine.placedAll":"All {n} pieces of your furniture fit. Drag them around to try other layouts; Undo puts the room back.",
+ "mine.placedScan":"Your room is ready with all {n} pieces of your furniture in it.",
+ "mine.placedSome":"{n} of {total} pieces fit. No room for: {names}. See the fit check.",
+ "scan.c2h":"Ceiling","scan.c2ht":"Aim at the top of a wall","scan.done":"Finish",
+ "scan.card":"Scan a room","scan.cardSub":"Measure an empty room with your phone","scan.back":"Back","scan.title":"Scan your room",
+ "scan.lead":"Measure an empty room, like the new place you're moving into. It takes about a minute.",
  "scan.c1":"Corners","scan.c1t":"Aim at the 4 corners of the floor","scan.c2":"Doors and windows","scan.c2t":"Aim at two corners of each",
  "scan.c3":"Furniture","scan.c3t":"Take a photo, then aim at its front feet",
  "scan.tip1":"Stand in the middle of the room","scan.tip2":"Hold your phone at chest height","scan.tip3":"Turn on the spot, don't walk around",
@@ -301,7 +338,7 @@ en:{
  "scan.stSize":"floor","scan.stHigh":"high","scan.stDoors":"doors","scan.stWindows":"windows","scan.stPieces":"pieces",
  "scan.fixTitle":"Size looks wrong?","scan.real":"Real length of the top wall in the plan","scan.realHelp":"Measure one wall and type it here. Everything resizes to match.",
  "scan.guestNote":"As a guest you have one room, so the scan replaces it. Log in to keep both.","scan.create":"Create this room",
- "scan.made":"Your scanned room is ready. Change the size here to try your things in a new room.",
+ "scan.made":"Your scanned room is ready. Add furniture, or put your own furniture in it.",
  "scan.tryNew":"Try these things in a new room size","scan.newPlace":"{name} (new place)","scan.newPlaceDone":"Copied to \u201c{name}\u201d. Type the new room's size.",
  "rooms.menu":"Home",
  "home.hi":"Welcome back, {name}","home.hiGuest":"Welcome to Roomize","home.lead":"Describe the room you want. Roomize lays it out in 3D at real size.",
@@ -405,8 +442,22 @@ ko:{
  "auth.fillBoth":"이메일과 비밀번호를 입력해 주세요.","auth.checkEmail":"메일함을 확인해 주세요. 메일의 링크를 누르면 계정이 인증되고 로그인돼요.",
  "set.viaEmail":"{email}(으)로 로그인됨",
  "nav.home":"홈","nav.tools":"도구","nav.design":"디자인","nav.designTitle":"AI로 디자인하기","nav.furniture":"가구","nav.room":"방 설정","nav.fit":"배치 검사","nav.cart":"장바구니",
- "scan.card":"방 스캔하기","scan.cardSub":"휴대폰으로 지금 방과 가구를 그대로 옮겨요","scan.back":"뒤로","scan.title":"방 스캔하기",
- "scan.lead":"지금 방과 가구를 Roomize로 옮겨요. 3분 정도 걸려요.",
+ "mine.title":"내 가구","mine.lead":"가지고 있는 가구를 추가해 두세요. 이사 갈 새 방 같은 아무 방에 넣어 보고 들어가는지 확인할 수 있어요.",
+ "mine.addPhoto":"사진으로 추가","mine.addManual":"사진 없이 추가","mine.name":"이름 (선택)","mine.size":"크기","mine.width":"가로","mine.depth":"세로",
+ "mine.sizeHelp":"보통 크기로 채워 두었어요. 줄자로 재서 입력하면 더 정확해요.","mine.color":"색","mine.save":"저장",
+ "mine.yours":"내 가구 목록","mine.empty":"아직 없어요. 침대, 책상, 옷장처럼 가져갈 가구를 추가해 보세요.",
+ "mine.placeTitle":"다 들어갈까요?","mine.placeLead":"전부 방에 넣어 봐요. Roomize가 가구마다 자리를 찾고, 안 들어가는 가구를 알려 드려요.",
+ "mine.placeHere":"지금 방에 넣어 보기","mine.placeScan":"새 방부터 스캔하기","mine.placeHereShort":"내 가구를 이 방에 넣기",
+ "mine.count":"가구 {n}개","mine.homeEmpty":"가진 가구를 추가하고 새 방에 들어가는지 확인해 보세요","mine.edit":"수정",
+ "mine.editTitle":"{name} 수정","mine.detailsSub":"크기와 색을 확인하고 저장하세요.","mine.added":"{name}을(를) 추가했어요.","mine.updated":"{name}을(를) 저장했어요.","mine.removed":"{name}을(를) 지웠어요.",
+ "mine.badPhoto":"사진을 열 수 없어요. 다른 사진으로 해 주세요.","mine.aiLimit":"오늘 AI 사진 확인을 다 썼어요. 직접 골라 주세요.",
+ "mine.badge":"내 것","mine.putInScan":"내 가구 넣기 ({n}개)",
+ "mine.placedAll":"내 가구 {n}개가 모두 들어가요. 끌어서 다른 배치도 해 보세요. 되돌리기를 누르면 원래대로 돌아가요.",
+ "mine.placedScan":"방이 준비됐어요. 내 가구 {n}개를 모두 넣었어요.",
+ "mine.placedSome":"{total}개 중 {n}개가 들어가요. 자리가 없는 가구: {names}. 배치 검사를 확인하세요.",
+ "scan.c2h":"천장","scan.c2ht":"벽 꼭대기를 겨눠요","scan.done":"완료",
+ "scan.card":"방 스캔하기","scan.cardSub":"휴대폰으로 빈 방을 재요","scan.back":"뒤로","scan.title":"방 스캔하기",
+ "scan.lead":"이사 갈 새 방처럼 빈 방을 재요. 1분 정도 걸려요.",
  "scan.c1":"모서리","scan.c1t":"바닥의 네 모서리를 겨눠요","scan.c2":"문과 창문","scan.c2t":"각각 모서리 두 곳을 겨눠요",
  "scan.c3":"가구","scan.c3t":"사진을 찍고, 앞쪽 다리를 겨눠요",
  "scan.tip1":"방 한가운데에 서세요","scan.tip2":"휴대폰은 가슴 높이로 드세요","scan.tip3":"걷지 말고 제자리에서 도세요",
@@ -439,7 +490,7 @@ ko:{
  "scan.stSize":"바닥","scan.stHigh":"높이","scan.stDoors":"문","scan.stWindows":"창문","scan.stPieces":"가구",
  "scan.fixTitle":"크기가 이상한가요?","scan.real":"평면도 위쪽 벽의 실제 길이","scan.realHelp":"벽 하나를 재서 입력하면 전체 크기가 그에 맞게 바뀌어요.",
  "scan.guestNote":"게스트는 방이 하나라서 스캔한 방으로 바뀌어요. 둘 다 남기려면 로그인하세요.","scan.create":"이 방 만들기",
- "scan.made":"스캔한 방이 준비됐어요. 여기서 크기를 바꿔 새 방에 내 가구가 들어가는지 확인해 보세요.",
+ "scan.made":"스캔한 방이 준비됐어요. 가구를 추가하거나 내 가구를 넣어 보세요.",
  "scan.tryNew":"이 가구를 새 방 크기에 넣어 보기","scan.newPlace":"{name} (새 집)","scan.newPlaceDone":"\u201c{name}\u201d(으)로 복사했어요. 새 방의 크기를 입력하세요.",
  "rooms.menu":"홈",
  "home.hi":"{name}님, 다시 오셨네요","home.hiGuest":"Roomize에 오신 걸 환영해요","home.lead":"원하는 방을 글로 설명해 주세요. Roomize가 실제 크기의 3D로 꾸며 드려요.",
@@ -1104,7 +1155,11 @@ function buildItem(it){
   const c = CATALOG[it.type], g = new THREE.Group();
   g.userData.id = it.id;
   const {w,d} = footprint(it);
-  BUILD[it.type](g, w, d, it.color, c.h);
+  if(it.owned && !c.resizable && (w !== c.w || d !== c.d)){
+    const inner = new THREE.Group(); inner.userData.id = it.id;
+    BUILD[it.type](inner, c.w, c.d, it.color, c.h);
+    inner.scale.set(w/c.w, 1, d/c.d); g.add(inner);
+  } else BUILD[it.type](g, w, d, it.color, c.h);
   g.position.set(it.x - state.room.w/2, 0, it.z - state.room.l/2);
   g.rotation.y = it.rot*Math.PI/180;
   return g;
@@ -1576,7 +1631,8 @@ function renderList(){
     const li = document.createElement("li"), b = document.createElement("button");
     b.type = "button"; b.setAttribute("aria-current", it.id === selectedId ? "true" : "false");
     const dot = document.createElement("span"); dot.className = "dot"; dot.style.background = it.color;
-    const nm = document.createElement("span"); nm.className = "nm"; nm.textContent = itemName(it.type);
+    const nm = document.createElement("span"); nm.className = "nm"; nm.textContent = it.label || itemName(it.type);
+    if(it.owned){ const y = document.createElement("i"); y.className = "mine"; y.textContent = t("mine.badge"); nm.append(" ", y); }
     const mm = document.createElement("span"); mm.className = "mm"; mm.textContent = `${posText(it.x, it.z)} · ${it.rot}°`;
     b.append(dot, nm, mm); b.onclick = () => select(it.id);
     li.append(b); ul.append(li);
@@ -1597,6 +1653,7 @@ function unitPrice(type, w, d){
 function cartGroups(){
   const m = new Map();
   for(const it of state.items){
+    if(it.owned) continue;
     const c = CATALOG[it.type], f = footprint(it);
     const key = it.type + "|" + it.color.toLowerCase() + (c.resizable ? "|" + f.w.toFixed(2) + "x" + f.d.toFixed(2) : "");
     let g = m.get(key);
@@ -1766,7 +1823,7 @@ function renderSel(){
   const pv = it.prev;
   $("putback").hidden = !(pv && (Math.abs(pv.x - it.x) > 0.001 || Math.abs(pv.z - it.z) > 0.001 || pv.rot !== it.rot));
   const c = CATALOG[it.type], f = footprint(it);
-  $("selname").textContent = itemName(it.type);
+  $("selname").textContent = it.label || itemName(it.type);
   $("seldims").textContent = t("sel.dims", {w: Math.round(f.w*100), d: Math.round(f.d*100), h: Math.round(c.h*100), pos: posText(it.x, it.z), rot: it.rot});
   const sw = $("swatches"); sw.textContent = "";
   for(const col of SWATCHES){
@@ -2546,6 +2603,7 @@ function renderHomeHead(){
 }
 function renderRoomsPage(){
   const acct = session && session.kind === "account" && sb && authUser;
+  if(typeof renderHomeMine === "function") renderHomeMine();
   renderHomeHead();
   $("roomsguest").hidden = !!acct; $("roomscount").hidden = !acct;
   const full = acct && roomRows.length >= MAX_ROOMS;
@@ -3015,7 +3073,7 @@ function scanModel(raw, h, defH){
 
 const scanPage = $("scanpage"), scanVideo = $("scanvideo");
 // The scan is a list of steps; each step shows one instruction card with a small picture of where to aim
-const SCAN_STEPS = ["corners", "height", "doors", "windows", "furniture"];
+const SCAN_STEPS = ["corners", "height", "doors", "windows"];
 let scanRaw = null, scanStep = "corners", scanPhase = "mark", scanPending = null, scanHist = [];
 let scanStream = null, scanBuf = [], scanSensorTimer = null, scanReadTimer = 0;
 const HEIGHT_KEY = "roomize.scanHeight";
@@ -3101,9 +3159,8 @@ function stopCamera(){
 }
 function enterStep(step){
   scanStep = step;
-  if(step === "doors" || step === "windows"){ scanPhase = "mark"; scanPending = {kind: step === "doors" ? "door" : "window", pts:[]}; }
-  else if(step === "furniture"){ scanPhase = "photo"; scanPending = {pts:[]}; }
-  else { scanPhase = "mark"; scanPending = null; }
+  scanPhase = "mark";
+  scanPending = step === "doors" || step === "windows" ? {kind: step === "doors" ? "door" : "window", pts:[]} : null;
 }
 // Undo goes back one action, whatever it was
 function saveHist(){ scanHist.push(structuredClone({raw:scanRaw, step:scanStep, phase:scanPhase, pending:scanPending})); if(scanHist.length > 60) scanHist.shift(); }
@@ -3120,7 +3177,7 @@ function renderScanRead(){
   const r = $("scanread"); r.classList.remove("warn");
   const d = aimDir();
   if(!d || !scanRaw){ r.textContent = ""; return; }
-  const p = scanPending, floorAim = scanStep === "corners" || (scanPhase === "pts" && p && p.type && !CATALOG[p.type].wall);
+  const floorAim = scanStep === "corners";
   if(floorAim){ const pt = floorHit(d, scanPhoneH()); r.textContent = pt ? t("scan.away", {d: toShown(Math.hypot(pt[0], pt[1])), u: cmMode() ? "cm" : "m"}) : t("scan.aimFloor"); }
   else r.textContent = "";
 }
@@ -3132,26 +3189,19 @@ const FIG = {
   ceiling: () => `<path class="ln" d="M32 26 V60 M32 26 L5 8 M32 26 L59 8"/><path class="lt" d="M10 11 L32 26 L54 11"/>${dot(20, 18, "now")}`,
   door: n => `<path class="lt" d="M4 56 H60"/><rect class="ln" x="19" y="10" width="26" height="46" rx="1"/><circle cx="40" cy="34" r="1.8" fill="currentColor"/>${dot(19, 56, n ? "done" : "now")}${dot(45, 10, n ? "now" : "todo")}`,
   window: n => `<rect class="ln" x="12" y="14" width="40" height="28" rx="1"/><path class="lt" d="M32 14 V42 M12 28 H52"/><path class="lt" d="M4 56 H60"/>${dot(12, 42, n ? "done" : "now")}${dot(52, 14, n ? "now" : "todo")}`,
-  photo: () => `<path class="ln" d="M6 18 V8 H16 M48 8 H58 V18 M58 46 V56 H48 M16 56 H6 V46"/><path class="ln" d="M18 40 V30 a4 4 0 0 1 4 -4 h20 a4 4 0 0 1 4 4 V40 M15 34 h34 v8 H15z M18 42 v4 M46 42 v4"/>`,
-  piece: n => `<path class="lt" d="M2 54 H62"/><path class="ln" d="M12 34 L22 24 H56 L46 34 Z M12 34 V50 M46 34 V50 M56 24 V40 L46 50"/>${dot(12, 50, n ? "done" : "now")}${dot(46, 50, n ? "now" : "todo")}`,
-  wallpiece: n => `<path class="lt" d="M4 56 H60"/><rect class="ln" x="10" y="16" width="44" height="26" rx="2"/>${dot(10, 29, n ? "done" : "now")}${dot(54, 29, n ? "now" : "todo")}`,
   check: () => `<circle cx="32" cy="32" r="22" fill="var(--olive)"/><path d="M21 33 l8 8 l15 -17" fill="none" stroke="var(--paper)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>`
 };
 // What the instruction card says, as [figure, title, subtitle]
 function coachCard(){
-  const p = scanPending, n = p && p.pts ? p.pts.length : 0, name = p && p.type ? scanItemName(p.type) : "";
-  switch(scanStep === "corners" ? "corners" : scanStep === "height" ? "height" : scanPhase === "saved" && scanStep !== "furniture" ? "osaved" : scanStep === "furniture" ? "f-" + scanPhase : "open"){
+  const p = scanPending, n = p && p.pts ? p.pts.length : 0;
+  switch(scanStep === "corners" ? "corners" : scanStep === "height" ? "height" : scanPhase === "saved" ? "osaved" : "open"){
     case "corners": return [FIG.corner(), t("scan.cornerT", {n: scanRaw.corners.length + 1}), t("scan.cornerS")];
     case "height": return [FIG.ceiling(), t("scan.ceilT"), t("scan.ceilS")];
     case "open": { const k = p.kind; return [FIG[k](n), t(n ? "scan.openT2" : "scan.openT1", {kind: t("scan." + k)}), t(n ? "scan.openS2" : "scan.openS1", {kind: t("scan." + k + "Low")})]; }
     case "osaved": { const k = scanStep === "doors" ? "door" : "window"; return [FIG.check(), t("scan.savedT", {kind: t("scan." + k)}), t(k === "door" ? "scan.anotherDoorQ" : "scan.anotherWindowQ")]; }
-    case "f-photo": return [FIG.photo(), t("scan.photoT"), t(scanRaw.items.length ? "scan.photoS2" : "scan.photoS", {n: scanRaw.items.length})];
-    case "f-guess": return [`<img alt="" src="data:image/jpeg;base64,${p.image}">`, p.guessing ? t("scan.lookingT") : p.guess ? t("scan.guessT", {name: scanItemName(p.guess)}) : t("scan.pickT"), p.guessing ? t("scan.lookingS") : p.guess ? t("scan.guessS") : t("scan.pickS")];
-    case "f-pick": return [p.image ? `<img alt="" src="data:image/jpeg;base64,${p.image}">` : FIG.photo(), t("scan.pickT"), t("scan.pickS")];
-    case "f-pts": { const wall = CATALOG[p.type].wall; return [(wall ? FIG.wallpiece : FIG.piece)(n), t(wall ? (n ? "scan.wallT2" : "scan.wallT1") : (n ? "scan.footT2" : "scan.footT1"), {name}), t(wall ? "scan.wallS" : "scan.footS")]; }
-    case "f-saved": return [FIG.check(), t("scan.addedT", {name: scanItemName(scanRaw.items[scanRaw.items.length - 1].type)}), t("scan.addedS", {n: scanRaw.items.length})];
   }
 }
+const PICK_TYPES = Object.keys(CATALOG).filter(k => k !== "bed_single");
 const scanItemName = type => type === "bed_double" || type === "bed_single" ? t("scan.bed") : itemName(type);
 function renderScan(){
   if(!scanRaw) return;
@@ -3165,28 +3215,19 @@ function renderScan(){
   const extra = $("coachextra"); extra.textContent = "";
   const row = btns => { const r = document.createElement("div"); r.className = "row"; for(const [label, fn, cls] of btns){ const b = document.createElement("button"); b.type = "button"; b.className = "btn " + (cls || ""); b.textContent = label; b.onclick = fn; r.append(b); } extra.append(r); };
   const p = scanPending;
-  if(scanPhase === "saved" && scanStep !== "furniture"){
+  if(scanPhase === "saved"){
     const door = scanStep === "doors", count = scanRaw.openings.filter(o => o.kind === (door ? "door" : "window")).length;
     const more = count < (door ? MAX_DOORS : MAX_WINDOWS);
     row([...(more ? [[t(door ? "scan.anotherDoor" : "scan.anotherWindow"), () => { saveHist(); enterStep(scanStep); renderScan(); }]] : []),
-         [t(door ? "scan.toWindows" : "scan.toFurniture"), () => { saveHist(); enterStep(door ? "windows" : "furniture"); renderScan(); }, "go"]]);
-  } else if(scanPhase === "guess"){
-    if(p.guessing){ const l = document.createElement("div"); l.className = "busyline"; l.innerHTML = '<span class="spin"></span>'; l.append(t("scan.looking")); extra.append(l); row([[t("scan.pickMyself"), () => { saveHist(); scanPhase = "pick"; renderScan(); }]]); }
-    else if(p.guess) row([[t("scan.no"), () => { saveHist(); scanPhase = "pick"; renderScan(); }], [t("scan.yes"), () => { saveHist(); p.type = p.guess; scanPhase = "pts"; renderScan(); }, "go"]]);
-  } else if(scanPhase === "pick"){
-    const g = document.createElement("div"); g.className = "grid";
-    for(const type of PICK_TYPES){ const b = document.createElement("button"); b.type = "button"; b.className = "btn"; b.textContent = scanItemName(type); b.onclick = () => { saveHist(); p.type = type; scanPhase = "pts"; renderScan(); }; g.append(b); }
-    extra.append(g);
-  } else if(scanPhase === "saved"){
-    row([[t("scan.finish"), scanFinish], [t("scan.nextPiece"), () => { saveHist(); enterStep("furniture"); renderScan(); }, "go"]]);
+         [t(door ? "scan.toWindows" : "scan.done"), () => { if(!door){ scanFinish(); return; } saveHist(); enterStep("windows"); renderScan(); }, "go"]]);
   }
   // the bottom bar: Undo, the shutter, and Skip / Finish
-  const shooting = scanPhase === "mark" || scanPhase === "photo" || scanPhase === "pts";
+  const shooting = scanPhase === "mark";
   $("coachbar").hidden = !shooting && !scanHist.length;
   $("scanmark").classList.toggle("gone", !shooting);
   $("scanundo").disabled = !scanHist.length;
   const next = $("scannext"), skip = {height: "scan.skip", doors: "scan.noDoor", windows: "scan.noWindows"}[scanStep];
-  const label = scanStep === "furniture" && scanPhase === "photo" ? (scanRaw.items.length ? "scan.finish" : "scan.noFurniture") : scanPhase === "mark" && skip && !(p && p.pts && p.pts.length) ? skip : null;
+  const label = scanPhase === "mark" && skip && !(p && p.pts && p.pts.length) ? skip : null;
   next.classList.toggle("gone", !label); next.disabled = !label; if(label) next.textContent = t(label);
   drawScanMap();
 }
@@ -3220,39 +3261,9 @@ function drawScanMap(){
   }
   x.fillStyle = "#c46a4a"; x.beginPath(); x.arc(ox + m.P[0]*k, oz + m.P[1]*k, 12, 0, 7); x.fill();
 }
-// A small photo for the AI and the piece's colour, both from the middle of the camera picture
-function grabPhoto(){
-  const vw = scanVideo.videoWidth, vh = scanVideo.videoHeight;
-  if(!vw || !vh) return {image:null, color:null};
-  const sc = Math.min(1, 512/Math.max(vw, vh)), cv = document.createElement("canvas");
-  cv.width = Math.round(vw*sc); cv.height = Math.round(vh*sc);
-  const x = cv.getContext("2d"); x.drawImage(scanVideo, 0, 0, cv.width, cv.height);
-  const bw = Math.max(4, Math.round(cv.width*0.16)), bh = Math.max(4, Math.round(cv.height*0.16));
-  const px = x.getImageData(Math.round((cv.width - bw)/2), Math.round((cv.height - bh)/2), bw, bh).data;
-  let r = 0, g = 0, b = 0;
-  for(let i = 0; i < px.length; i += 4){ r += px[i]; g += px[i+1]; b += px[i+2]; }
-  const n = px.length/4, hex = v => Math.round(v/n).toString(16).padStart(2, "0");
-  return {image: cv.toDataURL("image/jpeg", 0.7).split(",")[1], color: "#" + hex(r) + hex(g) + hex(b)};
-}
-const PICK_TYPES = Object.keys(CATALOG).filter(k => k !== "bed_single");
-async function guessPiece(p){
-  p.guessing = true; renderScan();
-  try{
-    const text = await aiCall("identify", "", {image: p.image});
-    const a = text.indexOf("{"), b = text.lastIndexOf("}"), j = JSON.parse(text.slice(a, b + 1));
-    let type = String(j.type || "").toLowerCase().replace(/[\s-]+/g, "_");
-    type = CATALOG[type] ? type : ALIASES[type];
-    if(type === "bed_single") type = "bed_double";
-    if(type) p.guess = type;
-    if(isHex(j.color)) p.color = j.color;
-  }catch(e){}
-  p.guessing = false;
-  if(scanPending === p && scanPhase === "guess"){ if(!p.guess) scanPhase = "pick"; renderScan(); }
-}
 function scanMark(){
   if(!scanRaw) return;
-  const shooting = scanPhase === "mark" || scanPhase === "photo" || scanPhase === "pts";
-  if(!shooting) return;
+  if(scanPhase !== "mark") return;
   const d = aimDir();
   if(!d){ scanWarn(t("scan.holdStill")); return; }
   const h = scanPhoneH(), m = scanModelNow(), p = scanPending;
@@ -3273,28 +3284,13 @@ function scanMark(){
     if(!onWall(d)){ scanWarn(t("scan.aimWall")); return; }
     saveHist(); p.pts.push(d); flash();
     if(p.pts.length === 2){ scanRaw.openings.push({kind:p.kind, a:p.pts[0], b:p.pts[1]}); scanPhase = "saved"; }
-  } else if(scanPhase === "photo"){
-    saveHist();
-    const shot = grabPhoto(); flash();
-    Object.assign(p, {image:shot.image, color:shot.color});
-    if(p.image && !aiOff){ scanPhase = "guess"; guessPiece(p); }
-    else scanPhase = "pick";
-  } else if(scanPhase === "pts"){
-    const wall = CATALOG[p.type].wall;
-    if(wall ? !onWall(d) : !floorHit(d, h)){ scanWarn(t(wall ? "scan.aimWall" : "scan.aimFloor")); return; }
-    saveHist(); p.pts.push(d); flash();
-    if(p.pts.length === 2){
-      scanRaw.items.push({type:p.type, color:isHex(p.color) ? p.color : CATALOG[p.type].color, a:p.pts[0], b:p.pts[1]});
-      scanPhase = "saved";
-    }
   }
   renderScan();
 }
 function scanNext(){
   if(scanStep === "height"){ saveHist(); enterStep("doors"); }
   else if(scanStep === "doors"){ saveHist(); enterStep("windows"); }
-  else if(scanStep === "windows"){ saveHist(); enterStep("furniture"); }
-  else if(scanStep === "furniture"){ scanFinish(); return; }
+  else if(scanStep === "windows"){ scanFinish(); return; }
   renderScan();
 }
 function scanFinish(){ stopCamera(); openScanReview(); }
@@ -3312,6 +3308,8 @@ function openScanReview(){
   if(!$("scanname").value) $("scanname").value = t("scan.defaultName");
   $("scanguest").hidden = !!(session && session.kind === "account");
   $("scanmsg").textContent = "";
+  $("scanputminebox").hidden = !settings.mine.length;
+  $("scanputminetext").textContent = t("mine.putInScan", {n: settings.mine.length});
   renderScanReview();
   $("l-scanrev").focus({preventScroll:true});
 }
@@ -3321,7 +3319,7 @@ function renderScanReview(){
   const room = scanRoomOf(m), wins = room.openings.filter(o => o.kind === "window").length, u = cmMode() ? "cm" : "m";
   for(const el of scanPage.querySelectorAll(".unit")) el.textContent = u;
   const stats = $("scanstats"); stats.textContent = "";
-  for(const [v, label] of [[`${toShown(room.w)} × ${toShown(room.l)} ${u}`, t("scan.stSize")], [`${toShown(room.h)} ${u}`, t("scan.stHigh")], [room.openings.length - wins, t("scan.stDoors")], [wins, t("scan.stWindows")], [m.items.length, t("scan.stPieces")]]){
+  for(const [v, label] of [[`${toShown(room.w)} × ${toShown(room.l)} ${u}`, t("scan.stSize")], [`${toShown(room.h)} ${u}`, t("scan.stHigh")], [room.openings.length - wins, t("scan.stDoors")], [wins, t("scan.stWindows")]]){
     const li = document.createElement("li"); li.append(String(v) + " "); const sp = document.createElement("span"); sp.textContent = label; li.append(sp); stats.append(li);
   }
   const plan = $("scanplan"); plan.textContent = "";
@@ -3344,16 +3342,17 @@ async function createScannedRoom(){
   await flushCloud();
   const name = ($("scanname").value.trim().replace(/\s+/g, " ") || t("scan.defaultName")).slice(0, 60);
   Object.assign(state.room, scanRoomOf(m));
-  applyDesign({name, items: m.items, tips: []}, true);
+  applyDesign({name, items: [], tips: []}, true);
   if(acct){
     const nm = uniqueName(name, new Set(roomRows.map(x => x.name)));
     currentRoom = {id: crypto.randomUUID(), name: nm}; rememberRoom();
   }
   showRoomData(JSON.parse(snapshot())); save();
   if(acct){ await writeRoom(); roomRows.unshift({id: currentRoom.id, name: currentRoom.name, data: JSON.parse(snapshot()), updated_at: new Date().toISOString()}); }
-  btn.disabled = false; $("scanname").value = "";
+  btn.disabled = false; $("scanname").value = ""; $("scanputmine").checked = true;
   scanRaw = null; closeScan();
   if(!roomsPage.hidden) closeRooms();
+  if(settings.mine.length && $("scanputmine").checked){ placeMine(true); return; }
   setPanel("room");
   setStatus(t("scan.made"));
 }
@@ -3369,6 +3368,232 @@ $("scancreate").onclick = createScannedRoom;
 $("scancard").onclick = openScan;
 $("scanroom").onclick = openScan;
 scanPage.addEventListener("keydown", e => { if(e.key === "Escape" && !$("scanintro").hidden) closeScan(); });
+
+
+/* ---------- My furniture ---------- */
+// The furniture you own, saved with your settings; it can be put into any room to see what fits
+const minePage = $("minepage");
+let mineEdit = null; // {id?, type, image, color, guess, guessing}
+function openMine(){
+  setCart(false); select(null); exitWalk();
+  minePage.hidden = false; minePage.scrollTop = 0;
+  document.body.classList.add("locked"); setHash("furniture");
+  closeMineEdit(); renderMine();
+  $("l-mine").focus({preventScroll:true});
+}
+function closeMine(){
+  closeMineEdit();
+  minePage.hidden = true;
+  if(!roomsPage.hidden){ setHash("home"); renderHomeMine(); }
+  else { document.body.classList.remove("locked"); if(session) setHash("room"); }
+}
+const mineSize = m => { const c = CATALOG[m.type]; return [m.w || c.w, m.d || c.d]; };
+function renderHomeMine(){ const n = settings.mine.length; $("homeminesub").textContent = n ? t("mine.count", {n}) : t("mine.homeEmpty"); }
+function renderMine(){
+  const list = $("minelist"), mine = settings.mine; list.textContent = "";
+  for(const m of mine){
+    const li = document.createElement("li");
+    const sw = document.createElement("span"); sw.className = "sw"; sw.style.background = m.color;
+    const info = document.createElement("span"); info.className = "info";
+    const b = document.createElement("b"); b.textContent = m.name || scanItemName(m.type);
+    const [w, d] = mineSize(m), sm = document.createElement("small");
+    sm.textContent = (m.name ? scanItemName(m.type) + " · " : "") + `${Math.round(w*100)} × ${Math.round(d*100)} cm`;
+    info.append(b, sm);
+    const ed = document.createElement("button"); ed.type = "button"; ed.className = "btn small"; ed.textContent = t("mine.edit"); ed.onclick = () => startMineEdit({...m}, "details");
+    const rm = document.createElement("button"); rm.type = "button"; rm.className = "btn small danger"; rm.textContent = t("rooms.delete");
+    rm.onclick = () => { settings.mine = settings.mine.filter(x => x.id !== m.id); saveSettings(); renderMine(); $("minemsg").textContent = t("mine.removed", {name: b.textContent}); };
+    li.append(sw, info, ed, rm); list.append(li);
+  }
+  $("mineempty").hidden = !!mine.length;
+  $("minecount").textContent = mine.length ? t("mine.count", {n: mine.length}) : "";
+  $("mineplacebox").hidden = !mine.length;
+  $("mineadd").hidden = !!mineEdit;
+  for(const id of ["minephoto", "minemanual"]) $(id).classList.toggle("disabled", mine.length >= MAX_MINE);
+  renderHomeMine();
+}
+function closeMineEdit(){ mineEdit = null; $("mineedit").hidden = true; $("mineadd").hidden = false; }
+// stage: "guess" (AI looking at the photo), "pick" (choose a type) or "details" (name, size, colour)
+function startMineEdit(m, stage){
+  mineEdit = m; mineEdit.stage = stage;
+  $("mineedit").hidden = false; $("mineadd").hidden = true; $("minemsg").textContent = "";
+  renderMineEdit();
+  $("mineedit").scrollIntoView({block:"nearest"});
+}
+function renderMineEdit(){
+  const m = mineEdit; if(!m) return;
+  const th = $("minethumb"); th.textContent = "";
+  if(m.image){ const img = document.createElement("img"); img.alt = ""; img.src = "data:image/jpeg;base64," + m.image; th.append(img); }
+  else if(m.type){ th.style.background = m.color || CATALOG[m.type].color; }
+  if(!m.image && !m.type) th.style.background = "";
+  if(m.image) th.style.background = "";
+  const q = $("mineq"), sub = $("minesub");
+  if(m.stage === "guess"){
+    q.textContent = m.guessing ? t("scan.lookingT") : t("scan.guessT", {name: scanItemName(m.guess)});
+    sub.textContent = m.guessing ? t("scan.lookingS") : t("scan.guessS");
+  } else if(m.stage === "pick"){ q.textContent = t("scan.pickT"); sub.textContent = t("scan.pickS"); }
+  else { q.textContent = m.id ? t("mine.editTitle", {name: m.name || scanItemName(m.type)}) : scanItemName(m.type); sub.textContent = t("mine.detailsSub"); }
+  $("mineguess").hidden = !(m.stage === "guess" && !m.guessing);
+  const grid = $("minetypes"); grid.hidden = m.stage !== "pick"; grid.textContent = "";
+  if(m.stage === "pick") for(const type of PICK_TYPES){
+    const b = document.createElement("button"); b.type = "button"; b.className = "btn"; b.textContent = scanItemName(type);
+    b.onclick = () => mineChoose(type); grid.append(b);
+  }
+  $("minedetails").hidden = m.stage !== "details";
+  $("minecancel2").hidden = m.stage === "details";
+  if(m.stage === "details"){
+    const [w, d] = mineSize(m);
+    $("minename").value = m.name || ""; $("minename").placeholder = scanItemName(m.type);
+    $("minew").value = Math.round(w*100); $("mined").value = Math.round(d*100);
+    const sw = $("mineswatches"); sw.textContent = "";
+    const colors = [...new Set([m.color || CATALOG[m.type].color, ...SWATCHES])].slice(0, 11);
+    for(const col of colors){
+      const b = document.createElement("button"); b.type = "button"; b.className = "sw"; b.style.background = col;
+      b.setAttribute("aria-label", colorName(col)); b.setAttribute("aria-pressed", String(col === m.color));
+      b.onclick = () => { m.color = col; for(const x of sw.children) x.setAttribute("aria-pressed", String(x === b)); };
+      sw.append(b);
+    }
+  }
+}
+function mineChoose(type){
+  const m = mineEdit; if(!m) return;
+  const c = CATALOG[m.type || type];
+  // a bed's size follows single or double unless you change it
+  if(m.type !== type){ m.w = null; m.d = null; }
+  m.type = type; if(!m.color || !m.image) m.color = m.color || CATALOG[type].color;
+  m.stage = "details"; renderMineEdit();
+}
+// a photo from the camera or the gallery: shrink it, read its middle colour, and ask AI what it is
+function readPhoto(file){
+  return new Promise((ok, no) => {
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => {
+      const sc = Math.min(1, 512/Math.max(img.width, img.height)), cv = document.createElement("canvas");
+      cv.width = Math.max(1, Math.round(img.width*sc)); cv.height = Math.max(1, Math.round(img.height*sc));
+      const x = cv.getContext("2d"); x.drawImage(img, 0, 0, cv.width, cv.height); URL.revokeObjectURL(url);
+      const bw = Math.max(4, Math.round(cv.width*0.2)), bh = Math.max(4, Math.round(cv.height*0.2));
+      const px = x.getImageData(Math.round((cv.width - bw)/2), Math.round((cv.height - bh)/2), bw, bh).data;
+      let r = 0, g = 0, b = 0;
+      for(let i = 0; i < px.length; i += 4){ r += px[i]; g += px[i+1]; b += px[i+2]; }
+      const n = px.length/4, hex = v => Math.round(v/n).toString(16).padStart(2, "0");
+      ok({image: cv.toDataURL("image/jpeg", 0.75).split(",")[1], color: "#" + hex(r) + hex(g) + hex(b)});
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); no(new Error("bad image")); };
+    img.src = url;
+  });
+}
+async function minePhoto(file){
+  if(!file) return;
+  let shot;
+  try{ shot = await readPhoto(file); }catch(e){ $("minemsg").textContent = t("mine.badPhoto"); return; }
+  const m = {image: shot.image, color: shot.color, guessing: !aiOff};
+  startMineEdit(m, aiOff ? "pick" : "guess");
+  if(aiOff) return;
+  try{
+    const text = await aiCall("identify", "", {image: shot.image});
+    const a = text.indexOf("{"), b = text.lastIndexOf("}"), j = JSON.parse(text.slice(a, b + 1));
+    let type = String(j.type || "").toLowerCase().replace(/[\s-]+/g, "_");
+    type = CATALOG[type] ? type : ALIASES[type];
+    if(type === "bed_single") type = "bed_double";
+    if(type) m.guess = type;
+    if(isHex(j.color)) m.color = j.color;
+  }catch(e){
+    if(e && e.code === "limit_reached") $("minemsg").textContent = t("mine.aiLimit");
+  }
+  m.guessing = false;
+  if(mineEdit !== m) return;
+  if(!m.guess) m.stage = "pick";
+  renderMineEdit();
+}
+$("minefile").addEventListener("change", e => { const f = e.target.files[0]; e.target.value = ""; minePhoto(f); });
+$("minemanual").onclick = () => startMineEdit({}, "pick");
+$("mineyes").onclick = () => mineChoose(mineEdit.guess);
+$("mineno").onclick = () => { mineEdit.stage = "pick"; renderMineEdit(); };
+$("minecancel").onclick = $("minecancel2").onclick = () => { closeMineEdit(); renderMine(); };
+$("minesave").onclick = () => {
+  const m = mineEdit; if(!m || !m.type) return;
+  const c = CATALOG[m.type], w = +$("minew").value/100, d = +$("mined").value/100;
+  let type = m.type;
+  // one bed type in the list; its width decides single or double
+  if(type === "bed_double" || type === "bed_single") type = (w > 0 ? w : c.w) < 1.3 ? "bed_single" : "bed_double";
+  const item = {id: m.id || "m" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), type, name: $("minename").value.trim().slice(0, 40),
+    color: isHex(m.color) ? m.color : c.color, w: w > 0 ? clamp(w, 0.2, 5) : null, d: d > 0 ? clamp(d, 0.2, 5) : null};
+  const i = settings.mine.findIndex(x => x.id === item.id);
+  if(i >= 0) settings.mine[i] = item; else settings.mine.push(item);
+  settings.mine = cleanMine(settings.mine);
+  saveSettings(); closeMineEdit(); renderMine();
+  $("minemsg").textContent = t(i >= 0 ? "mine.updated" : "mine.added", {name: item.name || scanItemName(item.type)});
+};
+$("mineback").onclick = closeMine;
+$("homemine").onclick = openMine;
+$("minebtn2").onclick = openMine;
+$("mineplace").onclick = () => { closeMine(); if(!roomsPage.hidden) closeRooms(); placeMine(false); };
+$("minescan").onclick = () => { minePage.hidden = true; openScan(); };
+$("mineplace2").onclick = () => { if(settings.mine.length) placeMine(false); else openMine(); };
+minePage.addEventListener("keydown", e => { if(e.key === "Escape") closeMine(); });
+
+// Put every piece you own into the open room: along the walls first, then anywhere it fits
+function placeMine(fresh){
+  const mine = settings.mine;
+  if(!mine.length){ openMine(); return; }
+  if(!fresh) pushHistory();
+  const W = state.room.w, L = state.room.l, placed = [], missed = [];
+  const doors = openings().filter(o => o.kind === "door"), wins = openings().filter(o => o.kind === "window");
+  const doorZones = doors.map(d => openingZone(d, d.w + 0.1)), winZones = wins.map(w => openingZone(w, 0.6));
+  const fits = it => {
+    const O = obbOf(it), f = footprint(it), c = CATALOG[it.type];
+    if(it.x - f.hx < -0.001 || it.x + f.hx > W + 0.001 || it.z - f.hz < -0.001 || it.z + f.hz > L + 0.001) return false;
+    if(!c.wall && doorZones.some(z => obbHit(O, z))) return false;
+    if(!c.wall && c.h >= 1.2 && it.type !== "floor_lamp" && winZones.some(z => obbHit(O, z))) return false;
+    return placed.every(p => overlapAllowed(p, it) || !obbHit(obbOf(p), O));
+  };
+  const area = m => { const [w, d] = mineSize(m); return w*d; };
+  // rugs go down first in the middle; then the biggest pieces, so they get the best walls
+  const order = [...mine].sort((a, b) => (b.type === "rug") - (a.type === "rug") || area(b) - area(a));
+  for(const m of order){
+    const [mw, md] = mineSize(m);
+    const it = {id: "i" + (uid++), type: m.type, x: W/2, z: L/2, rot: 0, color: m.color, owned: true, w: mw, d: md};
+    if(m.name) it.label = m.name;
+    let ok = false;
+    if(m.type === "rug"){ ok = true; }
+    else if(m.type === "office_chair" || m.type === "dining_chair"){
+      // chairs go in front of their desk or table
+      const host = placed.find(p => p.type === (m.type === "office_chair" ? "desk" : "dining_table") && !placed.some(q => q.host === p.id && m.type === "office_chair"));
+      if(host){
+        const hf = footprint(host), a = host.rot*D2R, f = [Math.sin(a), Math.cos(a)];
+        for(const off of [0, -0.5, 0.5, -0.9, 0.9]){
+          const side = [Math.cos(a), -Math.sin(a)];
+          Object.assign(it, {x: host.x + f[0]*(hf.d/2 + md/2 - 0.1) + side[0]*off, z: host.z + f[1]*(hf.d/2 + md/2 - 0.1) + side[1]*off, rot: (host.rot + 180) % 360});
+          if(fits(it)){ ok = true; it.host = host.id; break; }
+        }
+      }
+    }
+    if(!ok){
+      // backs against a wall, sliding along each wall in 10 cm steps
+      const walls = [["back", 0], ["left", 90], ["right", 270], ["front", 180]];
+      outer: for(const [wall, rot] of walls){
+        const len = wall === "back" || wall === "front" ? W : L;
+        it.rot = rot; const f = footprint(it), half = wall === "back" || wall === "front" ? f.hx : f.hz;
+        for(let s = half; s <= len - half + 0.001; s += 0.1){
+          if(wall === "back"){ it.x = s; it.z = f.hz; } else if(wall === "front"){ it.x = s; it.z = L - f.hz; }
+          else if(wall === "left"){ it.x = f.hx; it.z = s; } else { it.x = W - f.hx; it.z = s; }
+          if(fits(it)){ ok = true; break outer; }
+        }
+      }
+    }
+    if(!ok){
+      // anywhere in the room
+      outer2: for(const rot of [0, 90]) for(let x = 0.2; x < W; x += 0.2) for(let z = 0.2; z < L; z += 0.2){
+        Object.assign(it, {x, z, rot}); if(fits(it)){ ok = true; break outer2; }
+      }
+    }
+    if(!ok){ Object.assign(it, {x: W/2, z: L/2, rot: 0}); missed.push(m.name || scanItemName(m.type)); }
+    placed.push(it);
+  }
+  state.items = placed.map(p => { const n = normItem(p); n.id = p.id; return n; });
+  selectedId = null; syncItems(); renderAll(); save();
+  if(missed.length){ setPanel("fit"); setStatus(t("mine.placedSome", {n: placed.length - missed.length, total: placed.length, names: missed.join(", ")}), true); }
+  else { setPanel("furniture"); setStatus(t(fresh ? "mine.placedScan" : "mine.placedAll", {n: placed.length})); }
+}
 
 // Copy the open room so its furniture can be tried in a different room size
 $("trynew").onclick = async () => {
