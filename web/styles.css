@@ -675,3 +675,6 @@ body.locked{overflow:hidden}
 .mineadd .btn{display:flex;align-items:center}
 .minepage h1:focus{outline:none}
 @media (max-width: 600px){ .walkmap{width:140px;height:140px} }
+.scanwarn{margin:8px 0 0;font-size:13px;font-weight:700;color:var(--terra)}
+.scanphone .btn{margin-top:8px}
+.scanqr .spin{display:block;width:28px;height:28px;margin:52px;border-radius:50%;border:3px solid #ddd;border-top-color:#5d6a37;animation:scanturn .8s linear infinite}

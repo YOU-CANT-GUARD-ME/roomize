@@ -304,6 +304,9 @@ en:{
  "mine.placedScan":"Your room is ready with all {n} pieces of your furniture in it.",
  "mine.placedSome":"{n} of {total} pieces fit. No room for: {names}. See the fit check.",
  "scan.c2h":"Ceiling","scan.c2ht":"Aim at the top of a wall","scan.done":"Finish",
+ "handoff.expired":"That QR code was already used or has expired. Log in, or make a new code on your computer.",
+ "scan.qrWarn":"This code logs your phone into your account. Don't share it or post a photo of it.","scan.newCode":"New code",
+ "scan.qrGuest":"On your phone, tap Continue as guest. Log in on your computer to skip that step.","scan.qrWithCode":"(with a one-time login)",
  "scan.card":"Scan a room","scan.cardSub":"Measure an empty room with your phone","scan.back":"Back","scan.title":"Scan your room",
  "scan.lead":"Measure an empty room, like the new place you're moving into. It takes about a minute.",
  "scan.c1":"Corners","scan.c1t":"Aim at the 4 corners of the floor","scan.c2":"Doors and windows","scan.c2t":"Aim at two corners of each",
@@ -456,6 +459,9 @@ ko:{
  "mine.placedScan":"방이 준비됐어요. 내 가구 {n}개를 모두 넣었어요.",
  "mine.placedSome":"{total}개 중 {n}개가 들어가요. 자리가 없는 가구: {names}. 배치 검사를 확인하세요.",
  "scan.c2h":"천장","scan.c2ht":"벽 꼭대기를 겨눠요","scan.done":"완료",
+ "handoff.expired":"이미 사용했거나 만료된 QR 코드예요. 로그인하거나 컴퓨터에서 새 코드를 만들어 주세요.",
+ "scan.qrWarn":"이 코드로 휴대폰이 내 계정에 로그인돼요. 다른 사람에게 보여 주거나 사진을 올리지 마세요.","scan.newCode":"새 코드",
+ "scan.qrGuest":"휴대폰에서 게스트로 계속하기를 누르세요. 컴퓨터에서 로그인하면 이 단계를 건너뛸 수 있어요.","scan.qrWithCode":"(1회용 로그인 포함)",
  "scan.card":"방 스캔하기","scan.cardSub":"휴대폰으로 빈 방을 재요","scan.back":"뒤로","scan.title":"방 스캔하기",
  "scan.lead":"이사 갈 새 방처럼 빈 방을 재요. 1분 정도 걸려요.",
  "scan.c1":"모서리","scan.c1t":"바닥의 네 모서리를 겨눠요","scan.c2":"문과 창문","scan.c2t":"각각 모서리 두 곳을 겨눠요",
@@ -2430,6 +2436,7 @@ function revealRoom(){
   };
 }
 
+const handoffCode = new URLSearchParams(location.search).get("handoff");
 const linkHash = location.hash, recoveryLink = /type=recovery/.test(linkHash), linkError = /error_code=/.test(linkHash);
 // Links that leave this page (QR code, email links) always point at the public site,
 // not a Vercel deployment link that only the project owner can open
@@ -2484,6 +2491,19 @@ async function loadAccount(user){
   try{
     const cfg = await (await fetch("/api/config")).json();
     sb = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey);
+    // opened from the QR code on a computer: log in with its one-time code, then go to the scan
+    if(handoffCode){
+      // take the code out of the address bar ("history" here is the undo list, so use the browser's own)
+      try{ window.history.replaceState(null, "", location.pathname + location.hash); }catch(e){}
+      const {data: v, error} = await sb.auth.verifyOtp({token_hash: handoffCode, type: "magiclink"});
+      if(!error && v && v.session && v.user){
+        accountChecked = true;
+        await loadAccount(v.user);
+        enterRoom("account", profile.displayName);
+        return;
+      }
+      $("loginerr").textContent = t("handoff.expired");
+    }
     const {data} = await sb.auth.getSession();
     accountChecked = true;
     if(recoveryLink && data.session){ renderAuth(); startReset(data.session.user); return; }
@@ -2858,7 +2878,7 @@ function enterRoom(kind, name, warn){
   renderWho();
   homeBudget = 0;
   openRooms();
-  if(linkHash === "#scan" && !enterRoom.scanned){ enterRoom.scanned = true; openScan(); }
+  if(/^#scan\b/.test(linkHash) && !enterRoom.scanned){ enterRoom.scanned = true; openScan(); }
   if(warn) setStatus(warn, true);
 }
 async function signOutAccount(){
@@ -3184,9 +3204,23 @@ function closeScan(){
 }
 for(const b of document.querySelectorAll(".stepper [data-step]")) b.onclick = () => { $("scanheight").value = clamp(scanHeightCm() + +b.dataset.step, 120, 220); };
 let qrLoading = null;
-function drawScanQR(){
-  const url = siteUrl() + "#scan";
-  $("scanurl").textContent = url;
+async function handoffUrl(){
+  const acct = session && session.kind === "account" && sb && authUser;
+  $("scanqrwarn").hidden = !acct; $("scannewcode").hidden = !acct; $("scanqrguest").hidden = !!acct;
+  if(!acct) return siteUrl() + "#scan";
+  try{
+    const token = await accessToken();
+    const r = await fetch("/api/handoff", {method:"POST", headers:{Authorization:"Bearer " + token}});
+    const j = await r.json();
+    if(r.ok && j.code) return siteUrl() + "?handoff=" + encodeURIComponent(j.code) + "#scan";
+  }catch(e){}
+  $("scanqrwarn").hidden = true; $("scannewcode").hidden = true;
+  return siteUrl() + "#scan";
+}
+async function drawScanQR(){
+  $("scanqr").innerHTML = '<span class="spin"></span>';
+  const url = await handoffUrl();
+  $("scanurl").textContent = url.split("?")[0] + (url.includes("?handoff=") ? " " + t("scan.qrWithCode") : "");
   if(!qrLoading) qrLoading = new Promise((ok, no) => { const sc = document.createElement("script"); sc.src = "https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"; sc.onload = ok; sc.onerror = no; document.head.append(sc); });
   qrLoading.then(() => { const q = window.qrcode(0, "M"); q.addData(url); q.make(); $("scanqr").innerHTML = q.createSvgTag({cellSize:4, margin:0, scalable:true}); }, () => { $("scanqr").hidden = true; });
 }
@@ -3435,6 +3469,7 @@ async function createScannedRoom(){
   setStatus(t("scan.made"));
 }
 $("scanstart").onclick = startScan;
+$("scannewcode").onclick = () => drawScanQR();
 $("scanclose").onclick = closeScan;
 $("scanquit").onclick = () => { stopCamera(); showScan("scanintro"); };
 $("scanagain").onclick = () => { showScan("scanintro"); $("scanstart").focus(); };
