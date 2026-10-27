@@ -2431,6 +2431,10 @@ function revealRoom(){
 }
 
 const linkHash = location.hash, recoveryLink = /type=recovery/.test(linkHash), linkError = /error_code=/.test(linkHash);
+// Links that leave this page (QR code, email links) always point at the public site,
+// not a Vercel deployment link that only the project owner can open
+const SITE_URL = "https://roomize-blond.vercel.app/";
+const siteUrl = () => /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? location.origin + location.pathname : SITE_URL;
 function setHash(h){
   // leave the reset link's tokens in place until Supabase has read them
   if(/access_token=/.test(location.hash) && !sb) return;
@@ -2532,7 +2536,7 @@ $("signupform").addEventListener("submit", async e => {
   if(name.length > 40){ $("signuperr").textContent = t("val.long"); return; }
   if(!email || password.length < 8){ $("signuperr").textContent = t("auth.weakPassword"); return; }
   const btn = $("signupbtn"); btn.disabled = true; btn.textContent = t("saving"); $("signuperr").textContent = "";
-  const {data, error} = await sb.auth.signUp({email, password, options:{data:{display_name:name}, emailRedirectTo: location.origin + location.pathname}});
+  const {data, error} = await sb.auth.signUp({email, password, options:{data:{display_name:name}, emailRedirectTo: siteUrl()}});
   btn.disabled = false; btn.textContent = t("auth.createBtn");
   if(error){ $("signuperr").textContent = authErr(error); return; }
   if(data.session){ await loadAccount(data.user); enterRoom("account", profile.displayName); return; }
@@ -2551,7 +2555,7 @@ $("forgotform").addEventListener("submit", async e => {
   const email = $("forgotemail").value.trim();
   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){ $("forgoterr").textContent = t("auth.badEmail"); return; }
   const btn = $("forgotbtn"); btn.disabled = true; $("forgoterr").textContent = "";
-  const {error} = await sb.auth.resetPasswordForEmail(email, {redirectTo: location.origin + location.pathname});
+  const {error} = await sb.auth.resetPasswordForEmail(email, {redirectTo: siteUrl()});
   btn.disabled = false;
   // say the same thing whether or not the account exists, so the page can't be used to find out who has one
   if(error && /rate limit|security purposes|too many/i.test(error.message || "")){ $("forgoterr").textContent = t("auth.tooMany"); return; }
@@ -3181,7 +3185,7 @@ function closeScan(){
 for(const b of document.querySelectorAll(".stepper [data-step]")) b.onclick = () => { $("scanheight").value = clamp(scanHeightCm() + +b.dataset.step, 120, 220); };
 let qrLoading = null;
 function drawScanQR(){
-  const url = location.origin + location.pathname + "#scan";
+  const url = siteUrl() + "#scan";
   $("scanurl").textContent = url;
   if(!qrLoading) qrLoading = new Promise((ok, no) => { const sc = document.createElement("script"); sc.src = "https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"; sc.onload = ok; sc.onerror = no; document.head.append(sc); });
   qrLoading.then(() => { const q = window.qrcode(0, "M"); q.addData(url); q.make(); $("scanqr").innerHTML = q.createSvgTag({cellSize:4, margin:0, scalable:true}); }, () => { $("scanqr").hidden = true; });
