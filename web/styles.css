@@ -678,3 +678,21 @@ body.locked{overflow:hidden}
 .scanwarn{margin:8px 0 0;font-size:13px;font-weight:700;color:var(--terra)}
 .scanphone .btn{margin-top:8px}
 .scanqr .spin{display:block;width:28px;height:28px;margin:52px;border-radius:50%;border:3px solid #ddd;border-top-color:#5d6a37;animation:scanturn .8s linear infinite}
+
+/* Phone polish: a two-row top bar (logo and room name, then view switch and your avatar on the right) */
+@media (max-width: 600px){
+  .topbar{flex-wrap:wrap;row-gap:8px}
+  .brandbtn{padding:8px}
+  .brandbtn .brandtext{display:none}
+  .tb-right{margin-left:auto}
+  .acct .wn,.acct .caret{display:none}
+  .acct .whobtn{padding:4px}
+  .home .sethead .logo span,.minepage .sethead .logo span{display:none}
+  .home .sethead{flex-wrap:nowrap}
+  .home .sethead .right{gap:6px}
+}
+/* the panel title already says "Furniture"; keep only the piece count on the list heading */
+.toolpanel .sechead h2{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.toolpanel .sechead{justify-content:flex-end}
+/* Korean wraps between words, not in the middle of one; very long strings like emails can still break */
+html[lang="ko"] body{word-break:keep-all;overflow-wrap:anywhere}
