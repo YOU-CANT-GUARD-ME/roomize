@@ -1604,7 +1604,7 @@ function fixWithAI(){
     : p.kind === "window" ? `${at(p.ids[0])} is tall furniture standing in front of the window`
     : `${at(p.ids[0])} cannot be reached from the door by a walkway at least 60 cm wide`);
   setFitPop(false);
-  design({keep:true, ask:`Fix only these layout problems and keep every other piece exactly where it is:\n- ${lines.join("\n- ")}\nThe room is ${W} m by ${L} m.`});
+  design({keep:true, ask:`Fix only these layout problems and keep every other piece exactly where it is, except that a chair always moves with the desk, table or island it belongs to:\n- ${lines.join("\n- ")}\nThe room is ${W} m by ${L} m.`});
 }
 function setFitPop(open){
   if(open) setPanel("fit"); else if(panel === "fit") setPanel(null);
@@ -2456,6 +2456,7 @@ BUDGET
 CURRENT LAYOUT (wall ${state.room.wall}, floor ${state.room.floor} in ${floorColorOf(state.room)}):
 ${JSON.stringify(cur)}
 Change this layout according to the user's request. Keep items the request doesn't mention where they are, unless they must move to make room.
+A chair belongs to the desk, table or island it is tucked at. If you move or turn that desk, table or island, move and turn its chairs with it so they stay in the same place in front of it.
 `;
   }
   p += `
@@ -2468,6 +2469,43 @@ Reply with only JSON in exactly this shape:
   return p;
 }
 
+// Chairs and the desk, table or island they sit at. If an AI change moves the desk but leaves its chair
+// where it was, the chair is carried along so it keeps the same spot in front of it.
+const CHAIR_HOSTS = {office_chair:["desk"], dining_chair:["dining_table","kitchen_island","desk"], bar_stool:["kitchen_island","dining_table"]};
+function chairLinks(items){
+  const links = [];
+  for(const ch of items){
+    const hosts = CHAIR_HOSTS[ch.type]; if(!hosts) continue;
+    let best = null;
+    for(const h of items){
+      if(!hosts.includes(h.type)) continue;
+      const O = obbOf(h), gap = obbDist(O, ch.x, ch.z);
+      if(gap > 0.45 || (best && gap >= best.gap)) continue;
+      const d = [ch.x - h.x, ch.z - h.z];
+      best = {gap, chair:{type:ch.type, x:ch.x, z:ch.z, rot:ch.rot}, host:{type:h.type, x:h.x, z:h.z, rot:h.rot}, lx:dot2(d, O.ux), lz:dot2(d, O.uz), drot:ch.rot - h.rot};
+    }
+    if(best) links.push(best);
+  }
+  return links;
+}
+function carryChairs(links){
+  let moved = 0;
+  const used = new Set();
+  for(const L of links){
+    // the same desk after the change: the nearest one of its type
+    const hosts = state.items.filter(i => i.type === L.host.type);
+    if(!hosts.length) continue;
+    const h = hosts.reduce((a, b) => Math.hypot(b.x - L.host.x, b.z - L.host.z) < Math.hypot(a.x - L.host.x, a.z - L.host.z) ? b : a);
+    if(Math.hypot(h.x - L.host.x, h.z - L.host.z) < 0.05 && h.rot === L.host.rot) continue;
+    // only a chair that was left exactly where it was
+    const ch = state.items.find(i => i.type === L.chair.type && !used.has(i) && Math.hypot(i.x - L.chair.x, i.z - L.chair.z) < 0.05 && i.rot === L.chair.rot);
+    if(!ch) continue;
+    const O = obbOf(h), [x, z] = obbPoint(O, L.lx, L.lz);
+    ch.x = x; ch.z = z; ch.rot = ((Math.round(h.rot + L.drot) % 360) + 360) % 360;
+    clampItem(ch); used.add(ch); moved++;
+  }
+  return moved;
+}
 function setBusy(on, text){
   $("busy").hidden = !on; $("go").disabled = on;
   if(text) $("busytext").textContent = text;
@@ -2502,8 +2540,10 @@ async function design(opts){
       onText: ({text}) => { const n = (text.match(/"type"/g) || []).length; if(n) $("busytext").textContent = tn("busy.placing", n); }
     });
     if(!data || !Array.isArray(data.items)) throw {code:"invalid_json"};
+    const links = keep ? chairLinks(state.items) : [];
     pushHistory();
     applyDesign(data, false);
+    if(links.length) carryChairs(links);
     state.notesLang = lang();
     selectedId = null; buildRoom(); syncItems(); renderAll(); save();
     const sub = subtotal();
