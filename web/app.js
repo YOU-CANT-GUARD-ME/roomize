@@ -21,8 +21,46 @@ const CATALOG = {
   plant:        {label:"Plant",          w:0.7,  d:0.66, h:0.84,  color:"#4f7a4a"},
   floor_lamp:   {label:"Floor lamp",     w:0.35, d:0.35, h:1.65, color:"#e8dcc0"},
   beanbag:      {label:"Beanbag",        w:0.8,  d:0.8,  h:0.6,  color:"#c46a4a"},
-  wall_tv:      {label:"Wall TV",        w:1.24, d:0.08, h:0.72, color:"#2b2d31", wall:true}
+  wall_tv:      {label:"Wall TV",        w:1.24, d:0.08, h:0.72, color:"#2b2d31", wall:true},
+  // kitchen
+  kitchen_counter:{label:"Kitchen counter", w:1.2,  d:0.6,  h:0.9,  color:"#e9e5dd", resizable:true},
+  sink_counter: {label:"Sink counter",     w:1.0,  d:0.6,  h:0.9,  color:"#e9e5dd", resizable:true},
+  cooktop_counter:{label:"Cooktop counter", w:0.8, d:0.6,  h:0.9,  color:"#e9e5dd", resizable:true},
+  fridge:       {label:"Fridge",           w:0.6,  d:0.68, h:1.8,  color:"#d9dcdf"},
+  microwave_cart:{label:"Microwave on a cart", w:0.6, d:0.4, h:1.15, color:"#3b3f47"},
+  kitchen_island:{label:"Kitchen island",  w:1.2,  d:0.7,  h:0.9,  color:"#e9e5dd", resizable:true},
+  bar_stool:    {label:"Bar stool",        w:0.49, d:0.48, h:0.75, color:"#5a3c28"},
+  steel_shelf:  {label:"Open steel shelf", w:0.59, d:0.5,  h:2.14, color:"#2b2d31"},
+  drawer_shelf: {label:"Shelf with drawers", w:1.14, d:0.49, h:1.88, color:"#a9825a"},
+  // bathroom
+  toilet:       {label:"Toilet",           w:0.4,  d:0.7,  h:0.78, color:"#f4f4f2"},
+  vanity:       {label:"Washbasin with vanity", w:0.6, d:0.46, h:0.82, color:"#f4f4f2"},
+  shower:       {label:"Shower booth",     w:0.9,  d:0.9,  h:2.0,  color:"#cfd8dc"},
+  bathtub:      {label:"Bathtub",          w:1.5,  d:0.75, h:0.56, color:"#f4f4f2"},
+  washer:       {label:"Washing machine",  w:0.6,  d:0.6,  h:0.85, color:"#f2f2f0"},
+  towel_rack:   {label:"Towel rack",       w:0.6,  d:0.1,  h:0.4,  color:"#d9cbb5", wall:true},
+  mirror_cabinet:{label:"Mirror cabinet",  w:0.6,  d:0.15, h:0.7,  color:"#f3f3f1", wall:true}
 };
+// Room types: each one lists the pieces that belong in it first
+const ROOM_KINDS = ["bedroom","living","kitchen","bathroom","dining","study","oneroom"];
+const KIND_ITEMS = {
+  bedroom: ["bed_double","bed_single","nightstand","wardrobe","dresser","desk","office_chair","bookshelf","rug","plant","floor_lamp","wall_tv","beanbag"],
+  living: ["sofa","armchair","coffee_table","tv_stand","wall_tv","rug","bookshelf","drawer_shelf","plant","floor_lamp","beanbag"],
+  kitchen: ["kitchen_counter","sink_counter","cooktop_counter","fridge","microwave_cart","kitchen_island","bar_stool","steel_shelf","dining_table","dining_chair","plant"],
+  bathroom: ["toilet","vanity","shower","bathtub","washer","towel_rack","mirror_cabinet","steel_shelf","plant"],
+  dining: ["dining_table","dining_chair","kitchen_island","bar_stool","drawer_shelf","steel_shelf","rug","plant","floor_lamp"],
+  study: ["desk","office_chair","bookshelf","drawer_shelf","steel_shelf","armchair","floor_lamp","plant","rug"],
+  oneroom: ["bed_single","bed_double","desk","office_chair","wardrobe","kitchen_counter","sink_counter","cooktop_counter","fridge","microwave_cart","washer","dining_table","bar_stool","tv_stand","wall_tv","rug","plant"]
+};
+// a typical size for a new room of each type (width, length)
+const KIND_SIZE = {kitchen:[2.4, 3.0], bathroom:[2.0, 2.4], dining:[3.0, 3.4], oneroom:[3.4, 5.0]};
+const roomKind = () => ROOM_KINDS.includes(state.room.kind) ? state.room.kind : "bedroom";
+// a bathroom gets a small high window on the side; a kitchen a window above the counter
+function kindOpenings(kind, room){
+  if(kind === "bathroom") return [{kind:"window", wall:"left", pos:room.l*0.6, w:0.6, h:0.5, sill:1.5}, {kind:"door", wall:"front", pos:0.5, w:0.8, swing:"right"}];
+  if(kind === "kitchen") return [{kind:"window", wall:"back", pos:1.15, w:0.9, h:0.9, sill:1.15}, {kind:"door", wall:"front", pos:0.55, w:0.9, swing:"right"}];
+  return null;
+}
 const ALIASES = {bed:"bed_double",double_bed:"bed_double",single_bed:"bed_single",chair:"office_chair",desk_chair:"office_chair",gaming_chair:"office_chair",
   tv:"tv_stand",television:"tv_stand",lamp:"floor_lamp",table:"dining_table",shelf:"bookshelf",bookcase:"bookshelf",closet:"wardrobe",couch:"sofa",
   side_table:"nightstand",bedside_table:"nightstand",carpet:"rug",bean_bag:"beanbag",wall_mounted_tv:"wall_tv",mounted_tv:"wall_tv",tv_wall:"wall_tv",wall_television:"wall_tv"};
@@ -104,7 +142,23 @@ const PRODUCTS = {
   plant:        {name:"Potted arrowhead plant",          price:49000},
   floor_lamp:   {name:"Linen floor lamp",                price:89000},
   beanbag:      {name:"Corduroy beanbag",                price:99000},
-  wall_tv:      {name:"55-inch wall-mounted TV with bracket", price:690000}
+  wall_tv:      {name:"55-inch wall-mounted TV with bracket", price:690000},
+  kitchen_counter:{name:"Kitchen counter with cabinets, 120 cm", price:390000},
+  sink_counter: {name:"Sink counter with tap, 100 cm",  price:450000},
+  cooktop_counter:{name:"Counter with 2-burner induction cooktop", price:420000},
+  fridge:       {name:"Two-door fridge, 320 L",          price:690000},
+  microwave_cart:{name:"Microwave with a steel kitchen cart", price:189000},
+  kitchen_island:{name:"Kitchen island with storage, 120 cm", price:490000},
+  bar_stool:    {name:"Round wooden bar stool",          price:89000},
+  steel_shelf:  {name:"Steel frame open shelf",          price:79000},
+  drawer_shelf: {name:"Open shelf with four drawers",    price:259000},
+  toilet:       {name:"One-piece toilet",                price:290000},
+  vanity:       {name:"Washbasin with vanity cabinet",   price:260000},
+  shower:       {name:"Glass shower booth, 90 cm",       price:590000},
+  bathtub:      {name:"Acrylic bathtub, 150 cm",         price:490000},
+  washer:       {name:"9 kg front-loading washer",       price:549000},
+  towel_rack:   {name:"Chrome towel rack",               price:29000},
+  mirror_cabinet:{name:"Mirror cabinet",                 price:89000}
 };
 const FREE_DELIVERY = 500000, DELIVERY_FEE = 30000;
 
@@ -173,7 +227,9 @@ function snapshot(){ return JSON.stringify({room:state.room, items:state.items, 
 function pushHistory(){ history.push(snapshot()); if(history.length>40) history.shift(); $("undo").disabled = false; }
 function restore(s){
   const o = JSON.parse(s);
-  Object.assign(state.room, o.room); state.room.openings = cleanOpenings(state.room.openings, state.room); state.items = o.items; state.name = o.name; state.tips = o.tips; state.budget = Math.max(0, +o.budget || 0); state.preset = o.preset || null; state.cut = Array.isArray(o.cut) ? o.cut : []; state.notesLang = o.notesLang || null; state.notesTr = (o.notesTr && typeof o.notesTr === "object") ? o.notesTr : {};
+  state.room.kind = "bedroom";
+  Object.assign(state.room, o.room);
+  if(!ROOM_KINDS.includes(state.room.kind)) state.room.kind = "bedroom"; state.room.openings = cleanOpenings(state.room.openings, state.room); state.items = o.items; state.name = o.name; state.tips = o.tips; state.budget = Math.max(0, +o.budget || 0); state.preset = o.preset || null; state.cut = Array.isArray(o.cut) ? o.cut : []; state.notesLang = o.notesLang || null; state.notesTr = (o.notesTr && typeof o.notesTr === "object") ? o.notesTr : {};
   state.items.forEach(it => { const n = +String(it.id).slice(1); if(n>=uid) uid = n+1; });
 }
 function save(){ try{ localStorage.setItem("roomize.v1", snapshot()); }catch(e){} if(typeof saveCloud === "function") saveCloud(); }
@@ -207,7 +263,7 @@ function cleanSettings(src){
   o.mine = cleanMine(src.mine);
   const r = src.room;
   if(r && typeof r === "object"){
-    o.room.w = clamp(+r.w || 3.6, 2, 10); o.room.l = clamp(+r.l || 4.2, 2, 10); o.room.h = clamp(+r.h || 2.5, 2.1, 4);
+    o.room.w = clamp(+r.w || 3.6, 1.2, 10); o.room.l = clamp(+r.l || 4.2, 1.2, 10); o.room.h = clamp(+r.h || 2.5, 2.1, 4);
     if(isHex(r.wall)) o.room.wall = r.wall;
     if(FLOORS.includes(r.floor)) o.room.floor = r.floor;
     if(isHex(r.floorColor)) o.room.floorColor = r.floorColor;
@@ -343,6 +399,25 @@ en:{
  "scan.guestNote":"As a guest you have one room, so the scan replaces it. Log in to keep both.","scan.create":"Create this room",
  "scan.made":"Your scanned room is ready. Add furniture, or put your own furniture in it.",
  "scan.tryNew":"Try these things in a new room size","scan.newPlace":"{name} (new place)","scan.newPlaceDone":"Copied to \u201c{name}\u201d. Type the new room's size.",
+ "item.kitchen_counter":"Kitchen counter","item.sink_counter":"Sink counter","item.cooktop_counter":"Cooktop counter","item.fridge":"Fridge","item.microwave_cart":"Microwave cart",
+ "item.kitchen_island":"Kitchen island","item.bar_stool":"Bar stool","item.steel_shelf":"Steel shelf","item.drawer_shelf":"Shelf with drawers","item.toilet":"Toilet","item.vanity":"Washbasin",
+ "item.shower":"Shower booth","item.bathtub":"Bathtub","item.washer":"Washing machine","item.towel_rack":"Towel rack","item.mirror_cabinet":"Mirror cabinet",
+ "prod.kitchen_counter":"Kitchen counter with cabinets, 120 cm","prod.sink_counter":"Sink counter with tap, 100 cm","prod.cooktop_counter":"Counter with 2-burner induction cooktop",
+ "prod.fridge":"Two-door fridge, 320 L","prod.microwave_cart":"Microwave with a steel kitchen cart","prod.kitchen_island":"Kitchen island with storage, 120 cm","prod.bar_stool":"Round wooden bar stool",
+ "prod.steel_shelf":"Steel frame open shelf","prod.drawer_shelf":"Open shelf with four drawers","prod.toilet":"One-piece toilet","prod.vanity":"Washbasin with vanity cabinet",
+ "prod.shower":"Glass shower booth, 90 cm","prod.bathtub":"Acrylic bathtub, 150 cm","prod.washer":"9 kg front-loading washer","prod.towel_rack":"Chrome towel rack","prod.mirror_cabinet":"Mirror cabinet",
+ "kind.label":"Room type","kind.bedroom":"Bedroom","kind.living":"Living room","kind.kitchen":"Kitchen","kind.bathroom":"Bathroom","kind.dining":"Dining room","kind.study":"Study","kind.oneroom":"One-room (원룸)",
+ "kind.changed":"This room is now a {kind}. Its furniture is listed first when you add a piece.","add.forRoom":"Suits this room ({kind})","add.other":"Everything else",
+ "preset.kitchen.name":"Compact kitchen","preset.kitchen.1":"The fridge, sink and cooktop sit in one line, so cooking moves in a short path.","preset.kitchen.2":"The sink is between the fridge and the cooktop: wash, then cook.","preset.kitchen.3":"The table stands along the side wall, so the path from the door to the counter stays open.",
+ "preset.bathroom.name":"Tidy bathroom","preset.bathroom.1":"The toilet and washbasin share the back wall, so the plumbing stays together.","preset.bathroom.2":"The shower sits in the far corner, clear of the door's swing.","preset.bathroom.3":"The washer sits beside the toilet, with room in front to open its door.",
+ "preset.dining.name":"Warm dining room","preset.dining.1":"The table sits in the middle, so every chair can slide out.","preset.dining.2":"A rug under the table marks the dining area.","preset.dining.3":"Storage on the side wall keeps plates and glasses close.",
+ "preset.oneroom.name":"Cosy one-room flat","preset.oneroom.1":"The kitchen runs along one wall near the door, so cooking smells stay away from the bed.","preset.oneroom.2":"The bed and desk share the quiet back half of the room.","preset.oneroom.3":"One small rug keeps the middle open for walking.",
+ "chip.living.1":"Cosy living room for movie nights","chip.living.2":"Small living room with a reading nook","chip.living.3":"Bright Scandinavian living room","chip.living.4":"Living room that fits a big sofa",
+ "chip.kitchen.1":"Small kitchen for cooking every day","chip.kitchen.2":"Kitchen with a little table for two","chip.kitchen.3":"Bright white minimal kitchen","chip.kitchen.4":"Kitchen with lots of storage",
+ "chip.bathroom.1":"Tidy bathroom with a washer","chip.bathroom.2":"Bathroom with a bathtub","chip.bathroom.3":"Bright spa-like bathroom","chip.bathroom.4":"Small bathroom with a shower",
+ "chip.dining.1":"Dining room for four","chip.dining.2":"Cosy dining corner","chip.dining.3":"Dining room with a bar counter","chip.dining.4":"Minimal wooden dining room",
+ "chip.study.1":"Quiet study for exams","chip.study.2":"Home office with lots of shelves","chip.study.3":"Study with a reading chair","chip.study.4":"Minimal study with plants",
+ "chip.oneroom.1":"One-room with a kitchen and a desk","chip.oneroom.2":"One-room that feels bigger","chip.oneroom.3":"Student one-room on a budget","chip.oneroom.4":"One-room with a separate sleeping area",
  "rooms.menu":"Home",
  "home.hi":"Welcome back, {name}","home.hiGuest":"Welcome to Roomize","home.lead":"Describe the room you want. Roomize lays it out in 3D at real size.",
  "home.ph":"e.g. A cozy study bedroom with plants and a big desk by the window","home.budget":"Budget","home.go":"Design my room","home.rooms":"Your rooms",
@@ -498,6 +573,25 @@ ko:{
  "scan.guestNote":"게스트는 방이 하나라서 스캔한 방으로 바뀌어요. 둘 다 남기려면 로그인하세요.","scan.create":"이 방 만들기",
  "scan.made":"스캔한 방이 준비됐어요. 가구를 추가하거나 내 가구를 넣어 보세요.",
  "scan.tryNew":"이 가구를 새 방 크기에 넣어 보기","scan.newPlace":"{name} (새 집)","scan.newPlaceDone":"\u201c{name}\u201d(으)로 복사했어요. 새 방의 크기를 입력하세요.",
+ "item.kitchen_counter":"주방 하부장","item.sink_counter":"싱크대","item.cooktop_counter":"쿡탑 하부장","item.fridge":"냉장고","item.microwave_cart":"전자레인지 선반",
+ "item.kitchen_island":"아일랜드 식탁","item.bar_stool":"바 스툴","item.steel_shelf":"철제 선반","item.drawer_shelf":"서랍 선반장","item.toilet":"변기","item.vanity":"세면대",
+ "item.shower":"샤워 부스","item.bathtub":"욕조","item.washer":"세탁기","item.towel_rack":"수건걸이","item.mirror_cabinet":"거울 수납장",
+ "prod.kitchen_counter":"수납 하부장 120cm","prod.sink_counter":"수전 포함 싱크대 100cm","prod.cooktop_counter":"2구 인덕션 하부장",
+ "prod.fridge":"양문 냉장고 320L","prod.microwave_cart":"전자레인지와 스틸 주방 선반","prod.kitchen_island":"수납형 아일랜드 식탁 120cm","prod.bar_stool":"원목 원형 바 스툴",
+ "prod.steel_shelf":"스틸 프레임 오픈 선반","prod.drawer_shelf":"4단 서랍 오픈 선반장","prod.toilet":"일체형 양변기","prod.vanity":"하부장 세면대",
+ "prod.shower":"유리 샤워 부스 90cm","prod.bathtub":"아크릴 욕조 150cm","prod.washer":"9kg 드럼 세탁기","prod.towel_rack":"크롬 수건걸이","prod.mirror_cabinet":"거울 수납장",
+ "kind.label":"방 종류","kind.bedroom":"침실","kind.living":"거실","kind.kitchen":"주방","kind.bathroom":"욕실","kind.dining":"다이닝룸","kind.study":"서재","kind.oneroom":"원룸",
+ "kind.changed":"이제 이 방은 {kind}이에요. 가구를 추가할 때 어울리는 가구가 먼저 보여요.","add.forRoom":"{kind}에 어울리는 가구","add.other":"다른 가구",
+ "preset.kitchen.name":"작은 주방","preset.kitchen.1":"냉장고, 싱크대, 쿡탑을 한 줄로 두어 요리 동선이 짧아요.","preset.kitchen.2":"싱크대를 냉장고와 쿡탑 사이에 두어 씻고 바로 요리할 수 있어요.","preset.kitchen.3":"식탁을 옆 벽에 붙여 문에서 조리대까지 길이 막히지 않아요.",
+ "preset.bathroom.name":"깔끔한 욕실","preset.bathroom.1":"변기와 세면대를 같은 벽에 두어 배관이 한곳에 모여요.","preset.bathroom.2":"샤워 부스는 문이 열리는 자리를 피해 안쪽 구석에 두었어요.","preset.bathroom.3":"세탁기는 변기 옆에 두고 앞에 문을 열 공간을 남겼어요.",
+ "preset.dining.name":"따뜻한 다이닝룸","preset.dining.1":"식탁을 가운데 두어 의자를 모두 뺄 수 있어요.","preset.dining.2":"식탁 아래 러그로 식사 공간을 구분했어요.","preset.dining.3":"옆 벽 수납장에 그릇과 컵을 가까이 둘 수 있어요.",
+ "preset.oneroom.name":"아늑한 원룸","preset.oneroom.1":"주방을 문 쪽 벽에 모아 요리 냄새가 침대에서 멀어요.","preset.oneroom.2":"침대와 책상은 조용한 안쪽에 함께 두었어요.","preset.oneroom.3":"작은 러그 하나로 가운데 길을 넓게 비웠어요.",
+ "chip.living.1":"영화 보기 좋은 아늑한 거실","chip.living.2":"독서 공간이 있는 작은 거실","chip.living.3":"밝은 북유럽풍 거실","chip.living.4":"큰 소파가 들어가는 거실",
+ "chip.kitchen.1":"매일 요리하기 좋은 작은 주방","chip.kitchen.2":"2인용 식탁이 있는 주방","chip.kitchen.3":"밝은 화이트 미니멀 주방","chip.kitchen.4":"수납이 넉넉한 주방",
+ "chip.bathroom.1":"세탁기가 있는 깔끔한 욕실","chip.bathroom.2":"욕조가 있는 욕실","chip.bathroom.3":"스파처럼 밝은 욕실","chip.bathroom.4":"샤워 부스가 있는 작은 욕실",
+ "chip.dining.1":"4인용 다이닝룸","chip.dining.2":"아늑한 식사 공간","chip.dining.3":"바 카운터가 있는 다이닝룸","chip.dining.4":"원목 미니멀 다이닝룸",
+ "chip.study.1":"시험공부 하기 좋은 조용한 서재","chip.study.2":"책장이 많은 홈 오피스","chip.study.3":"독서 의자가 있는 서재","chip.study.4":"식물이 있는 미니멀 서재",
+ "chip.oneroom.1":"주방과 책상이 있는 원룸","chip.oneroom.2":"넓어 보이는 원룸","chip.oneroom.3":"예산이 적은 학생 원룸","chip.oneroom.4":"잠자는 공간이 분리된 원룸",
  "rooms.menu":"홈",
  "home.hi":"{name}님, 다시 오셨네요","home.hiGuest":"Roomize에 오신 걸 환영해요","home.lead":"원하는 방을 글로 설명해 주세요. Roomize가 실제 크기의 3D로 꾸며 드려요.",
  "home.ph":"예: 식물이 많고 창가에 큰 책상이 있는 아늑한 공부방","home.budget":"예산","home.go":"내 방 디자인하기","home.rooms":"내 방",
@@ -600,11 +694,57 @@ function preset(kind){
       {type:"plant", x:W-0.35, z:L-0.4, rot:0, color:"#5c7d52"}],
       tips:["Very few pieces leave lots of open floor, which makes the room feel calm.","Low natural wood and soft neutrals keep the palette quiet.","The bed is centered on the window wall for symmetry."]}
   };
+  Object.assign(P, {
+    kitchen:{name:"Compact kitchen", wall:"#eef0ec", floor:"concrete", items:[
+      {type:"fridge", x:0.32, z:0.36, rot:0, color:"#d9dcdf"},
+      {type:"sink_counter", x:1.15, z:0.3, rot:0, color:"#e9e5dd", w:1.0, d:0.6},
+      {type:"cooktop_counter", x:Math.max(2.0, W - 0.37), z:0.3, rot:0, color:"#e9e5dd", w:0.7, d:0.6},
+      {type:"dining_table", x:W - 0.4, z:L - 0.8, rot:90, color:"#a9825a"},
+      {type:"dining_chair", x:W - 1.09, z:L - 1.15, rot:90, color:"#a9825a"},
+      {type:"dining_chair", x:W - 1.09, z:L - 0.45, rot:90, color:"#a9825a"}],
+      tips:["The fridge, sink and cooktop sit in one line, so cooking moves in a short path.","The sink is between the fridge and the cooktop: wash, then cook.","The table stands along the side wall, so the path from the door to the counter stays open."]},
+    bathroom:{name:"Tidy bathroom", wall:"#e8eef0", floor:"concrete", items:[
+      {type:"washer", x:0.3, z:0.3, rot:0, color:"#f2f2f0"},
+      {type:"toilet", x:0.95, z:0.35, rot:0, color:"#f4f4f2"},
+      {type:"vanity", x:W - 0.33, z:0.23, rot:0, color:"#f4f4f2"},
+      {type:"mirror_cabinet", x:W - 0.33, z:0.075, rot:0, color:"#f3f3f1"},
+      {type:"shower", x:W - 0.45, z:L - 0.45, rot:180, color:"#cfd8dc"},
+      {type:"towel_rack", x:0.05, z:1.0, rot:90, color:"#d9cbb5"}],
+      tips:["The toilet and washbasin share the back wall, so the plumbing stays together.","The shower sits in the far corner, clear of the door's swing.","The washer sits beside the toilet, with room in front to open its door."]},
+    dining:{name:"Warm dining room", wall:"#ece6dc", floor:"wood_light", items:[
+      {type:"rug", x:W/2, z:L/2, rot:0, color:"#c9b29a", w:2.0, d:1.6},
+      {type:"dining_table", x:W/2, z:L/2, rot:0, color:"#a9825a"},
+      {type:"dining_chair", x:W/2 - 0.35, z:L/2 - 0.7, rot:0, color:"#6f7f8f"},
+      {type:"dining_chair", x:W/2 + 0.35, z:L/2 - 0.7, rot:0, color:"#6f7f8f"},
+      {type:"dining_chair", x:W/2 - 0.35, z:L/2 + 0.7, rot:180, color:"#6f7f8f"},
+      {type:"dining_chair", x:W/2 + 0.35, z:L/2 + 0.7, rot:180, color:"#6f7f8f"},
+      {type:"drawer_shelf", x:W - 0.25, z:L/2, rot:270, color:"#a9825a"},
+      {type:"plant", x:0.35, z:0.35, rot:0, color:"#4f7a4a"},
+      {type:"floor_lamp", x:0.25, z:L - 0.3, rot:0, color:"#e8dcc0"}],
+      tips:["The table sits in the middle, so every chair can slide out.","A rug under the table marks the dining area.","Storage on the side wall keeps plates and glasses close."]},
+    oneroom:{name:"Cosy one-room flat", wall:"#e6e8e1", floor:"wood_light", items:[
+      {type:"bed_single", x:1.0, z:0.6, rot:90, color:"#7d8fa3"},
+      {type:"desk", x:Math.max(2.65, W - 0.65), z:0.3, rot:0, color:"#b8926a"},
+      {type:"office_chair", x:Math.max(2.65, W - 0.65), z:0.85, rot:180, color:"#3b3f47"},
+      {type:"wardrobe", x:0.3, z:2.0, rot:90, color:"#ece8e1"},
+      {type:"sink_counter", x:W - 0.3, z:L - 1.5, rot:270, color:"#e9e5dd", w:1.0, d:0.6},
+      {type:"cooktop_counter", x:W - 0.3, z:L - 2.4, rot:270, color:"#e9e5dd", w:0.8, d:0.6},
+      {type:"fridge", x:W - 0.34, z:L - 0.6, rot:270, color:"#d9dcdf"},
+      {type:"rug", x:W/2 - 0.3, z:L/2, rot:0, color:"#c9b29a", w:1.4, d:1.0},
+      {type:"plant", x:0.35, z:L - 1.6, rot:0, color:"#4f7a4a"}],
+      tips:["The kitchen runs along one wall near the door, so cooking smells stay away from the bed.","The bed and desk share the quiet back half of the room.","One small rug keeps the middle open for walking."]}
+  });
   const key = P[kind] ? kind : "study";
   return Object.assign({preset:key}, P[key]);
 }
+// a room type with its own starter layout wins; bedrooms still follow the words you typed
+const KIND_PRESET = {kitchen:"kitchen", bathroom:"bathroom", dining:"dining", oneroom:"oneroom", living:"living", study:"study"};
 function pickPreset(text){
   const q = text.toLowerCase();
+  if(KIND_PRESET[roomKind()]) return KIND_PRESET[roomKind()];
+  if(/kitchen|cook|주방|부엌|요리/.test(q)) return "kitchen";
+  if(/bath|toilet|shower|욕실|화장실|샤워/.test(q)) return "bathroom";
+  if(/dining|식당|다이닝|식탁/.test(q)) return "dining";
   if(/game|gaming|pc|stream|console|게임|게이밍|컴퓨터|콘솔/.test(q)) return "gaming";
   if(/living|sofa|couch|tv|movie|lounge|거실|소파|영화|티비/.test(q)) return "living";
   if(/minimal|japan|zen|calm|simple|clean|미니멀|일본|심플|깔끔|차분/.test(q)) return "minimal";
@@ -897,6 +1037,127 @@ function sofa(g,w,d,c,n){
   for(const [sx,sz] of CORNERS) C(g,0.016,0.024,0.1,"#4a3a2a",sx*(w/2-0.08),0.05,sz*(d/2-0.08),WOOD);
 }
 
+
+/* Kitchen and bathroom pieces. Local coordinates: the front faces +z, the floor is y = 0. */
+const CHROME = {m:0.9, r:0.22}, STEEL = {m:0.75, r:0.35}, CERAMIC = {r:0.25, env:0.9};
+const WORKTOP = "#cfc8bd";
+function counterBase(g, w, d, c, h){
+  const front = d/2;
+  B(g, w - 0.04, 0.1, d - 0.08, shade(c, -0.35), 0, 0.05, -0.03);
+  B(g, w, h - 0.14, d - 0.03, c, 0, 0.1 + (h - 0.14)/2, -0.015, {r:0.55});
+  RB(g, w + 0.01, 0.04, d + 0.02, WORKTOP, 0, h - 0.02, 0.005, {r:0.35}, 0.006);
+  const n = Math.max(1, Math.round(w/0.45)), dw = w/n;
+  for(let i = 1; i < n; i++) B(g, 0.004, h - 0.2, 0.004, shade(c, -0.3), -w/2 + i*dw, 0.1 + (h - 0.16)/2, front - 0.012);
+  B(g, w - 0.01, 0.004, 0.004, shade(c, -0.3), 0, h - 0.19, front - 0.012);
+  for(let i = 0; i < n; i++) B(g, Math.min(0.14, dw*0.4), 0.012, 0.02, "#a4a6aa", -w/2 + dw*(i + 0.5), h - 0.24, front - 0.004, CHROME);
+}
+function tap(g, x, y, z){
+  C(g, 0.018, 0.022, 0.2, "#c9ccd0", x, y + 0.1, z, CHROME);
+  const sp = C(g, 0.012, 0.012, 0.16, "#c9ccd0", x, y + 0.2, z + 0.07, CHROME); sp.rotation.x = Math.PI/2;
+  B(g, 0.016, 0.05, 0.03, "#c9ccd0", x + 0.04, y + 0.17, z, CHROME);
+}
+const glassMat = () => { const m = new THREE.MeshStandardMaterial({color:0xdfeaf0, roughness:0.05, metalness:0, transparent:true, opacity:0.28, depthWrite:false}); m.envMapIntensity = 1.2; return m; };
+function glassPanel(g, w, h, d, x, y, z){ const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), glassMat()); m.position.set(x, y, z); g.add(m); return m; }
+Object.assign(DRAWN, {
+  kitchen_counter(g,w,d,c,h){ counterBase(g,w,d,c,h); },
+  kitchen_island(g,w,d,c,h){ counterBase(g,w,d,c,h); RB(g, w + 0.01, 0.04, d + 0.22, WORKTOP, 0, h - 0.02, -0.1, {r:0.35}, 0.006); },
+  sink_counter(g,w,d,c,h){
+    counterBase(g,w,d,c,h);
+    const bw = Math.min(0.55, w - 0.3), bx = w > 0.9 ? -w*0.12 : 0;
+    B(g, bw + 0.03, 0.006, 0.42, "#b9bec4", bx, h + 0.001, 0.03, CHROME);
+    B(g, bw, 0.008, 0.38, "#6f757c", bx, h + 0.004, 0.03, {m:0.8, r:0.3});
+    tap(g, bx, h, -d/2 + 0.12);
+  },
+  cooktop_counter(g,w,d,c,h){
+    counterBase(g,w,d,c,h);
+    const tw = Math.min(0.6, w - 0.12);
+    RB(g, tw, 0.008, 0.5, "#141518", 0, h + 0.002, 0.02, {r:0.12, env:1}, 0.004);
+    for(const sx of tw > 0.5 ? [-0.14, 0.14] : [0]) { const ring = new THREE.Mesh(new THREE.TorusGeometry(0.09, 0.006, 8, 40), mat("#5a5d63", {r:0.4})); ring.rotation.x = Math.PI/2; ring.position.set(sx, h + 0.008, 0.02); g.add(ring); }
+    for(let i = 0; i < 3; i++) C(g, 0.008, 0.008, 0.003, "#e8e8e8", -0.05 + i*0.05, h + 0.007, 0.24, {e:"#ffffff", ei:0.2});
+  },
+  fridge(g,w,d,c,h){
+    RB(g, w, h - 0.02, d, c, 0, h/2 + 0.01, 0, {m:0.35, r:0.35}, 0.02);
+    const split = h*0.62;
+    B(g, w - 0.01, 0.006, 0.004, shade(c, -0.25), 0, split, d/2 + 0.001);
+    for(const [y0, y1] of [[0.12, split - 0.04], [split + 0.04, h - 0.1]]) C(g, 0.012, 0.012, y1 - y0, "#9ea3a8", w/2 - 0.06, (y0 + y1)/2, d/2 + 0.025, CHROME);
+    B(g, w - 0.04, 0.06, d - 0.04, shade(c, -0.4), 0, 0.03, -0.01);
+  },
+  microwave_cart(g,w,d,c){
+    for(const [sx, sz] of CORNERS) C(g, 0.012, 0.012, 0.84, c, sx*(w/2 - 0.02), 0.42, sz*(d/2 - 0.02), STEEL);
+    for(const y of [0.18, 0.84]) B(g, w, 0.025, d, "#b8926a", 0, y, 0, WOOD);
+    RB(g, 0.48, 0.28, 0.36, "#e8e8e6", -0.02, 0.85 + 0.14 + 0.01, 0, {r:0.4}, 0.015);
+    B(g, 0.32, 0.2, 0.004, "#1b1d21", -0.07, 0.99, 0.181, {r:0.1});
+    B(g, 0.09, 0.22, 0.004, "#cfd2d4", 0.16, 0.99, 0.181);
+    for(let i = 0; i < 3; i++) C(g, 0.012, 0.012, 0.01, "#6f757c", 0.16, 1.05 - i*0.05, 0.186, CHROME).rotation.x = Math.PI/2;
+  },
+  bar_stool(g,w,d,c){
+    C(g, w/2 - 0.04, w/2 - 0.05, 0.05, c, 0, 0.72, 0, WOOD);
+    for(const [sx, sz] of CORNERS) C(g, 0.018, 0.022, 0.7, c, sx*(w/2 - 0.1), 0.35, sz*(d/2 - 0.1), WOOD);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(w/2 - 0.1, 0.012, 8, 32), mat(c, WOOD)); ring.rotation.x = Math.PI/2; ring.position.y = 0.25; g.add(ring);
+  },
+  steel_shelf(g,w,d,c,h){
+    for(const [sx, sz] of CORNERS) B(g, 0.025, h, 0.025, c, sx*(w/2 - 0.012), h/2, sz*(d/2 - 0.012), STEEL);
+    for(let i = 0; i < 5; i++) B(g, w - 0.03, 0.025, d - 0.03, "#b8926a", 0, 0.08 + i*(h - 0.16)/4, 0, WOOD);
+  },
+  drawer_shelf(g,w,d,c,h){
+    for(const [sx, sz] of CORNERS) B(g, 0.025, h, 0.025, "#2b2d31", sx*(w/2 - 0.012), h/2, sz*(d/2 - 0.012), STEEL);
+    B(g, w - 0.04, 0.88, d - 0.04, c, 0, 0.5, 0, WOOD);
+    for(let i = 0; i < 4; i++) B(g, w - 0.08, 0.004, 0.004, shade(c, -0.3), 0, 0.12 + i*0.21, d/2 - 0.018);
+    for(const y of [1.25, 1.75]) B(g, w - 0.04, 0.025, d - 0.04, c, 0, y, 0, WOOD);
+  },
+  toilet(g,w,d,c){
+    RB(g, 0.3, 0.36, 0.42, c, 0, 0.18, 0.04, CERAMIC, 0.08);
+    S(g, 0.2, c, 0, 0.36, 0.1, 1, 0.42, 1.35, CERAMIC);
+    const seat = new THREE.Mesh(new THREE.TorusGeometry(0.155, 0.03, 10, 36), mat(c, CERAMIC)); seat.rotation.x = Math.PI/2; seat.scale.set(1, 1.3, 1); seat.position.set(0, 0.42, 0.1); g.add(seat);
+    S(g, 0.12, "#dfe7ea", 0, 0.4, 0.1, 1, 0.08, 1.3, {r:0.1});
+    RB(g, w - 0.02, 0.36, 0.18, c, 0, 0.6, -d/2 + 0.09, CERAMIC, 0.04);
+    C(g, 0.025, 0.025, 0.01, "#c9ccd0", 0, 0.785, -d/2 + 0.09, CHROME);
+  },
+  vanity(g,w,d,c,h){
+    B(g, w - 0.02, 0.62, d - 0.04, c, 0, 0.12 + 0.31, -0.02, {r:0.5});
+    B(g, 0.004, 0.56, 0.004, shade(c, -0.25), 0, 0.43, d/2 - 0.04);
+    for(const sx of [-1, 1]) B(g, 0.012, 0.1, 0.02, "#a4a6aa", sx*0.04, 0.64, d/2 - 0.03, CHROME);
+    RB(g, w + 0.02, 0.08, d, "#fbfbf9", 0, h - 0.04, 0, CERAMIC, 0.02);
+    S(g, Math.min(0.22, w*0.36), "#e4e8ea", 0, h - 0.005, 0.03, 1, 0.12, 0.75, {r:0.12});
+    tap(g, 0, h, -d/2 + 0.07);
+  },
+  shower(g,w,d,c,h){
+    B(g, w, 0.06, d, "#eef0f1", 0, 0.03, 0, CERAMIC);
+    C(g, 0.03, 0.03, 0.005, "#9ea3a8", 0, 0.062, 0, CHROME);
+    glassPanel(g, w - 0.02, h - 0.08, 0.008, 0, 0.06 + (h - 0.08)/2, d/2 - 0.01);
+    glassPanel(g, 0.008, h - 0.08, d - 0.02, w/2 - 0.01, 0.06 + (h - 0.08)/2, 0);
+    for(const [x, z] of [[-w/2 + 0.01, d/2 - 0.01], [w/2 - 0.01, d/2 - 0.01], [w/2 - 0.01, -d/2 + 0.01]]) B(g, 0.02, h - 0.06, 0.02, "#c9ccd0", x, 0.06 + (h - 0.06)/2, z, CHROME);
+    B(g, w, 0.02, 0.02, "#c9ccd0", 0, h - 0.01, d/2 - 0.01, CHROME);
+    C(g, 0.012, 0.012, 1.1, "#c9ccd0", -w/2 + 0.18, 1.35, -d/2 + 0.03, CHROME);
+    C(g, 0.09, 0.07, 0.025, "#c9ccd0", -w/2 + 0.18, 1.92, -d/2 + 0.12, CHROME);
+    B(g, 0.012, 0.012, 0.1, "#c9ccd0", -w/2 + 0.18, 1.92, -d/2 + 0.07, CHROME);
+  },
+  bathtub(g,w,d,c,h){
+    RB(g, w, h, d, c, 0, h/2, 0, CERAMIC, 0.05);
+    RB(g, w - 0.14, 0.03, d - 0.14, "#dbe5ea", 0, h - 0.02, 0, {r:0.08, env:1}, 0.05);
+    tap(g, -w/2 + 0.08, h - 0.02, 0);
+  },
+  washer(g,w,d,c,h){
+    RB(g, w, h, d, c, 0, h/2, 0, {r:0.35}, 0.02);
+    B(g, w - 0.04, 0.1, 0.004, "#e3e5e6", 0, h - 0.08, d/2 + 0.001);
+    B(g, 0.14, 0.05, 0.006, "#d0d3d5", -w/2 + 0.12, h - 0.08, d/2 + 0.003);
+    C(g, 0.025, 0.025, 0.02, "#9ea3a8", w/2 - 0.12, h - 0.08, d/2 + 0.01, CHROME).rotation.x = Math.PI/2;
+    const ring = C(g, 0.19, 0.19, 0.03, "#c9ccd0", 0, h*0.45, d/2 + 0.012, CHROME); ring.rotation.x = Math.PI/2;
+    const glass = C(g, 0.15, 0.15, 0.034, "#2a3340", 0, h*0.45, d/2 + 0.014, {r:0.08, env:1.2}); glass.rotation.x = Math.PI/2;
+  },
+  towel_rack(g,w,d,c){
+    const y = WALL_MOUNT_Y + 0.1, back = -d/2;
+    for(const sx of [-1, 1]) B(g, 0.03, 0.05, 0.08, "#c9ccd0", sx*(w/2 - 0.03), y, back + 0.04, CHROME);
+    const bar = C(g, 0.012, 0.012, w - 0.04, "#c9ccd0", 0, y, back + 0.075, CHROME); bar.rotation.z = Math.PI/2;
+    RB(g, w*0.62, 0.42, 0.025, c, 0, y - 0.2, back + 0.075, FAB, 0.01);
+  },
+  mirror_cabinet(g,w,d,c,h){
+    const y = WALL_MOUNT_Y + 0.35, back = -d/2;
+    RB(g, w, h, d, c, 0, y, 0, {r:0.4}, 0.01);
+    B(g, w - 0.03, h - 0.03, 0.004, "#dfe7ec", 0, y, d/2 + 0.001, {m:1, r:0.03, env:1.4});
+  }
+});
+
 /* Real furniture models (Poly Haven, CC0), loaded from the files published with this page */
 const MODELS = {
   armchair:     {dir:"modern_arm_chair_01",       yaw:0,   tint:"pillow"},
@@ -905,7 +1166,10 @@ const MODELS = {
   dining_chair: {dir:"dining_chair_02",           yaw:0,   tint:""},
   bookshelf:    {dir:"wooden_display_shelves_01", yaw:-90, tint:""},
   plant:        {dir:"potted_plant_02",           yaw:0,   tint:"pot", greenIsNatural:true},
-  tv_stand:     {dir:"modern_wooden_cabinet",     yaw:0,   tint:"", fitW:1.6, extra:(g,top) => tvOnTop(g,top,0.34)}
+  tv_stand:     {dir:"modern_wooden_cabinet",     yaw:0,   tint:"", fitW:1.6, extra:(g,top) => tvOnTop(g,top,0.34)},
+  bar_stool:    {dir:"bar_chair_round_01",        yaw:0,   tint:""},
+  steel_shelf:  {dir:"steel_frame_shelves_02",    yaw:0,   tint:""},
+  drawer_shelf: {dir:"drawer_cabinet",            yaw:0,   tint:""}
 };
 const gltfLoader = THREE.GLTFLoader ? new THREE.GLTFLoader() : null;
 const modelCache = {};
@@ -1202,14 +1466,14 @@ function obbDist(O, px, pz){
 }
 const obbPoint = (O, lx, lz) => [O.x + lx*O.ux[0] + lz*O.uz[0], O.z + lx*O.ux[1] + lz*O.uz[1]];
 // Pieces you walk up to, and from which side; chairs and rugs never block a path
-const REACH_FRONT = new Set(["desk","beanbag","wardrobe","dresser","bookshelf"]);
-const NOT_IN_THE_WAY = new Set(["rug","office_chair","dining_chair"]);
+const REACH_FRONT = new Set(["desk","beanbag","wardrobe","dresser","bookshelf","kitchen_counter","sink_counter","cooktop_counter","fridge","microwave_cart","steel_shelf","drawer_shelf","toilet","vanity","shower","bathtub","washer"]);
+const NOT_IN_THE_WAY = new Set(["rug","office_chair","dining_chair","bar_stool"]);
 function overlapAllowed(a, b){
   if(a.type === "rug" || b.type === "rug") return true;
   const wa = CATALOG[a.type].wall, wb = CATALOG[b.type].wall;
   if(wa || wb) return CATALOG[(wa ? b : a).type].h < WALL_MOUNT_Y - 0.36;
   const pair = [a.type, b.type].sort().join("|");
-  return pair === "desk|office_chair" || pair === "dining_chair|dining_table";
+  return pair === "desk|office_chair" || pair === "dining_chair|dining_table" || pair === "bar_stool|kitchen_island" || pair === "bar_stool|dining_table";
 }
 function runFitCheck(){
   const W = state.room.w, L = state.room.l, items = state.items, probs = [];
@@ -1945,7 +2209,7 @@ function renderAll(){ renderStats(); renderList(); renderSel(); renderNotes(); r
 /* ---------- Room inputs ---------- */
 function onRoomChange(){
   const rd = (id, def, lo, hi) => { const v = +$(id).value; return Math.round(clamp(v > 0 ? fromShown(v) : def, lo, hi)*100)/100; };
-  const w = rd("rw", 3.6, 2, 10), l = rd("rl", 4.2, 2, 10), h = rd("rh", 2.5, 2.1, 4);
+  const w = rd("rw", 3.6, 1.2, 10), l = rd("rl", 4.2, 1.2, 10), h = rd("rh", 2.5, 2.1, 4);
   if(w === state.room.w && l === state.room.l && h === state.room.h) { renderRoomInputs(); return; }
   pushHistory();
   Object.assign(state.room, {w, l, h});
@@ -2144,19 +2408,28 @@ function describeOpening(o){
     ? `- A window on the ${WALL_WORDS[o.wall](o)}, sill ${o.sill} m high, top ${(o.sill + o.h).toFixed(2)} m.`
     : `- A door on the ${WALL_WORDS[o.wall](o)}. It swings inward, so keep ${zoneText(o)} completely empty.`;
 }
+const KIND_WORDS = {bedroom:"a bedroom", living:"a living room", kitchen:"a kitchen", bathroom:"a bathroom", dining:"a dining room", study:"a study or home office", oneroom:"a Korean one-room flat (원룸): bed, desk and a small kitchen in one room"};
+const KIND_RULES = {
+  kitchen:"- Put counters, the sink counter, the cooktop counter and the fridge along the walls in a sensible cooking order (fridge, sink, cooktop). Counters may stand side by side with no gap.\n- Leave at least 0.9 m in front of counters and the fridge.",
+  bathroom:"- Put the toilet, washbasin and bath or shower against walls. Leave 0.6 m clear in front of the toilet and the washbasin.\n- mirror_cabinet and towel_rack hang on a wall; the mirror cabinet goes above the washbasin.\n- Bathrooms are small: use only what fits.",
+  oneroom:"- Keep the kitchen pieces together along one wall, near the door if possible. Keep the bed away from the cooktop.",
+  dining:"- Put the dining table where every chair can slide out (0.7 m behind each chair)."
+};
 function catalogText(){
-  return Object.entries(CATALOG).map(([k,c]) => `- ${k}: ${c.label}, ${c.w} x ${c.d} m, ${won(PRODUCTS[k].price)}${c.resizable?" (you may set w and d; price scales with area)":""}`).join("\n");
+  const first = KIND_ITEMS[roomKind()];
+  return [...first, ...Object.keys(CATALOG).filter(k => !first.includes(k))].map(k => [k, CATALOG[k]]).map(([k,c]) => `- ${k}: ${c.label}, ${c.w} x ${c.d} m, ${won(PRODUCTS[k].price)}${c.resizable?" (you may set w and d; price scales with area)":""}`).join("\n");
 }
 function buildPrompt(ask, keep){
   const {w:W, l:L, h:H} = state.room;
   let p = `You are an interior designer placing furniture in a 3D room planner. Lay out the room the user describes.
 
 ROOM
+- This room is ${KIND_WORDS[roomKind()]}. Design it as one, using the pieces that suit it (listed first in the catalog).
 - Width (x axis) ${W} m, length (z axis) ${L} m, ceiling ${H} m.
 - Coordinates are meters. x runs from 0 (left wall) to ${W} (right wall). z runs from 0 (back wall) to ${L} (front wall).
 ${openings().map(describeOpening).join("\n")}
 
-FURNITURE CATALOG (type: name, width x depth, price in Korean won). Use only these types.
+FURNITURE CATALOG (type: name, width x depth, price in Korean won). Use only these types. The first ones suit this room type.
 ${catalogText()}
 
 PLACEMENT RULES
@@ -2167,8 +2440,8 @@ PLACEMENT RULES
 - Every item must be fully inside the room. No overlaps, except rugs (which go under furniture) and chairs tucked at a desk or table facing it.
 - wall_tv hangs flat on a wall at TV height (its back against the wall, like any wall-backed item). It may sit above low furniture such as a dresser or tv_stand, so it does not count as an overlap. It suits small rooms with no space for a TV stand. Do not use wall_tv and tv_stand together.
 - Leave walkways of at least 0.6 m. Don't block the window with tall furniture (wardrobe, bookshelf).
-- Use 5 to 14 items that fit the request and the room size. Choose colors that form one coherent palette for the style asked for.
-`;
+- Use 5 to 14 items that fit the request and the room size (fewer in a small bathroom). Choose colors that form one coherent palette for the style asked for.
+${KIND_RULES[roomKind()] ? KIND_RULES[roomKind()] + "\n" : ""}`;
   if(state.budget){
     p += `
 BUDGET
@@ -2357,9 +2630,35 @@ showBtn.onclick = () => setBare(false);
 for(const ev of ["pointermove","pointerdown"]) window.addEventListener(ev, () => { if(isBare()) wake(); }, {passive:true});
 $("vtop").onclick = viewTop;
 const addSel = $("addtype");
-function renderAddOptions(){ const cur = addSel.value; addSel.textContent = ""; for(const k of Object.keys(CATALOG)){ const o = document.createElement("option"); o.value = k; o.textContent = itemName(k); addSel.append(o); } if(cur) addSel.value = cur; }
+// pieces for this room type first, then everything else
+function renderAddOptions(){
+  const cur = addSel.value, first = KIND_ITEMS[roomKind()]; addSel.textContent = "";
+  for(const [label, keys] of [[t("add.forRoom", {kind: t("kind." + roomKind())}), first], [t("add.other"), Object.keys(CATALOG).filter(k => !first.includes(k))]]){
+    const og = document.createElement("optgroup"); og.label = label;
+    for(const k of keys){ const o = document.createElement("option"); o.value = k; o.textContent = itemName(k); og.append(o); }
+    addSel.append(og);
+  }
+  if(cur && CATALOG[cur]) addSel.value = cur;
+}
 renderAddOptions();
 $("add").onclick = () => addItem(addSel.value);
+function kindChips(box, kind){
+  [...box.querySelectorAll(".chip")].slice(0, 4).forEach((b, i) => {
+    const key = kind !== "bedroom" ? `chip.${kind}.${i + 1}` : `chip.${i + 1}`;
+    b.dataset.i18n = key; b.textContent = t(key);
+  });
+}
+function renderKindSelect(){
+  const sel = $("rkind"); sel.textContent = "";
+  for(const k of ROOM_KINDS){ const o = document.createElement("option"); o.value = k; o.textContent = t("kind." + k); sel.append(o); }
+  sel.value = roomKind();
+  kindChips($("chips"), roomKind());
+}
+renderKindSelect();
+$("rkind").addEventListener("change", e => {
+  state.room.kind = e.target.value; save(); renderAddOptions(); kindChips($("chips"), roomKind());
+  setStatus(t("kind.changed", {kind: t("kind." + roomKind())}));
+});
 const WALK_KEYS = new Set(["w","a","s","d","arrowup","arrowdown","arrowleft","arrowright","shift"]);
 window.addEventListener("keyup", e => { if(walk) walk.keys.delete(e.key.toLowerCase()); });
 window.addEventListener("blur", () => { if(walk) walk.keys.clear(); });
@@ -2633,6 +2932,7 @@ function saveCloud(){
 function flushCloud(){ if(!cloudTimer) return Promise.resolve(); clearTimeout(cloudTimer); cloudTimer = null; return writeRoom(); }
 function showRoomData(data){
   restore(JSON.stringify(data)); loaded = true;
+  renderKindSelect(); renderAddOptions();
   history.length = 0; $("undo").disabled = true;
   try{ localStorage.setItem("roomize.v1", snapshot()); }catch(e){}
   selectedId = null; buildRoom(); syncItems(); renderAll(); view3d();
@@ -2718,6 +3018,8 @@ function renderRoomsPage(){
     const h = document.createElement("h3"); h.textContent = r.name; head.append(h);
     if(cur){ const b = document.createElement("span"); b.className = "rbadge"; b.textContent = t("rooms.current"); head.append(b); }
     const room = data.room || {}, n = (data.items || []).length;
+    const kind = ROOM_KINDS.includes(room.kind) ? room.kind : "bedroom";
+    const kb = document.createElement("span"); kb.className = "rkind"; kb.textContent = t("kind." + kind); head.prepend(kb);
     const meta = document.createElement("p"); meta.className = "rmeta";
     meta.textContent = t("rooms.meta", {w: toShown(+room.w || 3.6), l: toShown(+room.l || 4.2), u: cmMode() ? "cm" : "m", n, price: won(roomTotal(data))});
     const when = document.createElement("p"); when.className = "rmeta";
@@ -2800,8 +3102,10 @@ async function newRoom(stay, opts){
   await flushCloud();
   // a fresh room from the room defaults in Settings
   Object.assign(state.room, JSON.parse(JSON.stringify(settings.room))); state.budget = settings.budget;
+  state.room.kind = ROOM_KINDS.includes(opts.kind) ? opts.kind : "bedroom";
+  if(KIND_SIZE[state.room.kind]){ [state.room.w, state.room.l] = KIND_SIZE[state.room.kind]; state.room.openings = kindOpenings(state.room.kind, state.room); }
   state.room.openings = cleanOpenings(state.room.openings, state.room);
-  applyDesign(preset("study"), true);
+  applyDesign(preset(KIND_PRESET[state.room.kind] || "study"), true);
   if(opts.empty) state.items = [];
   const name = uniqueName(opts.name || t("rooms.newName"), new Set(roomRows.map(x => x.name)));
   currentRoom = {id: crypto.randomUUID(), name}; rememberRoom();
@@ -2817,7 +3121,7 @@ async function openRooms(){
   roomsPage.hidden = false; roomsPage.scrollTop = 0;
   document.body.classList.add("locked"); setHash("home");
   $("roomsback").hidden = !revealed;
-  $("homemsg").textContent = ""; markHomeBudget(); renderHomeHead();
+  $("homemsg").textContent = ""; markHomeBudget(); renderHomeHead(); renderHomeKind();
   $("l-rooms").focus({preventScroll:true});
   roomsMsg(""); roomRows = [];
   if(session && session.kind === "account" && sb && authUser){
@@ -2836,6 +3140,17 @@ function closeRooms(){
 
 // Home: describe a room and Design makes a new room and starts designing it
 let homeBudget = 0; // "No limit" until a chip is picked
+let homeKind = "bedroom";
+function renderHomeKind(){
+  const box = $("homekind"); box.textContent = "";
+  for(const k of ROOM_KINDS){
+    const b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.textContent = t("kind." + k);
+    b.setAttribute("aria-pressed", String(k === homeKind));
+    b.onclick = () => { homeKind = k; renderHomeKind(); };
+    box.append(b);
+  }
+  kindChips($("homechips"), homeKind);
+}
 function markHomeBudget(){ for(const c of $("homebudget").querySelectorAll(".chip")) c.setAttribute("aria-pressed", String(+c.dataset.v === homeBudget)); }
 $("homebudget").addEventListener("click", e => { const b = e.target.closest(".chip"); if(b){ homeBudget = +b.dataset.v; markHomeBudget(); } });
 $("homechips").addEventListener("click", e => { const b = e.target.closest(".chip"); if(b){ $("homeprompt").value = b.textContent; $("homeprompt").focus(); } });
@@ -2847,8 +3162,14 @@ async function homeDesign(){
   if(acct){
     if(roomRows.length >= MAX_ROOMS){ $("homemsg").className = "setmsg err"; $("homemsg").textContent = t("rooms.full", {max: MAX_ROOMS}); return; }
     const name = ask.length > 32 ? ask.slice(0, 31).trimEnd() + "…" : ask;
-    if(!await newRoom(false, {name})) return;
-  } else closeRooms();
+    if(!await newRoom(false, {name, kind: homeKind})) return;
+  } else {
+    // a guest's one room becomes the chosen type
+    state.room.kind = homeKind;
+    if(KIND_SIZE[homeKind]){ [state.room.w, state.room.l] = KIND_SIZE[homeKind]; state.room.openings = cleanOpenings(kindOpenings(homeKind, state.room), state.room); buildRoom(); }
+    renderKindSelect(); renderAddOptions();
+    closeRooms();
+  }
   setBudget(homeBudget);
   $("prompt").value = ask; $("keep").checked = false; $("homeprompt").value = "";
   setPanel("design");
@@ -2861,7 +3182,7 @@ $("roomsbtn").onclick = openRooms;
 $("homebtn").onclick = openRooms;
 $("roomname").onclick = openRooms;
 $("roomsback").onclick = () => { closeRooms(); $("whobtn").focus(); };
-$("roomsnew").onclick = () => newRoom(false, {empty:true});
+$("roomsnew").onclick = () => newRoom(false, {empty:true, kind: homeKind});
 $("roomslogin").onclick = async () => { roomsPage.hidden = true; await signOutAccount(); session = null; revealed = false; $("who").hidden = true; showPage("login"); };
 roomsPage.addEventListener("keydown", e => { if(e.key === "Escape" && revealed && !e.target.closest(".rename")){ closeRooms(); $("whobtn").focus(); } });
 
@@ -2917,6 +3238,7 @@ let lastQuality = settings.quality;
 function applyLang(){
   applyLangDom(); renderAddOptions(); renderAll(); renderCart(); renderWho(); renderAuth(); renderFit();
   if(panel) $("paneltitle").textContent = t(PANEL_TITLES[panel]);
+  if(typeof renderKindSelect === "function"){ renderKindSelect(); renderAddOptions(); }
   if(typeof renderRoomName === "function") renderRoomName();
   if(!$("pg-signup").hidden) prepSignup();
 }
@@ -3409,7 +3731,7 @@ function scanFinish(){ stopCamera(); openScanReview(); }
 // Review: the plan, the measured size, and a way to correct the scale
 function scanRoomOf(m){
   const r2 = v => Math.round(v*100)/100;
-  const room = {w:r2(clamp(m.W, 2, 10)), l:r2(clamp(m.L, 2, 10)), h:r2(clamp(m.H, 2, 4)), wall:settings.room.wall, floor:settings.room.floor, floorColor:settings.room.floorColor || null};
+  const room = {kind: roomKind(), w:r2(clamp(m.W, 1.2, 10)), l:r2(clamp(m.L, 1.2, 10)), h:r2(clamp(m.H, 2, 4)), wall:settings.room.wall, floor:settings.room.floor, floorColor:settings.room.floorColor || null};
   room.openings = m.openings.length ? cleanOpenings(m.openings, room) : [defaultOpenings(room)[1]];
   return room;
 }

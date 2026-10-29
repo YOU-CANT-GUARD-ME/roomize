@@ -130,10 +130,11 @@
     </section>
 
     <section class="pane roompane" data-pane="room" hidden aria-label="Your room" data-i18n-aria="room.aria">
+      <label class="kindrow" for="rkind"><span data-i18n="kind.label">Room type</span><select id="rkind"></select></label>
       <div class="dims">
-        <label for="rw"><span><span data-i18n="room.w">width</span> <i class="unit">m</i></span><input id="rw" type="number" min="2" max="10" step="0.1" value="3.6"></label>
+        <label for="rw"><span><span data-i18n="room.w">width</span> <i class="unit">m</i></span><input id="rw" type="number" min="1.2" max="10" step="0.1" value="3.6"></label>
         <span class="x" aria-hidden="true">×</span>
-        <label for="rl"><span><span data-i18n="room.l">length</span> <i class="unit">m</i></span><input id="rl" type="number" min="2" max="10" step="0.1" value="4.2"></label>
+        <label for="rl"><span><span data-i18n="room.l">length</span> <i class="unit">m</i></span><input id="rl" type="number" min="1.2" max="10" step="0.1" value="4.2"></label>
         <span class="x" aria-hidden="true">×</span>
         <label for="rh"><span><span data-i18n="room.h">height</span> <i class="unit">m</i></span><input id="rh" type="number" min="2.1" max="4" step="0.1" value="2.5"></label>
       </div>
@@ -350,6 +351,7 @@
       <h1 id="l-rooms" tabindex="-1">Welcome to Roomize</h1>
       <p class="lead" data-i18n="home.lead">Describe the room you want. Roomize lays it out in 3D at real size.</p>
       <div class="homeask setcard">
+        <div class="homerow"><span class="homelbl" data-i18n="kind.label">Room type</span><div class="chips" id="homekind" role="group" aria-label="Room type" data-i18n-aria="kind.label"></div></div>
         <label class="sr" for="homeprompt" data-i18n="ask.label">Describe your room</label>
         <textarea id="homeprompt" rows="3" maxlength="600" placeholder="A cozy study bedroom with plants and a big desk by the window" data-i18n-ph="home.ph"></textarea>
         <div class="chips" id="homechips">
