@@ -294,8 +294,8 @@ en:{
  "open.addWindow":"+ Window","open.addDoor":"+ Door","open.remove":"Remove","open.removeAria":"Remove {name}","open.lastDoor":"A room needs at least one door",
  "open.hint":"Tip: drag a door or window in the room to slide it along its wall.","st.openMoved":"{name} moved.",
  "set.openDef":"Doors and windows","set.openDefSub":"Default: {w} windows, {d} doors","set.openDefBtn":"Use this room's doors and windows",
- "fit.ok":"Room fits","fit.bad":"{n} problems","fit.bad.one":"1 problem","fit.title":"Fit check","fit.allGood":"Nothing overlaps, the door and window are clear, and every piece can be reached by a walkway at least 60 cm wide.",
- "fit.overlap":"{a} overlaps the {b}","fit.door":"{a} blocks the door","fit.window":"{a} blocks the window","fit.reach":"Can't reach the {a}: walkway under 60 cm","fit.fix":"Fix with AI",
+ "fit.ok":"Room fits","fit.bad":"{n} problems","fit.bad.one":"1 problem","fit.title":"Fit check","fit.allGood":"Nothing overlaps, the door and window are clear, every piece has the space in front it needs to open and use it, and you can reach everything by a walkway at least 60 cm wide.",
+ "fit.overlap":"{a} overlaps the {b}","fit.door":"{a} blocks the door","fit.window":"{a} blocks the window","fit.reach":"Can't reach the {a}: walkway under 60 cm","fit.clear":"{a} needs {cm} cm clear in front","fit.clearBy":"{a} needs {cm} cm clear in front; the {b} is in the way","fit.fix":"Fix with AI",
  "st.fitProblems":"The layout has {n} problems. Open the fit check in the room card to see them.","st.fitProblems.one":"The layout has 1 problem. Open the fit check in the room card to see it.",
  "sel.putback":"Put back","sel.putbackT":"Return this piece to where it was before your last move","st.putback":"{item} is back where it was.","cart.title":"Your cart","btn.close":"Close","cart.demo":"Demo order. No payment taken.","cart.thanks":"Thanks, your room is on its way!",
  "cart.subtotal":"Subtotal","cart.total":"Total","btn.fit":"Fit my budget","cart.checkout":"Check out","cart.back":"Back to cart","btn.show":"Show panels","btn.showT":"Show panels (H or Esc)","btn.stop":"Stop",
@@ -468,8 +468,8 @@ ko:{
  "open.addWindow":"+ 창문","open.addDoor":"+ 문","open.remove":"삭제","open.removeAria":"{name} 삭제","open.lastDoor":"방에는 문이 하나 이상 있어야 해요",
  "open.hint":"팁: 방에서 문이나 창문을 끌면 벽을 따라 옮길 수 있어요.","st.openMoved":"{name}을(를) 옮겼어요.",
  "set.openDef":"문과 창문","set.openDefSub":"기본값: 창문 {w}개, 문 {d}개","set.openDefBtn":"지금 방의 문·창문을 기본값으로",
- "fit.ok":"배치 OK","fit.bad":"문제 {n}개","fit.title":"배치 검사","fit.allGood":"겹치는 가구가 없고, 문과 창문이 막히지 않았으며, 모든 가구까지 60cm 이상의 통로가 있어요.",
- "fit.overlap":"{a}, {b}이(가) 서로 겹쳐요","fit.door":"{a}이(가) 문을 막아요","fit.window":"{a}이(가) 창문을 가려요","fit.reach":"{a}까지 가는 통로가 60cm보다 좁아요","fit.fix":"AI로 고치기",
+ "fit.ok":"배치 OK","fit.bad":"문제 {n}개","fit.title":"배치 검사","fit.allGood":"겹치는 가구가 없고, 문과 창문이 막히지 않았으며, 가구마다 열고 쓸 공간이 앞에 있고, 모든 가구까지 60cm 이상의 통로가 있어요.",
+ "fit.overlap":"{a}, {b}이(가) 서로 겹쳐요","fit.door":"{a}이(가) 문을 막아요","fit.window":"{a}이(가) 창문을 가려요","fit.reach":"{a}까지 가는 통로가 60cm보다 좁아요","fit.clear":"{a} 앞에 {cm}cm가 비어 있어야 해요","fit.clearBy":"{a} 앞에 {cm}cm가 비어 있어야 하는데 {b}이(가) 막고 있어요","fit.fix":"AI로 고치기",
  "st.fitProblems":"배치에 문제가 {n}개 있어요. 방 정보 카드의 배치 검사를 눌러 확인해 보세요.",
  "sel.putback":"제자리로","sel.putbackT":"마지막으로 옮기기 전 자리로 돌려놓아요","st.putback":"{item}을(를) 원래 자리로 돌려놓았어요.","cart.title":"장바구니","btn.close":"닫기","cart.demo":"데모 주문입니다. 실제 결제는 되지 않아요.","cart.thanks":"주문 완료! 방이 곧 도착해요.",
  "cart.subtotal":"소계","cart.total":"합계","btn.fit":"예산에 맞추기","cart.checkout":"주문하기","cart.back":"장바구니로 돌아가기","btn.show":"패널 보이기","btn.showT":"패널 보이기 (H 또는 Esc)","btn.stop":"중지",
@@ -1465,6 +1465,28 @@ function obbDist(O, px, pz){
   return Math.hypot(Math.max(Math.abs(dot2(d, O.ux)) - O.hx, 0), Math.max(Math.abs(dot2(d, O.uz)) - O.hz, 0));
 }
 const obbPoint = (O, lx, lz) => [O.x + lx*O.ux[0] + lz*O.uz[0], O.z + lx*O.ux[1] + lz*O.uz[1]];
+// Clear floor each piece needs in front of it to be used: open its doors or drawers, or stand and work at it
+const CLEAR_FRONT = {
+  wardrobe: f => Math.max(0.6, f.w/2), dresser: 0.75, drawer_shelf: 0.75, bookshelf: 0.5, steel_shelf: 0.5, desk: 0.7,
+  fridge: 0.9, kitchen_counter: 0.9, sink_counter: 0.9, cooktop_counter: 0.9, kitchen_island: 0.9, washer: 0.7, microwave_cart: 0.6,
+  toilet: 0.6, vanity: 0.6, shower: 0.6, bathtub: 0.6
+};
+const KITCHEN_RUN = new Set(["kitchen_counter","sink_counter","cooktop_counter","fridge"]);
+const clearDepth = it => { const v = CLEAR_FRONT[it.type]; return typeof v === "function" ? v(footprint(it)) : (v || 0); };
+function clearZoneOf(it){
+  const d = clearDepth(it); if(!d) return null;
+  const O = obbOf(it), [x, z] = obbPoint(O, 0, O.hz + d/2);
+  return {x, z, hx: Math.max(0.05, O.hx - 0.03), hz: d/2 - 0.01, ux: O.ux, uz: O.uz};
+}
+// what may stand in a piece's clear space: its own chair, rugs, things on the wall, and the next counter round a kitchen corner
+function clearAllowed(owner, other){
+  if(other.type === "rug" || CATALOG[other.type].wall) return true;
+  if(owner.type === "desk" && other.type === "office_chair") return true;
+  if(owner.type === "kitchen_island" && other.type === "bar_stool") return true;
+  if(KITCHEN_RUN.has(owner.type) && KITCHEN_RUN.has(other.type) && ((owner.rot - other.rot) % 180 + 180) % 180 === 90) return true;
+  return false;
+}
+const zoneInside = (Z, W, L) => [[-1,-1],[1,-1],[-1,1],[1,1]].every(([a, b]) => { const [px, pz] = obbPoint(Z, a*Z.hx, b*Z.hz); return px > -0.02 && pz > -0.02 && px < W + 0.02 && pz < L + 0.02; });
 // Pieces you walk up to, and from which side; chairs and rugs never block a path
 const REACH_FRONT = new Set(["desk","beanbag","wardrobe","dresser","bookshelf","kitchen_counter","sink_counter","cooktop_counter","fridge","microwave_cart","steel_shelf","drawer_shelf","toilet","vanity","shower","bathtub","washer"]);
 const NOT_IN_THE_WAY = new Set(["rug","office_chair","dining_chair","bar_stool"]);
@@ -1499,6 +1521,13 @@ function runFitCheck(){
       if(obbHit(O.get(it.id), zone)) probs.push({kind:"window", ids:[it.id], win:win.id});
     }
   }
+  // Clear space in front of each piece (a wall or another piece in it means you can't open or use it)
+  for(const it of items){
+    const Z = clearZoneOf(it); if(!Z) continue;
+    const blocker = items.find(o => o !== it && !clearAllowed(it, o) && obbHit(Z, O.get(o.id)));
+    if(blocker) probs.push({kind:"clear", ids:[it.id, blocker.id], cm: Math.round(clearDepth(it)*100)});
+    else if(!zoneInside(Z, W, L)) probs.push({kind:"clear", ids:[it.id], cm: Math.round(clearDepth(it)*100)});
+  }
   // Walkways: a 60 cm wide person (30 cm either side) walks a 10 cm grid from just inside the door
   const cell = 0.1, R = 0.3, nx = Math.max(1, Math.round(W/cell)), nz = Math.max(1, Math.round(L/cell));
   const obstacles = items.filter(it => !NOT_IN_THE_WAY.has(it.type) && !CATALOG[it.type].wall).map(it => O.get(it.id));
@@ -1525,20 +1554,23 @@ function runFitCheck(){
       if(a >= 0 && b >= 0 && a < nx && b < nz && free[n] && !seen[n]){ seen[n] = 1; queue.push(n); }
     }
   }
+  // you can step about 25 cm off the walkway to reach something
   const reached = (px, pz) => {
     if(px < 0 || pz < 0 || px > W || pz > L) return false;
     const i0 = Math.floor(px/cell), k0 = Math.floor(pz/cell);
-    for(let a = i0 - 1; a <= i0 + 1; a++) for(let b = k0 - 1; b <= k0 + 1; b++) if(a >= 0 && b >= 0 && a < nx && b < nz && seen[a*nz + b]) return true;
+    for(let a = i0 - 2; a <= i0 + 2; a++) for(let b = k0 - 2; b <= k0 + 2; b++) if(a >= 0 && b >= 0 && a < nx && b < nz && seen[a*nz + b]) return true;
     return false;
   };
+  // spots along an edge: the middle and near both ends
+  const along = (len, at, axis) => [-1, 0, 1].map(k => axis === "x" ? [k*Math.max(0, len - 0.15), at] : [at, k*Math.max(0, len - 0.15)]);
   if(queue.length) for(const it of items){
     const o = O.get(it.id), off = 0.35;
-    let sides = null;
-    if(it.type.startsWith("bed")) sides = [[o.hx + off, 0], [-(o.hx + off), 0], [0, o.hz + off]];
-    else if(it.type === "sofa" || it.type === "armchair") sides = [[0, o.hz + off], [o.hx + off, 0], [-(o.hx + off), 0]];
-    else if(it.type === "dining_table") sides = [[0, o.hz + off], [0, -(o.hz + off)], [o.hx + off, 0], [-(o.hx + off), 0]];
-    else if(REACH_FRONT.has(it.type)) sides = [[0, o.hz + off]];
-    if(sides && !sides.some(([lx, lz]) => reached(...obbPoint(o, lx, lz)))) probs.push({kind:"reach", ids:[it.id]});
+    let spots = null;
+    if(it.type.startsWith("bed")) spots = [...along(o.hz*0.6, o.hx + off, "z"), ...along(o.hz*0.6, -(o.hx + off), "z"), ...along(o.hx, o.hz + off, "x")];
+    else if(it.type === "sofa" || it.type === "armchair") spots = [...along(o.hx, o.hz + off, "x"), [o.hx + off, 0], [-(o.hx + off), 0]];
+    else if(it.type === "dining_table") spots = [[0, o.hz + off], [0, -(o.hz + off)], [o.hx + off, 0], [-(o.hx + off), 0]];
+    else if(REACH_FRONT.has(it.type)) spots = along(o.hx, o.hz + off, "x");
+    if(spots && !spots.some(([lx, lz]) => reached(...obbPoint(o, lx, lz)))) probs.push({kind:"reach", ids:[it.id]});
   }
   return probs;
 }
@@ -1554,6 +1586,7 @@ const itemById = id => state.items.find(i => i.id === id);
 const nameOfId = (id, lower) => { const it = itemById(id); if(!it) return ""; const n = itemName(it.type); return lower && lang() === "en" ? n.toLowerCase() : n; };
 function fitText(p){
   if(p.kind === "overlap") return t("fit.overlap", {a: nameOfId(p.ids[0]), b: nameOfId(p.ids[1], true)});
+  if(p.kind === "clear") return p.ids[1] ? t("fit.clearBy", {a: nameOfId(p.ids[0]), b: nameOfId(p.ids[1], true), cm: p.cm}) : t("fit.clear", {a: nameOfId(p.ids[0]), cm: p.cm});
   return t("fit." + p.kind, {a: nameOfId(p.ids[0], p.kind === "reach")});
 }
 function renderFit(){
@@ -1602,6 +1635,7 @@ function fixWithAI(){
   const lines = fitProblems.map(p => p.kind === "overlap" ? `${at(p.ids[0])} overlaps ${at(p.ids[1])}`
     : p.kind === "door" ? `${at(p.ids[0])} is inside a door's swing area (${zoneText(openings().find(o => o.id === p.door))})`
     : p.kind === "window" ? `${at(p.ids[0])} is tall furniture standing in front of the window`
+    : p.kind === "clear" ? `${at(p.ids[0])} needs ${p.cm} cm of clear floor in front of it${p.ids[1] ? ", but " + at(p.ids[1]) + " is in that space" : ", but a wall is in that space"}`
     : `${at(p.ids[0])} cannot be reached from the door by a walkway at least 60 cm wide`);
   setFitPop(false);
   design({keep:true, ask:`Fix only these layout problems and keep every other piece exactly where it is, except that a chair always moves with the desk, table or island it belongs to:\n- ${lines.join("\n- ")}\nThe room is ${W} m by ${L} m.`});
@@ -2440,6 +2474,8 @@ PLACEMENT RULES
 - Every item must be fully inside the room. No overlaps, except rugs (which go under furniture) and chairs tucked at a desk or table facing it.
 - wall_tv hangs flat on a wall at TV height (its back against the wall, like any wall-backed item). It may sit above low furniture such as a dresser or tv_stand, so it does not count as an overlap. It suits small rooms with no space for a TV stand. Do not use wall_tv and tv_stand together.
 - Leave walkways of at least 0.6 m. Don't block the window with tall furniture (wardrobe, bookshelf).
+- Keep clear floor in front of each piece so it can be used: wardrobe half its width (at least 0.6 m), dresser and drawer shelf 0.75 m, bookshelf and steel shelf 0.5 m, desk 0.7 m (its chair may stand there), fridge and every kitchen counter 0.9 m, washer 0.7 m, toilet, washbasin, shower and bathtub 0.6 m. Nothing else may stand in that space, and it must not run into a wall.
+- A coffee table goes about 0.45 m in front of a sofa.
 - Use 5 to 14 items that fit the request and the room size (fewer in a small bathroom). Choose colors that form one coherent palette for the style asked for.
 ${KIND_RULES[roomKind()] ? KIND_RULES[roomKind()] + "\n" : ""}`;
   if(state.budget){
@@ -2482,7 +2518,7 @@ function chairLinks(items){
       const O = obbOf(h), gap = obbDist(O, ch.x, ch.z);
       if(gap > 0.45 || (best && gap >= best.gap)) continue;
       const d = [ch.x - h.x, ch.z - h.z];
-      best = {gap, chair:{type:ch.type, x:ch.x, z:ch.z, rot:ch.rot}, host:{type:h.type, x:h.x, z:h.z, rot:h.rot}, lx:dot2(d, O.ux), lz:dot2(d, O.uz), drot:ch.rot - h.rot};
+      best = {gap, chair:{type:ch.type, x:ch.x, z:ch.z, rot:ch.rot}, host:{type:h.type, x:h.x, z:h.z, rot:h.rot}, lx:dot2(d, O.ux), lz:dot2(d, O.uz), drot:ch.rot - h.rot, chairItem:ch, hostItem:h};
     }
     if(best) links.push(best);
   }
@@ -2505,6 +2541,137 @@ function carryChairs(links){
     clampItem(ch); used.add(ch); moved++;
   }
   return moved;
+}
+
+// Starter layouts and AI designs are tidied before you see them: any piece that breaks a fit rule moves to the
+// nearest spot where it doesn't, along its wall if it stands against one. Chairs move with their desk or table.
+// Rooms you arrange yourself are never changed.
+const FIT_WEIGHT = {overlap:4, door:4, window:3, clear:2, reach:1};
+const fitScore = probs => probs.reduce((s, p) => s + (FIT_WEIGHT[p.kind] || 1), 0);
+const areaOf = it => { const f = footprint(it); return f.w*f.d; };
+// the fit rules that involve just this piece (everything except walkways), so a spot can be tried quickly
+function localClash(it, items){
+  const W = state.room.w, L = state.room.l, c = CATALOG[it.type], O = obbOf(it), f = footprint(it);
+  if(it.x - f.hx < -0.01 || it.x + f.hx > W + 0.01 || it.z - f.hz < -0.01 || it.z + f.hz > L + 0.01) return true;
+  for(const o of items) if(o !== it && !overlapAllowed(it, o) && obbHit(O, obbOf(o))) return true;
+  if(it.type !== "rug" && !c.wall){
+    for(const d of openings().filter(o => o.kind === "door")) if(obbHit(O, openingZone(d, d.w))) return true;
+    if(c.h >= 1.2 && it.type !== "floor_lamp") for(const w of openings().filter(o => o.kind === "window")) if(obbHit(O, openingZone(w, 0.6))) return true;
+  }
+  const Z = clearZoneOf(it);
+  if(Z && (!zoneInside(Z, W, L) || items.some(o => o !== it && !clearAllowed(it, o) && obbHit(Z, obbOf(o))))) return true;
+  for(const o of items){ if(o === it) continue; const Zo = clearZoneOf(o); if(Zo && !clearAllowed(o, it) && obbHit(Zo, O)) return true; }
+  return false;
+}
+function settleLayout(){
+  if(!state.items.length) return [];
+  let probs = runFitCheck(), score = fitScore(probs);
+  // 1. small nudges for the pieces with problems (and, for a piece you can't reach, the pieces around it)
+  for(let round = 0; round < 30 && score > 0; round++){
+    let better = null;
+    for(const it of settleOrder(probs).slice(0, 10)){ better = moveToBetterSpot(it, score, nearbyTries(it)); if(better !== null) break; }
+    if(better === null) break;
+    score = better; probs = runFitCheck();
+  }
+  // 2. still stuck: look anywhere in the room, and let small decor step aside if it is in the way
+  for(let round = 0; round < 12 && score > 0; round++){
+    let better = null;
+    for(const it of settleOrder(probs).slice(0, 8)){
+      better = moveToBetterSpot(it, score, roomTries(it));
+      if(better === null) better = makeWayFor(it, score);
+      if(better !== null) break;
+    }
+    if(better === null) break;
+    score = better; probs = runFitCheck();
+  }
+  return probs;
+}
+const DECOR = new Set(["plant","floor_lamp","nightstand","beanbag"]);
+function settleOrder(probs){
+  const order = [];
+  const add = it => { if(it && it.type !== "rug" && !order.includes(it)) order.push(it); };
+  for(const p of probs){
+    const a = itemById(p.ids[0]), b = p.ids[1] && itemById(p.ids[1]);
+    if(p.kind === "overlap") [a, b].sort((x, y) => areaOf(x) - areaOf(y)).forEach(add);
+    else if(p.kind === "clear"){ add(b); add(a); }
+    else if(p.kind === "reach"){ const O = obbOf(a); state.items.filter(o => o !== a && obbDist(O, o.x, o.z) < 1.2).sort((x, y) => areaOf(x) - areaOf(y)).forEach(add); add(a); }
+    else add(a);
+  }
+  return order;
+}
+function nearbyTries(it){
+  const tries = [];
+  for(const rot of [it.rot, (it.rot + 90) % 360, (it.rot + 270) % 360, (it.rot + 180) % 360])
+    for(let r = 0.05; r <= 1.6; r += 0.05) for(let k = 0; k < 16; k++){
+      const a = k*Math.PI/8;
+      tries.push({x: it.x + Math.cos(a)*r, z: it.z + Math.sin(a)*r, rot, cost: r + (rot === it.rot ? 0 : 0.6), wall: true});
+    }
+  return tries.sort((p, q) => p.cost - q.cost);
+}
+// every wall, back to the wall, in 10 cm steps; then the open floor
+function roomTries(it){
+  const W = state.room.w, L = state.room.l, tries = [], c = CATALOG[it.type];
+  for(const [rot, wall] of [[0, "back"], [180, "front"], [90, "left"], [270, "right"]]){
+    const probe = {...it, rot}, f = footprint(probe), len = wall === "back" || wall === "front" ? W : L, half = wall === "back" || wall === "front" ? f.hx : f.hz;
+    for(let s = half; s <= len - half + 0.001; s += 0.1){
+      const x = wall === "back" || wall === "front" ? s : wall === "left" ? f.hx : W - f.hx;
+      const z = wall === "left" || wall === "right" ? s : wall === "back" ? f.hz : L - f.hz;
+      tries.push({x, z, rot, cost: Math.hypot(x - it.x, z - it.z) + (rot === it.rot ? 0 : 0.3)});
+    }
+  }
+  if(!c.wall) for(const rot of [it.rot, (it.rot + 90) % 360]) for(let x = 0.2; x < W; x += 0.2) for(let z = 0.2; z < L; z += 0.2)
+    tries.push({x, z, rot, cost: Math.hypot(x - it.x, z - it.z) + (rot === it.rot ? 0 : 0.3) + (REACH_FRONT.has(it.type) || CLEAR_FRONT[it.type] ? 1 : 0.2)});
+  return tries.sort((p, q) => p.cost - q.cost);
+}
+function moveToBetterSpot(it, score, tries, limit = 60){
+  const W = state.room.w, L = state.room.l;
+  const home = {x: it.x, z: it.z, rot: it.rot};
+  // its chairs come along
+  const links = chairLinks(state.items).filter(l => l.hostItem === it);
+  const chairsHome = links.map(l => ({ch: l.chairItem, x: l.chairItem.x, z: l.chairItem.z, rot: l.chairItem.rot}));
+  const f0 = footprint(it), onWall = Math.min(it.z - f0.hz, L - it.z - f0.hz, it.x - f0.hx, W - it.x - f0.hx) < 0.06;
+  const place = p => {
+    it.x = p.x; it.z = p.z; it.rot = p.rot; clampItem(it);
+    if(p.wall && onWall && !CATALOG[it.type].wall){
+      // a nudged wall-backed piece keeps its back on a wall
+      const f = footprint(it), gaps = [[it.z - f.hz, () => it.z = f.hz], [L - it.z - f.hz, () => it.z = L - f.hz], [it.x - f.hx, () => it.x = f.hx], [W - it.x - f.hx, () => it.x = W - f.hx]];
+      const near = gaps.reduce((a, b) => b[0] < a[0] ? b : a); if(near[0] < 0.4) near[1]();
+    }
+    const O = obbOf(it);
+    for(const l of links){ const [x, z] = obbPoint(O, l.lx, l.lz); l.chairItem.x = x; l.chairItem.z = z; l.chairItem.rot = ((Math.round(it.rot + l.drot) % 360) + 360) % 360; clampItem(l.chairItem); }
+  };
+  const restore = () => { Object.assign(it, home); for(const c of chairsHome) Object.assign(c.ch, {x: c.x, z: c.z, rot: c.rot}); };
+  let checked = 0;
+  for(const p of tries){
+    place(p);
+    if(localClash(it, state.items) || links.some(l => localClash(l.chairItem, state.items))) continue;
+    if(++checked > limit) break;
+    const s2 = fitScore(runFitCheck());
+    if(s2 < score) return s2;
+  }
+  restore();
+  return null;
+}
+// a stuck piece: move the plants, lamps and nightstands near it out of the way, place it, then find them new spots
+function makeWayFor(it, score){
+  const O = obbOf(it), aside = state.items.filter(o => o !== it && DECOR.has(o.type) && obbDist(O, o.x, o.z) < 2.5);
+  if(!aside.length) return null;
+  const saved = state.items.slice(), homes = saved.map(o => ({o, x: o.x, z: o.z, rot: o.rot}));
+  state.items = state.items.filter(o => !aside.includes(o));
+  const base = fitScore(runFitCheck());
+  const got = moveToBetterSpot(it, base + 1, roomTries(it));
+  if(got !== null){
+    for(const o of aside){
+      state.items.push(o);
+      const now = fitScore(runFitCheck());
+      if(now > 0) moveToBetterSpot(o, now, roomTries(o), 80);
+    }
+    const final = fitScore(runFitCheck());
+    if(final < score) return final;
+  }
+  // no better: put everything back as it was
+  state.items = saved; for(const h of homes) Object.assign(h.o, {x: h.x, z: h.z, rot: h.rot});
+  return null;
 }
 function setBusy(on, text){
   $("busy").hidden = !on; $("go").disabled = on;
@@ -2544,6 +2711,7 @@ async function design(opts){
     pushHistory();
     applyDesign(data, false);
     if(links.length) carryChairs(links);
+    settleLayout();
     state.notesLang = lang();
     selectedId = null; buildRoom(); syncItems(); renderAll(); save();
     const sub = subtotal();
@@ -2566,6 +2734,7 @@ async function design(opts){
 function offlineDesign(ask, note){
   pushHistory();
   applyDesign(preset(pickPreset(ask)), false);
+  settleLayout();
   state.cut = trimToBudget();
   selectedId = null; buildRoom(); syncItems(); renderAll(); save();
   setStatus(note);
@@ -3146,7 +3315,7 @@ async function newRoom(stay, opts){
   if(KIND_SIZE[state.room.kind]){ [state.room.w, state.room.l] = KIND_SIZE[state.room.kind]; state.room.openings = kindOpenings(state.room.kind, state.room); }
   state.room.openings = cleanOpenings(state.room.openings, state.room);
   applyDesign(preset(KIND_PRESET[state.room.kind] || "study"), true);
-  if(opts.empty) state.items = [];
+  if(opts.empty) state.items = []; else settleLayout();
   const name = uniqueName(opts.name || t("rooms.newName"), new Set(roomRows.map(x => x.name)));
   currentRoom = {id: crypto.randomUUID(), name}; rememberRoom();
   showRoomData(JSON.parse(snapshot()));
@@ -3420,7 +3589,7 @@ $("resetyes").onclick = () => {
   pushHistory();
   Object.assign(state.room, JSON.parse(JSON.stringify(settings.room))); state.budget = settings.budget;
   state.room.openings = cleanOpenings(state.room.openings, state.room);
-  applyDesign(preset("study"), true);
+  applyDesign(preset("study"), true); settleLayout();
   selectedId = null; buildRoom(); syncItems(); renderAll(); view3d(); save();
   $("resetconfirm").hidden = true; $("datamsg").className = "setmsg"; $("datamsg").textContent = t("set.resetDone");
   setStatus(t("st.reset"));
