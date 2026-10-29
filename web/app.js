@@ -14,6 +14,7 @@ const CATALOG = {
   tv_stand:     {label:"TV stand + TV",  w:1.6,  d:0.36, h:1.24,  color:"#2e2f33"},
   wardrobe:     {label:"Wardrobe",       w:1.2,  d:0.6,  h:2.0,  color:"#ece8e1"},
   bookshelf:    {label:"Cube shelf",     w:1.08, d:0.37, h:1.56,  color:"#a9825a"},
+  bookcase:     {label:"Bookcase",       w:0.8,  d:0.3,  h:1.9,  color:"#b8926a"},
   dresser:      {label:"Dresser",        w:1.0,  d:0.45, h:0.8,  color:"#ece8e1"},
   dining_table: {label:"Dining table",   w:1.4,  d:0.8,  h:0.75, color:"#a9825a"},
   dining_chair: {label:"Dining chair",   w:0.43, d:0.58, h:0.97,  color:"#a9825a"},
@@ -44,12 +45,12 @@ const CATALOG = {
 // Room types: each one lists the pieces that belong in it first
 const ROOM_KINDS = ["bedroom","living","kitchen","bathroom","dining","study","oneroom"];
 const KIND_ITEMS = {
-  bedroom: ["bed_double","bed_single","nightstand","wardrobe","dresser","desk","office_chair","bookshelf","rug","plant","floor_lamp","wall_tv","beanbag"],
-  living: ["sofa","armchair","coffee_table","tv_stand","wall_tv","rug","bookshelf","drawer_shelf","plant","floor_lamp","beanbag"],
+  bedroom: ["bed_double","bed_single","nightstand","wardrobe","dresser","desk","office_chair","bookcase","bookshelf","rug","plant","floor_lamp","wall_tv","beanbag"],
+  living: ["sofa","armchair","coffee_table","tv_stand","wall_tv","rug","bookcase","bookshelf","drawer_shelf","plant","floor_lamp","beanbag"],
   kitchen: ["kitchen_counter","sink_counter","cooktop_counter","fridge","microwave_cart","kitchen_island","bar_stool","steel_shelf","dining_table","dining_chair","plant"],
   bathroom: ["toilet","vanity","shower","bathtub","washer","towel_rack","mirror_cabinet","steel_shelf","plant"],
   dining: ["dining_table","dining_chair","kitchen_island","bar_stool","drawer_shelf","steel_shelf","rug","plant","floor_lamp"],
-  study: ["desk","office_chair","bookshelf","drawer_shelf","steel_shelf","armchair","floor_lamp","plant","rug"],
+  study: ["desk","office_chair","bookcase","bookshelf","drawer_shelf","steel_shelf","armchair","floor_lamp","plant","rug"],
   oneroom: ["bed_single","bed_double","desk","office_chair","wardrobe","kitchen_counter","sink_counter","cooktop_counter","fridge","microwave_cart","washer","dining_table","bar_stool","tv_stand","wall_tv","rug","plant"]
 };
 // a typical size for a new room of each type (width, length)
@@ -135,6 +136,7 @@ const PRODUCTS = {
   tv_stand:     {name:"Slatted media console with 55-inch TV",   price:899000},
   wardrobe:     {name:"Tall two-door wardrobe",          price:349000},
   bookshelf:    {name:"Oak cube shelf with bins",             price:119000},
+  bookcase:     {name:"Oak bookcase, 80 cm",             price:159000},
   dresser:      {name:"Three-drawer dresser",            price:239000},
   dining_table: {name:"Oak dining table, 140 cm",        price:349000},
   dining_chair: {name:"Upholstered dining chair",            price:79000},
@@ -399,7 +401,7 @@ en:{
  "scan.guestNote":"As a guest you have one room, so the scan replaces it. Log in to keep both.","scan.create":"Create this room",
  "scan.made":"Your scanned room is ready. Add furniture, or put your own furniture in it.",
  "scan.tryNew":"Try these things in a new room size","scan.newPlace":"{name} (new place)","scan.newPlaceDone":"Copied to \u201c{name}\u201d. Type the new room's size.",
- "item.kitchen_counter":"Kitchen counter","item.sink_counter":"Sink counter","item.cooktop_counter":"Cooktop counter","item.fridge":"Fridge","item.microwave_cart":"Microwave cart",
+ "item.bookcase":"Bookcase","prod.bookcase":"Oak bookcase, 80 cm","item.kitchen_counter":"Kitchen counter","item.sink_counter":"Sink counter","item.cooktop_counter":"Cooktop counter","item.fridge":"Fridge","item.microwave_cart":"Microwave cart",
  "item.kitchen_island":"Kitchen island","item.bar_stool":"Bar stool","item.steel_shelf":"Steel shelf","item.drawer_shelf":"Shelf with drawers","item.toilet":"Toilet","item.vanity":"Washbasin",
  "item.shower":"Shower booth","item.bathtub":"Bathtub","item.washer":"Washing machine","item.towel_rack":"Towel rack","item.mirror_cabinet":"Mirror cabinet",
  "prod.kitchen_counter":"Kitchen counter with cabinets, 120 cm","prod.sink_counter":"Sink counter with tap, 100 cm","prod.cooktop_counter":"Counter with 2-burner induction cooktop",
@@ -573,7 +575,7 @@ ko:{
  "scan.guestNote":"게스트는 방이 하나라서 스캔한 방으로 바뀌어요. 둘 다 남기려면 로그인하세요.","scan.create":"이 방 만들기",
  "scan.made":"스캔한 방이 준비됐어요. 가구를 추가하거나 내 가구를 넣어 보세요.",
  "scan.tryNew":"이 가구를 새 방 크기에 넣어 보기","scan.newPlace":"{name} (새 집)","scan.newPlaceDone":"\u201c{name}\u201d(으)로 복사했어요. 새 방의 크기를 입력하세요.",
- "item.kitchen_counter":"주방 하부장","item.sink_counter":"싱크대","item.cooktop_counter":"쿡탑 하부장","item.fridge":"냉장고","item.microwave_cart":"전자레인지 선반",
+ "item.bookcase":"책장","prod.bookcase":"오크 책장 80cm","item.kitchen_counter":"주방 하부장","item.sink_counter":"싱크대","item.cooktop_counter":"쿡탑 하부장","item.fridge":"냉장고","item.microwave_cart":"전자레인지 선반",
  "item.kitchen_island":"아일랜드 식탁","item.bar_stool":"바 스툴","item.steel_shelf":"철제 선반","item.drawer_shelf":"서랍 선반장","item.toilet":"변기","item.vanity":"세면대",
  "item.shower":"샤워 부스","item.bathtub":"욕조","item.washer":"세탁기","item.towel_rack":"수건걸이","item.mirror_cabinet":"거울 수납장",
  "prod.kitchen_counter":"수납 하부장 120cm","prod.sink_counter":"수전 포함 싱크대 100cm","prod.cooktop_counter":"2구 인덕션 하부장",
@@ -957,6 +959,37 @@ const DRAWN = {
         if(r()<0.12){ x += 0.05; continue; }
         RB(g,bw,bh,d*0.75,pal[Math.floor(r()*pal.length)],x+bw/2,0.028+i*gap+bh/2,0.01,{r:0.7},0.004);
         x += bw+0.004;
+      }
+    }
+  },
+  bookcase(g,w,d,c,h){
+    const dark = shade(c,-0.15), back = shade(c,-0.06), side = 0.022;
+    for(const sx of [-1,1]) RB(g,side,h,d,c,sx*(w/2-side/2),h/2,0,WOOD,0.005);
+    B(g,w,0.012,0.012,dark,0,h/2,-d/2+0.006,WOOD);
+    B(g,w-side*2,h-0.08,0.008,back,0,h/2,-d/2+0.006,WOOD);
+    RB(g,w+0.01,0.025,d+0.01,c,0,h-0.0125,0,WOOD,0.005);
+    B(g,w-side*2,0.07,d-0.02,dark,0,0.035,0.0,WOOD);
+    const levels = 5, inner = w - side*2, bottom = 0.07, gap = (h - bottom - 0.025)/levels, r = rng(g.userData.id || "bc");
+    const pal = ["#7a2e2e","#2f4f6f","#c9973b","#3f6b4f","#e7e2d6","#5b4a6e","#a8573f","#1f2a36","#8a8f5c","#d7c7a5"];
+    for(let i=1;i<levels;i++) B(g,inner,0.018,d-0.02,c,0,bottom+i*gap,0.0,WOOD);
+    for(let i=0;i<levels;i++){
+      const y0 = bottom + i*gap + (i ? 0.009 : 0), room = gap - 0.03;
+      let x = -inner/2 + 0.012;
+      while(x < inner/2 - 0.03){
+        const pick = r();
+        if(pick < 0.08){ x += 0.04 + r()*0.06; continue; }
+        if(pick < 0.2 && x < inner/2 - 0.2){
+          // a small stack lying flat
+          let y = y0; const n = 2 + Math.floor(r()*3), sw = 0.16 + r()*0.05;
+          for(let k=0;k<n;k++){ const t = 0.025 + r()*0.015; RB(g,sw - k*0.01,t,d*0.7,pal[Math.floor(r()*pal.length)],x+sw/2,y+t/2,0.01,{r:0.75},0.003); y += t; }
+          x += sw + 0.01; continue;
+        }
+        const bw = 0.018 + r()*0.03, bh = Math.min(room, 0.16 + r()*0.13), col = pal[Math.floor(r()*pal.length)];
+        const bk = RB(g,bw,bh,d*(0.62 + r()*0.18),col,x+bw/2,y0+bh/2,0.012,{r:0.72},0.003);
+        // a band on the spine, like a title
+        if(r() < 0.6) B(g,bw*0.82,0.014,0.002,shade(col,0.28),x+bw/2,y0+bh*0.72,0.012 + d*0.36,{r:0.6,noCast:true});
+        if(r() < 0.07 && x < inner/2 - 0.12){ bk.rotation.z = -0.32; bk.position.x += bh*0.15; bk.position.y -= bh*0.03; x += bh*0.3; }
+        x += bw + 0.003;
       }
     }
   },
@@ -1467,7 +1500,7 @@ function obbDist(O, px, pz){
 const obbPoint = (O, lx, lz) => [O.x + lx*O.ux[0] + lz*O.uz[0], O.z + lx*O.ux[1] + lz*O.uz[1]];
 // Clear floor each piece needs in front of it to be used: open its doors or drawers, or stand and work at it
 const CLEAR_FRONT = {
-  wardrobe: f => Math.max(0.6, f.w/2), dresser: 0.75, drawer_shelf: 0.75, bookshelf: 0.5, steel_shelf: 0.5, desk: 0.7,
+  wardrobe: f => Math.max(0.6, f.w/2), dresser: 0.75, drawer_shelf: 0.75, bookshelf: 0.5, bookcase: 0.5, steel_shelf: 0.5, desk: 0.7,
   fridge: 0.9, kitchen_counter: 0.9, sink_counter: 0.9, cooktop_counter: 0.9, kitchen_island: 0.9, washer: 0.7, microwave_cart: 0.6,
   toilet: 0.6, vanity: 0.6, shower: 0.6, bathtub: 0.6
 };
@@ -1488,7 +1521,7 @@ function clearAllowed(owner, other){
 }
 const zoneInside = (Z, W, L) => [[-1,-1],[1,-1],[-1,1],[1,1]].every(([a, b]) => { const [px, pz] = obbPoint(Z, a*Z.hx, b*Z.hz); return px > -0.02 && pz > -0.02 && px < W + 0.02 && pz < L + 0.02; });
 // Pieces you walk up to, and from which side; chairs and rugs never block a path
-const REACH_FRONT = new Set(["desk","beanbag","wardrobe","dresser","bookshelf","kitchen_counter","sink_counter","cooktop_counter","fridge","microwave_cart","steel_shelf","drawer_shelf","toilet","vanity","shower","bathtub","washer"]);
+const REACH_FRONT = new Set(["desk","beanbag","wardrobe","dresser","bookshelf","bookcase","kitchen_counter","sink_counter","cooktop_counter","fridge","microwave_cart","steel_shelf","drawer_shelf","toilet","vanity","shower","bathtub","washer"]);
 const NOT_IN_THE_WAY = new Set(["rug","office_chair","dining_chair","bar_stool"]);
 function overlapAllowed(a, b){
   if(a.type === "rug" || b.type === "rug") return true;
@@ -2474,7 +2507,7 @@ PLACEMENT RULES
 - Every item must be fully inside the room. No overlaps, except rugs (which go under furniture) and chairs tucked at a desk or table facing it.
 - wall_tv hangs flat on a wall at TV height (its back against the wall, like any wall-backed item). It may sit above low furniture such as a dresser or tv_stand, so it does not count as an overlap. It suits small rooms with no space for a TV stand. Do not use wall_tv and tv_stand together.
 - Leave walkways of at least 0.6 m. Don't block the window with tall furniture (wardrobe, bookshelf).
-- Keep clear floor in front of each piece so it can be used: wardrobe half its width (at least 0.6 m), dresser and drawer shelf 0.75 m, bookshelf and steel shelf 0.5 m, desk 0.7 m (its chair may stand there), fridge and every kitchen counter 0.9 m, washer 0.7 m, toilet, washbasin, shower and bathtub 0.6 m. Nothing else may stand in that space, and it must not run into a wall.
+- Keep clear floor in front of each piece so it can be used: wardrobe half its width (at least 0.6 m), dresser and drawer shelf 0.75 m, bookshelf, bookcase and steel shelf 0.5 m, desk 0.7 m (its chair may stand there), fridge and every kitchen counter 0.9 m, washer 0.7 m, toilet, washbasin, shower and bathtub 0.6 m. Nothing else may stand in that space, and it must not run into a wall.
 - A coffee table goes about 0.45 m in front of a sofa.
 - Use 5 to 14 items that fit the request and the room size (fewer in a small bathroom). Choose colors that form one coherent palette for the style asked for.
 ${KIND_RULES[roomKind()] ? KIND_RULES[roomKind()] + "\n" : ""}`;
