@@ -35,6 +35,7 @@
           <button id="vtop" type="button" aria-pressed="false" data-i18n="btn.vtop">Top view</button>
           <button id="vwalk" type="button" aria-pressed="false" data-i18n="btn.vwalk">Walk in</button>
         </div>
+        <button class="btn icon" id="sharebtn" type="button" title="Share" aria-label="Share" data-i18n-title="share.title" data-i18n-aria="share.title"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg></button>
         <button class="btn icon" id="hidebtn" type="button" title="Hide panels (H)" aria-label="Hide panels" data-i18n-title="btn.hideT" data-i18n-aria="btn.hide"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.9 17.9A10.4 10.4 0 0 1 12 19.5c-6 0-9.5-7.5-9.5-7.5a17.6 17.6 0 0 1 4.6-5.6"/><path d="M9.9 4.7A9.6 9.6 0 0 1 12 4.5c6 0 9.5 7.5 9.5 7.5a17.7 17.7 0 0 1-2.2 3.2"/><path d="M14.1 14.1A3 3 0 0 1 9.9 9.9"/><path d="M2 2l20 20"/></svg></button>
         <div class="acct" id="who" hidden>
           <button class="whobtn" id="whobtn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="whomenu">
@@ -170,6 +171,31 @@
       <div class="fitpop fitinline" id="fitpop"></div>
     </section>
 
+    <section class="pane sharepane" data-pane="share" hidden>
+      <div class="sharebox">
+        <h3 data-i18n="share.linkTitle">Share a link</h3>
+        <p class="sharetext" id="sharetext"></p>
+        <div class="sharelink" id="sharelinkrow" hidden>
+          <input id="shareurl" type="text" readonly aria-label="Share link" data-i18n-aria="share.linkTitle">
+          <button class="btn small" id="sharecopy" type="button" data-i18n="share.copy">Copy</button>
+        </div>
+        <div class="btnrow">
+          <button class="btn go" id="sharemake" type="button" data-i18n="share.make">Create link</button>
+          <button class="btn" id="sharesend" type="button" hidden data-i18n="share.send">Send…</button>
+          <button class="btn danger" id="sharestop" type="button" hidden data-i18n="share.stop">Stop sharing</button>
+        </div>
+      </div>
+      <div class="sharebox">
+        <h3 data-i18n="share.picTitle">Save a picture</h3>
+        <p class="sharetext" data-i18n="share.picText">A picture to send in a chat, with the room's size and total.</p>
+        <div class="btnrow">
+          <button class="btn" id="shot3d" type="button" data-i18n="share.pic3d">3D picture</button>
+          <button class="btn" id="shotplan" type="button" data-i18n="share.picPlan">Floor plan</button>
+        </div>
+      </div>
+      <p class="setmsg" id="sharemsg" role="status"></p>
+    </section>
+
     <section class="pane cartpane" data-pane="cart" id="cart" hidden>
       <p id="cartsub">everything in this room</p>
       <div class="cartbody">
@@ -198,6 +224,16 @@
     </section>
   </aside>
 
+  <section class="viewcard card" id="viewcard" hidden aria-labelledby="viewname">
+    <p class="viewby" id="viewby"></p>
+    <h2 id="viewname"></h2>
+    <p class="viewmeta" id="viewmeta"></p>
+    <details class="viewlist">
+      <summary id="viewsum"></summary>
+      <ul id="viewitems"></ul>
+    </details>
+    <a class="btn go" id="viewcta" href="./" data-i18n="share.cta">Plan your own room on Roomize</a>
+  </section>
   <div class="busy" id="busy" hidden>
         <div class="pill"><span class="spin" aria-hidden="true"></span><span id="busytext">Designing your room…</span><button id="stop" type="button" data-i18n="btn.stop">Stop</button></div>
       </div>

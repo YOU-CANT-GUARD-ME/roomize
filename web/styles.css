@@ -703,3 +703,24 @@ html[lang="ko"] body{word-break:keep-all;overflow-wrap:anywhere}
 .homerow .chip[aria-pressed="true"]{border-style:solid;border-color:var(--olive);background:var(--olive-soft);color:var(--olive)}
 .rcard .rname{flex-wrap:wrap}
 .rcard .rkind{flex:none;order:-1;width:100%;font-size:11.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--olive)}
+
+/* Sharing */
+.sharepane{gap:16px}
+.sharebox{display:flex;flex-direction:column;gap:10px;padding-bottom:14px;border-bottom:1px dashed var(--line)}
+.sharebox:last-of-type{border-bottom:0}
+.sharebox h3{margin:0;font-family:var(--f-display);font-weight:600;font-size:17px}
+.sharetext{margin:0;font-size:14px;color:var(--muted);line-height:1.45}
+.sharelink{display:flex;gap:6px}
+.sharelink input{flex:1;min-width:0;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13px;color:var(--ink)}
+.viewcard{position:absolute;left:max(16px, env(safe-area-inset-left, 0px));bottom:calc(16px + env(safe-area-inset-bottom, 0px));z-index:4;width:340px;max-width:calc(100% - 32px);padding:16px 18px;display:flex;flex-direction:column;gap:6px;max-height:60vh;overflow-y:auto}
+.viewcard[hidden]{display:none}
+.viewby{margin:0;font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--olive)}
+.viewcard h2{margin:0;font-family:var(--f-display);font-weight:700;font-size:21px;line-height:1.2}
+.viewmeta{margin:0;font-size:14px;color:var(--muted)}
+.viewlist summary{cursor:pointer;font-weight:700;font-size:14px;padding:4px 0}
+.viewlist ul{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:4px;font-size:13.5px}
+.viewlist li{display:flex;justify-content:space-between;gap:10px}
+.viewlist li span:last-child{color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.viewcard .btn.go{margin-top:8px;justify-content:center;text-decoration:none}
+.app.viewer .rail,.app.viewer .toolpanel,.app.viewer #who,.app.viewer #sharebtn,.app.viewer #roomname{display:none}
+@media (max-width: 860px){ .viewcard{left:0;right:0;bottom:0;width:auto;max-width:none;border-radius:16px 16px 0 0;max-height:45vh} }

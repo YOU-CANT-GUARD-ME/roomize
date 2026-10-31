@@ -166,6 +166,7 @@ const FREE_DELIVERY = 500000, DELIVERY_FEE = 30000;
 
 /* ---------- State ---------- */
 let uid = 1;
+let viewer = false; // looking at someone's shared room: nothing can be changed or saved
 const state = {room:{w:3.6,l:4.2,h:2.5,wall:"#dfe5dc",floor:"wood_light"}, items:[], name:"", tips:[], budget:0};
 let selectedId = null;
 const history = [];
@@ -234,7 +235,7 @@ function restore(s){
   if(!ROOM_KINDS.includes(state.room.kind)) state.room.kind = "bedroom"; state.room.openings = cleanOpenings(state.room.openings, state.room); state.items = o.items; state.name = o.name; state.tips = o.tips; state.budget = Math.max(0, +o.budget || 0); state.preset = o.preset || null; state.cut = Array.isArray(o.cut) ? o.cut : []; state.notesLang = o.notesLang || null; state.notesTr = (o.notesTr && typeof o.notesTr === "object") ? o.notesTr : {};
   state.items.forEach(it => { const n = +String(it.id).slice(1); if(n>=uid) uid = n+1; });
 }
-function save(){ try{ localStorage.setItem("roomize.v1", snapshot()); }catch(e){} if(typeof saveCloud === "function") saveCloud(); }
+function save(){ if(viewer) return; try{ localStorage.setItem("roomize.v1", snapshot()); }catch(e){} if(typeof saveCloud === "function") saveCloud(); }
 
 /* ---------- Settings (saved in this browser; copied to the profile when signed in) ---------- */
 const SET_KEY = "roomize.settings";
@@ -420,6 +421,13 @@ en:{
  "chip.dining.1":"Dining room for four","chip.dining.2":"Cosy dining corner","chip.dining.3":"Dining room with a bar counter","chip.dining.4":"Minimal wooden dining room",
  "chip.study.1":"Quiet study for exams","chip.study.2":"Home office with lots of shelves","chip.study.3":"Study with a reading chair","chip.study.4":"Minimal study with plants",
  "chip.oneroom.1":"One-room with a kitchen and a desk","chip.oneroom.2":"One-room that feels bigger","chip.oneroom.3":"Student one-room on a budget","chip.oneroom.4":"One-room with a separate sleeping area",
+ "share.title":"Share","share.linkTitle":"Share a link","share.offText":"Anyone with the link can look at this room in 3D, walk through it and see the furniture list. They can't change anything.",
+ "share.onText":"This room is shared. Anyone with the link can look at it. Stop sharing to turn the link off.","share.guest":"Log in to share a link to your room. You can still save a picture.",
+ "share.make":"Create link","share.copy":"Copy","share.send":"Send…","share.stop":"Stop sharing","share.made":"Link created. Copy it and send it to anyone.","share.copied":"Link copied.",
+ "share.stopped":"Sharing is off. The old link no longer works.","share.sendText":"Take a look at my room plan on Roomize","share.picTitle":"Save a picture",
+ "share.picText":"A picture to send in a chat, with the room's size and total.","share.pic3d":"3D picture","share.picPlan":"Floor plan",
+ "share.pieces":"{n} pieces","share.pieces.one":"1 piece","share.by":"Shared by {name}","share.byAnon":"A shared room","share.cta":"Plan your own room on Roomize",
+ "share.gone":"That shared room isn't available. Its owner may have stopped sharing it.",
  "rooms.menu":"Home",
  "home.hi":"Welcome back, {name}","home.hiGuest":"Welcome to Roomize","home.lead":"Describe the room you want. Roomize lays it out in 3D at real size.",
  "home.ph":"e.g. A cozy study bedroom with plants and a big desk by the window","home.budget":"Budget","home.go":"Design my room","home.rooms":"Your rooms",
@@ -594,6 +602,13 @@ ko:{
  "chip.dining.1":"4인용 다이닝룸","chip.dining.2":"아늑한 식사 공간","chip.dining.3":"바 카운터가 있는 다이닝룸","chip.dining.4":"원목 미니멀 다이닝룸",
  "chip.study.1":"시험공부 하기 좋은 조용한 서재","chip.study.2":"책장이 많은 홈 오피스","chip.study.3":"독서 의자가 있는 서재","chip.study.4":"식물이 있는 미니멀 서재",
  "chip.oneroom.1":"주방과 책상이 있는 원룸","chip.oneroom.2":"넓어 보이는 원룸","chip.oneroom.3":"예산이 적은 학생 원룸","chip.oneroom.4":"잠자는 공간이 분리된 원룸",
+ "share.title":"공유","share.linkTitle":"링크 공유","share.offText":"링크가 있는 사람은 누구나 이 방을 3D로 보고, 걸어 다니고, 가구 목록을 볼 수 있어요. 바꿀 수는 없어요.",
+ "share.onText":"이 방을 공유하고 있어요. 링크가 있으면 누구나 볼 수 있어요. 공유 중지를 누르면 링크가 꺼져요.","share.guest":"방 링크를 공유하려면 로그인하세요. 사진은 지금도 저장할 수 있어요.",
+ "share.make":"링크 만들기","share.copy":"복사","share.send":"보내기…","share.stop":"공유 중지","share.made":"링크를 만들었어요. 복사해서 보내세요.","share.copied":"링크를 복사했어요.",
+ "share.stopped":"공유를 껐어요. 예전 링크는 더 이상 열리지 않아요.","share.sendText":"Roomize로 만든 내 방 배치 좀 봐 줘","share.picTitle":"사진 저장",
+ "share.picText":"방 크기와 합계가 들어간 사진을 채팅으로 보낼 수 있어요.","share.pic3d":"3D 사진","share.picPlan":"평면도",
+ "share.pieces":"가구 {n}개","share.by":"{name}님이 공유한 방","share.byAnon":"공유된 방","share.cta":"Roomize로 내 방 꾸미기",
+ "share.gone":"공유된 방을 열 수 없어요. 주인이 공유를 멈췄을 수 있어요.",
  "rooms.menu":"홈",
  "home.hi":"{name}님, 다시 오셨네요","home.hiGuest":"Roomize에 오신 걸 환영해요","home.lead":"원하는 방을 글로 설명해 주세요. Roomize가 실제 크기의 3D로 꾸며 드려요.",
  "home.ph":"예: 식물이 많고 창가에 큰 책상이 있는 아늑한 공부방","home.budget":"예산","home.go":"내 방 디자인하기","home.rooms":"내 방",
@@ -1926,6 +1941,7 @@ function pickOpening(){
 }
 stage.addEventListener("pointerdown", e => {
   if(e.target !== renderer.domElement || e.button !== 0) return;
+  if(viewer && !walk) return;
   if(walk){
     walk.look = {x:e.clientX, y:e.clientY, id:e.pointerId, moved:false};
     renderer.domElement.setPointerCapture?.(e.pointerId);
@@ -2817,7 +2833,7 @@ $("v3d").onclick = view3d;
 const app = $("app");
 // The tool rail opens one panel at a time; clicking the open one again closes it
 let panel = null;
-const PANEL_TITLES = {design:"nav.designTitle", furniture:"items.title", room:"room.aria", fit:"fit.title", cart:"cart.title"};
+const PANEL_TITLES = {design:"nav.designTitle", furniture:"items.title", room:"room.aria", fit:"fit.title", cart:"cart.title", share:"share.title"};
 function setPanel(name){
   if(name === panel) return;
   if(panel === "cart" && ordered) showCartView();
@@ -2830,6 +2846,7 @@ function setPanel(name){
   if(name === "cart") renderCart();
   if(name === "fit") renderFitPop();
   if(name === "room") renderOpenPop();
+  if(name === "share") renderShare();
 }
 for(const b of document.querySelectorAll("#rail .railbtn")) b.addEventListener("click", () => setPanel(panel === b.dataset.panel ? null : b.dataset.panel));
 $("panelclose").onclick = () => setPanel(null);
@@ -2914,6 +2931,8 @@ window.addEventListener("keydown", e => {
     if(WALK_KEYS.has(k)){ e.preventDefault(); walk.keys.add(k); }
     return;
   }
+  if(viewer){ return;
+  }
   if((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "z"){ e.preventDefault(); undo(); return; }
   if(e.key === "Escape" && isBare()){ setBare(false); return; }
   if((e.key === "h" || e.key === "H") && !e.metaKey && !e.ctrlKey && !e.altKey){ setBare(!isBare()); return; }
@@ -2978,6 +2997,8 @@ function revealRoom(){
 }
 
 const handoffCode = new URLSearchParams(location.search).get("handoff");
+// a shared room: ?view=<room id>&k=<share key>
+const viewId = new URLSearchParams(location.search).get("view"), viewKey = new URLSearchParams(location.search).get("k");
 const linkHash = location.hash, recoveryLink = /type=recovery/.test(linkHash), linkError = /error_code=/.test(linkHash);
 // Links that leave this page (QR code, email links) always point at the public site,
 // not a Vercel deployment link that only the project owner can open
@@ -3032,6 +3053,7 @@ async function loadAccount(user){
   try{
     const cfg = await (await fetch("/api/config")).json();
     sb = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey);
+    if(viewId && viewKey && await openShared()) return;
     // opened from the QR code on a computer: log in with its one-time code, then go to the scan
     if(handoffCode){
       // take the code out of the address bar ("history" here is the undo list, so use the browser's own)
@@ -3056,6 +3078,7 @@ async function loadAccount(user){
     }
   }catch(e){
     accountChecked = true;
+    if(viewId && viewKey && auth.hidden !== false) showPage("login");
     $("loginerr").textContent = t("auth.offline");
   }
   renderAuth();
@@ -3164,7 +3187,8 @@ const roomKey = () => "roomize.room." + (authUser ? authUser.id : "");
 const uniqueName = (base, taken) => { if(!taken.has(base)) return base; let i = 2; while(taken.has(`${base} (${i})`)) i++; return `${base} (${i})`; };
 function writeRoom(){
   if(!sb || !authUser || !currentRoom) return Promise.resolve();
-  return sb.from("rooms").upsert({id: currentRoom.id, user_id: authUser.id, name: currentRoom.name, data: JSON.parse(snapshot()), updated_at: new Date().toISOString()}).then(() => {}, () => {});
+  const data = JSON.parse(snapshot()); if(state.share) data.share = state.share;
+  return sb.from("rooms").upsert({id: currentRoom.id, user_id: authUser.id, name: currentRoom.name, data, updated_at: new Date().toISOString()}).then(() => {}, () => {});
 }
 function saveCloud(){
   if(!sb || !authUser || !currentRoom) return;
@@ -3174,6 +3198,7 @@ function saveCloud(){
 function flushCloud(){ if(!cloudTimer) return Promise.resolve(); clearTimeout(cloudTimer); cloudTimer = null; return writeRoom(); }
 function showRoomData(data){
   restore(JSON.stringify(data)); loaded = true;
+  state.share = typeof data.share === "string" ? data.share : null;
   renderKindSelect(); renderAddOptions();
   history.length = 0; $("undo").disabled = true;
   try{ localStorage.setItem("roomize.v1", snapshot()); }catch(e){}
@@ -3331,7 +3356,8 @@ async function openRoom(r, stay){
 async function duplicateRoom(r){
   if(roomRows.length >= MAX_ROOMS) return;
   await flushCloud();
-  const src = currentRoom && r.id === currentRoom.id ? JSON.parse(snapshot()) : r.data;
+  const src = currentRoom && r.id === currentRoom.id ? JSON.parse(snapshot()) : {...r.data};
+  delete src.share; // a copy starts unshared
   const name = uniqueName(t("rooms.copy", {name: r.name}), new Set(roomRows.map(x => x.name)));
   const row = {id: crypto.randomUUID(), user_id: authUser.id, name, data: src, updated_at: new Date().toISOString()};
   const {error} = await sb.from("rooms").insert(row);
@@ -3350,7 +3376,7 @@ async function newRoom(stay, opts){
   applyDesign(preset(KIND_PRESET[state.room.kind] || "study"), true);
   if(opts.empty) state.items = []; else settleLayout();
   const name = uniqueName(opts.name || t("rooms.newName"), new Set(roomRows.map(x => x.name)));
-  currentRoom = {id: crypto.randomUUID(), name}; rememberRoom();
+  currentRoom = {id: crypto.randomUUID(), name}; rememberRoom(); state.share = null;
   showRoomData(JSON.parse(snapshot()));
   await writeRoom();
   roomRows.unshift({id: currentRoom.id, name, data: JSON.parse(snapshot()), updated_at: new Date().toISOString()});
@@ -4021,7 +4047,7 @@ async function createScannedRoom(){
   applyDesign({name, items: [], tips: []}, true);
   if(acct){
     const nm = uniqueName(name, new Set(roomRows.map(x => x.name)));
-    currentRoom = {id: crypto.randomUUID(), name: nm}; rememberRoom();
+    currentRoom = {id: crypto.randomUUID(), name: nm}; rememberRoom(); state.share = null;
   }
   showRoomData(JSON.parse(snapshot())); save();
   if(acct){ await writeRoom(); roomRows.unshift({id: currentRoom.id, name: currentRoom.name, data: JSON.parse(snapshot()), updated_at: new Date().toISOString()}); }
@@ -4272,6 +4298,118 @@ function placeMine(fresh){
   else { setPanel("furniture"); setStatus(t(fresh ? "mine.placedScan" : "mine.placedAll", {n: placed.length})); }
 }
 
+
+/* ---------- Sharing ---------- */
+// A link anyone can open to look at the room (it can't be changed), and pictures to send in a chat.
+const shareUrl = () => currentRoom && state.share ? `${siteUrl()}?view=${currentRoom.id}&k=${state.share}` : "";
+function renderShare(){
+  const acct = session && session.kind === "account" && sb && authUser && currentRoom;
+  const on = !!(acct && state.share);
+  $("sharetext").textContent = !acct ? t("share.guest") : on ? t("share.onText") : t("share.offText");
+  $("sharelinkrow").hidden = !on; $("shareurl").value = shareUrl();
+  $("sharemake").hidden = !acct || on; $("sharestop").hidden = !on;
+  $("sharesend").hidden = !on || !navigator.share;
+  $("sharemsg").textContent = "";
+}
+function newShareKey(){
+  const abc = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789", a = new Uint32Array(24);
+  crypto.getRandomValues(a); return [...a].map(n => abc[n % abc.length]).join("");
+}
+$("sharebtn").onclick = () => setPanel(panel === "share" ? null : "share");
+$("sharemake").onclick = async () => {
+  state.share = newShareKey(); clearTimeout(cloudTimer); cloudTimer = null;
+  await writeRoom(); renderShare();
+  $("sharemsg").textContent = t("share.made");
+  $("shareurl").select();
+};
+$("sharestop").onclick = async () => {
+  state.share = null; clearTimeout(cloudTimer); cloudTimer = null;
+  await writeRoom(); renderShare();
+  $("sharemsg").textContent = t("share.stopped");
+};
+$("sharecopy").onclick = async () => {
+  try{ await navigator.clipboard.writeText(shareUrl()); }catch(e){ $("shareurl").select(); document.execCommand && document.execCommand("copy"); }
+  $("sharemsg").textContent = t("share.copied");
+};
+$("sharesend").onclick = () => { navigator.share({title: currentRoom ? currentRoom.name : "Roomize", text: t("share.sendText"), url: shareUrl()}).catch(() => {}); };
+// a picture: share it straight to an app on a phone, or download it
+async function deliverPicture(canvas, name){
+  const blob = await new Promise(r => canvas.toBlob(r, "image/png"));
+  const file = new File([blob], name, {type: "image/png"});
+  if(navigator.canShare && navigator.canShare({files: [file]})){ try{ await navigator.share({files: [file], title: name}); return; }catch(e){ if(e && e.name === "AbortError") return; } }
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.append(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
+function pictureFrame(w, h){
+  const cv = document.createElement("canvas"); cv.width = w; cv.height = h;
+  const x = cv.getContext("2d"), cs = getComputedStyle(document.documentElement);
+  x.fillStyle = cs.getPropertyValue("--bg").trim(); x.fillRect(0, 0, w, h);
+  return {cv, x, ink: cs.getPropertyValue("--ink").trim(), muted: cs.getPropertyValue("--muted").trim(), olive: cs.getPropertyValue("--olive").trim()};
+}
+function pictureCaption(f, top){
+  const {x, cv, ink, muted, olive} = f, sub = subtotal(), u = cmMode() ? "cm" : "m";
+  const name = (currentRoom && currentRoom.name) || state.name || t("rooms.first");
+  x.fillStyle = ink; x.font = "700 44px Bricolage Grotesque, Nunito, sans-serif"; x.textBaseline = "top";
+  x.fillText(name.slice(0, 40), 48, top);
+  x.fillStyle = muted; x.font = "600 26px Nunito, sans-serif";
+  x.fillText(`${t("kind." + roomKind())} · ${toShown(state.room.w)} × ${toShown(state.room.l)} ${u} · ${tn("share.pieces", state.items.length)} · ${won(sub)}`, 48, top + 58);
+  x.fillStyle = olive; x.font = "700 24px Nunito, sans-serif"; x.textAlign = "right";
+  x.fillText("Roomize", cv.width - 48, top + 8); x.textAlign = "left";
+}
+$("shot3d").onclick = () => {
+  // draw one clean frame without the fit check boxes or the selection outline
+  const fitWas = fitGroup.visible; fitGroup.visible = false;
+  const sel = selectedId; selectedId = null; updateSelectionBox();
+  renderer.render(scene, camera);
+  const src = renderer.domElement, w = 1600, h = Math.round(1600*src.height/src.width) + 150;
+  const f = pictureFrame(w, h); f.x.drawImage(src, 0, 150, w, h - 150);
+  fitGroup.visible = fitWas; selectedId = sel; updateSelectionBox();
+  pictureCaption(f, 34);
+  deliverPicture(f.cv, "roomize-3d.png");
+};
+$("shotplan").onclick = () => {
+  const S = 1200, plan = buildWalkMapBase(S), f = pictureFrame(S, S + 150);
+  f.x.drawImage(plan, 0, 150); pictureCaption(f, 34);
+  deliverPicture(f.cv, "roomize-plan.png");
+};
+
+// Someone opened a shared link: show the room to look at, with no login
+async function openShared(){
+  try{
+    const r = await fetch(`/api/share?id=${encodeURIComponent(viewId)}&k=${encodeURIComponent(viewKey)}`);
+    if(!r.ok) throw new Error(r.status);
+    const j = await r.json();
+    viewer = true; accountChecked = true;
+    auth.hidden = true; document.body.classList.remove("locked");
+    app.classList.add("viewer"); setPanel(null); fitGroup.visible = false;
+    restore(JSON.stringify(j.room)); loaded = true; selectedId = null;
+    buildRoom(); syncItems(); renderAll();
+    const kind = t("kind." + roomKind()), u = cmMode() ? "cm" : "m";
+    $("viewby").textContent = j.owner ? t("share.by", {name: j.owner}) : t("share.byAnon");
+    $("viewname").textContent = j.name; $("roomnametext").textContent = j.name;
+    $("viewmeta").textContent = `${kind} · ${toShown(state.room.w)} × ${toShown(state.room.l)} ${u} · ${won(subtotal())}`;
+    $("viewsum").textContent = tn("share.pieces", state.items.length);
+    const ul = $("viewitems"); ul.textContent = "";
+    for(const it of state.items){
+      const li = document.createElement("li"), a = document.createElement("span"), b = document.createElement("span");
+      a.textContent = it.label || itemName(it.type); const f = footprint(it);
+      b.textContent = it.owned ? t("mine.badge") : won(unitPrice(it.type, f.w, f.d));
+      li.append(a, b); ul.append(li);
+    }
+    $("viewcta").href = siteUrl();
+    $("viewcard").hidden = false;
+    document.title = j.name + " · Roomize";
+    setStatus("");
+    revealRoom();
+    return true;
+  }catch(e){
+    showPage("login");
+    $("loginerr").textContent = t("share.gone");
+    return false;
+  }
+}
+$("homebtn").addEventListener("click", e => { if(viewer){ e.stopImmediatePropagation(); location.href = siteUrl(); } }, true);
+
 // Copy the open room so its furniture can be tried in a different room size
 $("trynew").onclick = async () => {
   if(!(session && session.kind === "account" && sb && authUser && currentRoom)) return;
@@ -4279,7 +4417,7 @@ $("trynew").onclick = async () => {
   if(roomRows.length >= MAX_ROOMS){ setStatus(t("rooms.full", {max: MAX_ROOMS}), true); return; }
   await flushCloud();
   const name = uniqueName(t("scan.newPlace", {name: currentRoom.name}), new Set(roomRows.map(x => x.name)));
-  currentRoom = {id: crypto.randomUUID(), name}; rememberRoom();
+  currentRoom = {id: crypto.randomUUID(), name}; rememberRoom(); state.share = null;
   await writeRoom();
   roomRows.unshift({id: currentRoom.id, name, data: JSON.parse(snapshot()), updated_at: new Date().toISOString()});
   setStatus(t("scan.newPlaceDone", {name}));
@@ -4287,5 +4425,6 @@ $("trynew").onclick = async () => {
 };
 
 applySettings(false);
-showPage(recoveryLink ? "login" : pageFromHash());
+// a shared link skips the login page unless the room can't be opened
+if(!(viewId && viewKey)) showPage(recoveryLink ? "login" : pageFromHash());
 })();
