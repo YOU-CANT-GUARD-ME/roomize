@@ -733,3 +733,8 @@ html[lang="ko"] body{word-break:keep-all;overflow-wrap:anywhere}
 .shopq{flex-basis:100%;font-size:12.5px;color:var(--muted)}
 .shopbtn{text-decoration:none;font-weight:800}
 @media (max-width: 600px){ .shoprow{padding-left:0} }
+
+/* Measurements overlay (top view) */
+.rulercv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.rulercv[hidden]{display:none}
+#rulerbtn[aria-pressed="true"]{background:var(--olive);color:var(--paper);border-color:var(--olive)}

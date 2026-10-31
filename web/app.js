@@ -167,6 +167,8 @@ const FREE_DELIVERY = 500000, DELIVERY_FEE = 30000;
 /* ---------- State ---------- */
 let uid = 1;
 let viewer = false; // looking at someone's shared room: nothing can be changed or saved
+// the measuring ruler (top view); declared here because the drawing loop starts before the rest of the page is set up
+let viewMode = "3d", rulerOn = false, rulerColors = null, rulerColorsAt = 0, rulerCv = null;
 const state = {room:{w:3.6,l:4.2,h:2.5,wall:"#dfe5dc",floor:"wood_light"}, items:[], name:"", tips:[], budget:0};
 let selectedId = null;
 const history = [];
@@ -429,6 +431,7 @@ en:{
  "share.pieces":"{n} pieces","share.pieces.one":"1 piece","share.by":"Shared by {name}","share.byAnon":"A shared room","share.cta":"Plan your own room on Roomize",
  "share.gone":"That shared room isn't available. Its owner may have stopped sharing it.",
  "shop.find":"Find it","shop.searching":"Search for “{q}” at","shop.aria":"Search {store} for {q} (opens a new tab)",
+ "ruler.title":"Measure","ruler.hintShort":"Tap a piece to measure it","ruler.hint":"Tap a piece to see its size and how far it is from the walls and the nearest piece.",
  "rooms.menu":"Home",
  "home.hi":"Welcome back, {name}","home.hiGuest":"Welcome to Roomize","home.lead":"Describe the room you want. Roomize lays it out in 3D at real size.",
  "home.ph":"e.g. A cozy study bedroom with plants and a big desk by the window","home.budget":"Budget","home.go":"Design my room","home.rooms":"Your rooms",
@@ -611,6 +614,7 @@ ko:{
  "share.pieces":"가구 {n}개","share.by":"{name}님이 공유한 방","share.byAnon":"공유된 방","share.cta":"Roomize로 내 방 꾸미기",
  "share.gone":"공유된 방을 열 수 없어요. 주인이 공유를 멈췄을 수 있어요.",
  "shop.find":"찾아보기","shop.searching":"“{q}” 검색:","shop.aria":"{store}에서 {q} 검색 (새 탭)",
+ "ruler.title":"치수 보기","ruler.hintShort":"가구를 누르면 치수가 보여요","ruler.hint":"가구를 누르면 크기와 벽, 가장 가까운 가구까지의 거리가 보여요.",
  "rooms.menu":"홈",
  "home.hi":"{name}님, 다시 오셨네요","home.hiGuest":"Roomize에 오신 걸 환영해요","home.lead":"원하는 방을 글로 설명해 주세요. Roomize가 실제 크기의 3D로 꾸며 드려요.",
  "home.ph":"예: 식물이 많고 창가에 큰 책상이 있는 아늑한 공부방","home.budget":"예산","home.go":"내 방 디자인하기","home.rooms":"내 방",
@@ -1732,6 +1736,7 @@ function loop(){
     walls.right.visible = p.x < W/2;
   }
   renderer.render(scene, camera);
+  drawRuler();
   requestAnimationFrame(loop);
 }
 
@@ -2020,6 +2025,7 @@ stage.addEventListener("pointercancel", () => { if(drag){ drag = null; controls.
 /* ---------- Editing ---------- */
 function select(id){
   selectedId = id; updateSelectionBox(); renderSel(); renderList();
+  if(rulerOn) drawRuler();
   if(id && panel !== "furniture" && !walk) setPanel("furniture");
 }
 function selected(){ return state.items.find(i => i.id === selectedId); }
@@ -2912,7 +2918,7 @@ function setBare(on){
 $("hidebtn").onclick = () => setBare(true);
 
 // 3D / Top switch shows which view is active
-function markView(v){ $("v3d").setAttribute("aria-pressed", String(v === "3d")); $("vtop").setAttribute("aria-pressed", String(v === "top")); $("vwalk").setAttribute("aria-pressed", String(v === "walk")); }
+function markView(v){ viewMode = v; $("rulerbtn").hidden = v !== "top"; $("v3d").setAttribute("aria-pressed", String(v === "3d")); $("vtop").setAttribute("aria-pressed", String(v === "top")); $("vwalk").setAttribute("aria-pressed", String(v === "walk")); }
 $("v3d").addEventListener("click", () => { exitWalk(); markView("3d"); });
 $("vtop").addEventListener("click", () => { exitWalk(); markView("top"); });
 
@@ -4344,6 +4350,84 @@ function placeMine(fresh){
   else { setPanel("furniture"); setStatus(t(fresh ? "mine.placedScan" : "mine.placedAll", {n: placed.length})); }
 }
 
+
+
+/* ---------- Measurements (top view) ---------- */
+// A ruler over the room: wall lengths, and for the selected piece its size, its distance to each wall and its gap to the nearest piece
+const lenText = m => cmMode() || m < 1 ? `${Math.round(m*100)} cm` : `${m.toFixed(2)} m`;
+function rulerProject(x, z, y = 0.02){
+  const v = new THREE.Vector3(x - state.room.w/2, y, z - state.room.l/2).project(camera), r = stage.getBoundingClientRect();
+  return [(v.x + 1)/2*r.width, (1 - v.y)/2*r.height];
+}
+function drawRuler(){
+  const on = rulerOn && viewMode === "top" && !walk;
+  if(!on){ if(rulerCv && !rulerCv.hidden) rulerCv.hidden = true; return; }
+  if(!rulerCv){ rulerCv = document.createElement("canvas"); rulerCv.className = "rulercv"; stage.append(rulerCv); }
+  const r = stage.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
+  const w = Math.round(r.width*dpr), h = Math.round(r.height*dpr);
+  if(rulerCv.width !== w || rulerCv.height !== h){ rulerCv.width = w; rulerCv.height = h; }
+  rulerCv.hidden = false;
+  const now = performance.now();
+  if(!rulerColors || now - rulerColorsAt > 1000){
+    const cs = getComputedStyle(document.documentElement), g = n => cs.getPropertyValue(n).trim();
+    rulerColors = {ink: g("--ink"), paper: g("--paper"), line: g("--line"), olive: g("--olive"), terra: g("--terra"), muted: g("--muted")}; rulerColorsAt = now;
+  }
+  const C = rulerColors, x = rulerCv.getContext("2d"), W = state.room.w, L = state.room.l;
+  x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, w, h); x.setTransform(dpr, 0, 0, dpr, 0, 0);
+  x.font = "700 12px Nunito, sans-serif"; x.textAlign = "center"; x.textBaseline = "middle"; x.lineCap = "round";
+  // keep labels out from under the top bar and the tab bar
+  const tb = $("topbar").getBoundingClientRect(), rl = $("rail").getBoundingClientRect();
+  const safeTop = Math.max(12, tb.bottom - r.top + 14), safeBottom = rl.width > rl.height && rl.height ? rl.top - r.top - 14 : r.height - 14;
+  const label = ([px, py], text, accent) => {
+    const tw = x.measureText(text).width + 14;
+    px = clamp(px, tw/2 + 8, r.width - tw/2 - 8); py = clamp(py, safeTop, safeBottom);
+    x.fillStyle = accent || C.paper; x.strokeStyle = accent ? accent : C.line; x.lineWidth = 1;
+    x.beginPath(); x.roundRect ? x.roundRect(px - tw/2, py - 10, tw, 20, 10) : x.rect(px - tw/2, py - 10, tw, 20); x.fill(); x.stroke();
+    x.fillStyle = accent ? C.paper : C.ink; x.fillText(text, px, py + 0.5);
+  };
+  const line = (a, b, color, dash, y) => {
+    const [ax, ay] = rulerProject(a[0], a[1], y), [bx, by] = rulerProject(b[0], b[1], y);
+    x.strokeStyle = color; x.lineWidth = 1.5; x.setLineDash(dash ? [5, 4] : []);
+    x.beginPath(); x.moveTo(ax, ay); x.lineTo(bx, by); x.stroke(); x.setLineDash([]);
+    // small end marks
+    const ang = Math.atan2(by - ay, bx - ax) + Math.PI/2, t = 5;
+    for(const [ex, ey] of [[ax, ay], [bx, by]]){ x.beginPath(); x.moveTo(ex - Math.cos(ang)*t, ey - Math.sin(ang)*t); x.lineTo(ex + Math.cos(ang)*t, ey + Math.sin(ang)*t); x.stroke(); }
+  };
+  // walls: a dimension line along the top of each wall
+  const o = 0.05, H = state.room.h + 0.02;
+  line([0, -o], [W, -o], C.muted, false, H); label(rulerProject(W/2, -o, H), lenText(W));
+  line([0, L + o], [W, L + o], C.muted, false, H); label(rulerProject(W/2, L + o, H), lenText(W));
+  line([-o, 0], [-o, L], C.muted, false, H); label(rulerProject(-o, L/2, H), lenText(L));
+  line([W + o, 0], [W + o, L], C.muted, false, H); label(rulerProject(W + o, L/2, H), lenText(L));
+  const it = selected();
+  if(!it){ x.font = "600 13px Nunito, sans-serif"; label([r.width/2, safeTop + 4], t(r.width < 700 ? "ruler.hintShort" : "ruler.hint")); return; }
+  const f = footprint(it), x0 = it.x - f.hx, x1 = it.x + f.hx, z0 = it.z - f.hz, z1 = it.z + f.hz;
+  // to each wall
+  for(const [a, b, d] of [[[x0, it.z], [0, it.z], x0], [[x1, it.z], [W, it.z], W - x1], [[it.x, z0], [it.x, 0], z0], [[it.x, z1], [it.x, L], L - z1]]){
+    if(d < 0.01) continue;
+    line(a, b, C.terra, true); label(rulerProject((a[0] + b[0])/2, (a[1] + b[1])/2), lenText(d));
+  }
+  // the piece's own size
+  label(rulerProject(it.x, it.z), `${Math.round(f.w*100)} × ${Math.round(f.d*100)} cm`, C.ink);
+  // the gap to the nearest piece on the floor
+  let best = null;
+  for(const o2 of state.items){
+    if(o2 === it || o2.type === "rug" || CATALOG[o2.type].wall) continue;
+    const g = footprint(o2), dx = Math.abs(o2.x - it.x) - (g.hx + f.hx), dz = Math.abs(o2.z - it.z) - (g.hz + f.hz);
+    if(dx < 0.005 && dz < 0.005) continue;
+    const gap = dx > 0 && dz > 0 ? Math.hypot(dx, dz) : Math.max(dx, dz);
+    if(gap < 1.5 && (!best || gap < best.gap)) best = {o: o2, g, gap, dx, dz};
+  }
+  if(best){
+    const {o: n, g, dx, dz} = best, sx = Math.sign(n.x - it.x) || 1, sz = Math.sign(n.z - it.z) || 1;
+    let a, b;
+    if(dz <= 0){ const zm = (Math.max(z0, n.z - g.hz) + Math.min(z1, n.z + g.hz))/2; a = [it.x + sx*f.hx, zm]; b = [n.x - sx*g.hx, zm]; }
+    else if(dx <= 0){ const xm = (Math.max(x0, n.x - g.hx) + Math.min(x1, n.x + g.hx))/2; a = [xm, it.z + sz*f.hz]; b = [xm, n.z - sz*g.hz]; }
+    else { a = [it.x + sx*f.hx, it.z + sz*f.hz]; b = [n.x - sx*g.hx, n.z - sz*g.hz]; }
+    line(a, b, C.olive); label(rulerProject((a[0] + b[0])/2, (a[1] + b[1])/2), lenText(best.gap), C.olive);
+  }
+}
+$("rulerbtn").onclick = () => { rulerOn = !rulerOn; $("rulerbtn").setAttribute("aria-pressed", String(rulerOn)); drawRuler(); };
 
 /* ---------- Sharing ---------- */
 // A link anyone can open to look at the room (it can't be changed), and pictures to send in a chat.
