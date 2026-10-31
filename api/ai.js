@@ -13,11 +13,52 @@ const FALLBACK_MODELS = new Set(["claude-opus-5-5", "claude-sonnet-5-5"]);
 const LIMITS = {
   design: { daily: 30, guestLifetime: 3, maxTokens: 16000, effort: "medium" },
   translate: { daily: 60, guestLifetime: 30, maxTokens: 2000, effort: "low" },
-  identify: { daily: 60, guestLifetime: 30, maxTokens: 300, counter: "translate", model: process.env.ROOMIZE_VISION_MODEL || "claude-haiku-4-5-20251001" },
+  identify: { daily: 60, guestLifetime: 30, maxTokens: 300, counter: "translate", model: process.env.ROOMIZE_VISION_MODEL || "claude-sonnet-5-5" },
 };
-const FURNITURE = ["bed_double","bed_single","nightstand","desk","office_chair","sofa","armchair","coffee_table","tv_stand","wardrobe","bookshelf","dresser","dining_table","dining_chair","rug","plant","floor_lamp","beanbag","wall_tv"];
+// what each furniture type looks like, so a photo can be matched to the right one
+const FURNITURE = {
+  bed_double: "double or queen bed, about 140 to 160 cm wide",
+  bed_single: "single bed, about 90 to 110 cm wide",
+  nightstand: "small bedside table, often with a drawer, about 50 to 60 cm high",
+  desk: "desk or work table for a computer or studying",
+  office_chair: "desk chair, usually on wheels, often with arms",
+  sofa: "sofa or couch for two or more people",
+  armchair: "armchair or lounge chair for one person",
+  coffee_table: "low table that stands in front of a sofa",
+  tv_stand: "low media cabinet, often with a TV on it",
+  wardrobe: "tall closet with doors for hanging clothes",
+  bookshelf: "open cube shelf with square compartments",
+  bookcase: "tall bookcase with shelves of books",
+  dresser: "waist-high chest of drawers",
+  dining_table: "dining or kitchen table",
+  dining_chair: "chair with a back, made for a dining table",
+  rug: "rug or carpet on the floor",
+  plant: "potted plant",
+  floor_lamp: "standing floor lamp",
+  beanbag: "beanbag chair",
+  wall_tv: "TV mounted on a wall",
+  kitchen_counter: "kitchen base cabinets with a worktop",
+  sink_counter: "kitchen counter with a sink",
+  cooktop_counter: "kitchen counter with a hob or cooktop, or a freestanding stove",
+  fridge: "fridge or refrigerator",
+  microwave_cart: "microwave oven, or a small kitchen cart or trolley",
+  kitchen_island: "freestanding kitchen island or counter you can walk around",
+  bar_stool: "tall stool (seat about 65 to 80 cm high) for a kitchen counter or bar, with or without a low back",
+  steel_shelf: "open shelf with a metal frame",
+  drawer_shelf: "open shelf unit with drawers in the lower part",
+  toilet: "toilet",
+  vanity: "bathroom washbasin, with or without a cabinet under it",
+  shower: "shower booth or glass shower enclosure",
+  bathtub: "bathtub",
+  washer: "washing machine",
+  towel_rack: "towel rack or towel rail",
+  mirror_cabinet: "bathroom mirror or mirror cabinet"
+};
 const IDENTIFY_PROMPT = `This photo comes from someone scanning their room with a phone. Name the one piece of furniture in the middle of the photo.
-Reply with JSON only, no other text: {"type": "<one of: ${FURNITURE.join(", ")}, or none>", "color": "#rrggbb", "confidence": <0 to 1>}
+Choose the type whose description fits best:
+${Object.entries(FURNITURE).map(([k, v]) => `- ${k}: ${v}`).join("\n")}
+Look at its height and shape before you choose: a tall stool is a bar_stool, not a nightstand or a dining_chair.
+Reply with JSON only, no other text: {"type": "<one of the types above, or none>", "color": "#rrggbb", "confidence": <0 to 1>}
 "color" is the main colour of that piece. Use "none" if the middle of the photo isn't one of these.`;
 
 export default async function handler(req, res) {

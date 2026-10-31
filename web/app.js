@@ -2484,7 +2484,7 @@ const KIND_RULES = {
 };
 function catalogText(){
   const first = KIND_ITEMS[roomKind()];
-  return [...first, ...Object.keys(CATALOG).filter(k => !first.includes(k))].map(k => [k, CATALOG[k]]).map(([k,c]) => `- ${k}: ${c.label}, ${c.w} x ${c.d} m, ${won(PRODUCTS[k].price)}${c.resizable?" (you may set w and d; price scales with area)":""}`).join("\n");
+  return [...first, ...Object.keys(CATALOG).filter(k => !first.includes(k))].map(k => [k, CATALOG[k]]).map(([k,c]) => `- ${k}: ${c.label}, ${c.w} x ${c.d} m, ${won(PRODUCTS[k].price)}${c.resizable?` (you may set w and d; then its price is ${won(PRODUCTS[k].price)} x (w x d) / (${c.w} x ${c.d}), rounded to the nearest ₩1,000 and at least ₩49,000)`:""}`).join("\n");
 }
 function buildPrompt(ask, keep){
   const {w:W, l:L, h:H} = state.room;
@@ -2514,7 +2514,7 @@ ${KIND_RULES[roomKind()] ? KIND_RULES[roomKind()] + "\n" : ""}`;
   if(state.budget){
     p += `
 BUDGET
-- The total price of all items must be at most ${won(state.budget)}. Add up the prices before you answer and stay at or under it.
+- The total price of all items must be at most ${won(state.budget)}. Add up the prices before you answer, working out the price of any piece you resize with its formula, and aim to stay at least 3% under the budget.
 - Prefer fewer or cheaper pieces over going over budget. A single bed instead of a double, or skipping extras, is fine.
 - One of the tips must say briefly how the budget was spent.
 `;
