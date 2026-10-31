@@ -724,3 +724,12 @@ html[lang="ko"] body{word-break:keep-all;overflow-wrap:anywhere}
 .viewcard .btn.go{margin-top:8px;justify-content:center;text-decoration:none}
 .app.viewer .rail,.app.viewer .toolpanel,.app.viewer #who,.app.viewer #sharebtn,.app.viewer #roomname{display:none}
 @media (max-width: 860px){ .viewcard{left:0;right:0;bottom:0;width:auto;max-width:none;border-radius:16px 16px 0 0;max-height:45vh} }
+
+/* Find it in real stores */
+.cartlist .shoprow{grid-column:1 / -1}
+.findbtn{color:var(--olive)}
+.shoprow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 0 2px 80px}
+.shoprow[hidden]{display:none}
+.shopq{flex-basis:100%;font-size:12.5px;color:var(--muted)}
+.shopbtn{text-decoration:none;font-weight:800}
+@media (max-width: 600px){ .shoprow{padding-left:0} }

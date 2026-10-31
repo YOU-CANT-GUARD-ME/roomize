@@ -428,6 +428,7 @@ en:{
  "share.picText":"A picture to send in a chat, with the room's size and total.","share.pic3d":"3D picture","share.picPlan":"Floor plan",
  "share.pieces":"{n} pieces","share.pieces.one":"1 piece","share.by":"Shared by {name}","share.byAnon":"A shared room","share.cta":"Plan your own room on Roomize",
  "share.gone":"That shared room isn't available. Its owner may have stopped sharing it.",
+ "shop.find":"Find it","shop.searching":"Search for “{q}” at","shop.aria":"Search {store} for {q} (opens a new tab)",
  "rooms.menu":"Home",
  "home.hi":"Welcome back, {name}","home.hiGuest":"Welcome to Roomize","home.lead":"Describe the room you want. Roomize lays it out in 3D at real size.",
  "home.ph":"e.g. A cozy study bedroom with plants and a big desk by the window","home.budget":"Budget","home.go":"Design my room","home.rooms":"Your rooms",
@@ -609,6 +610,7 @@ ko:{
  "share.picText":"방 크기와 합계가 들어간 사진을 채팅으로 보낼 수 있어요.","share.pic3d":"3D 사진","share.picPlan":"평면도",
  "share.pieces":"가구 {n}개","share.by":"{name}님이 공유한 방","share.byAnon":"공유된 방","share.cta":"Roomize로 내 방 꾸미기",
  "share.gone":"공유된 방을 열 수 없어요. 주인이 공유를 멈췄을 수 있어요.",
+ "shop.find":"찾아보기","shop.searching":"“{q}” 검색:","shop.aria":"{store}에서 {q} 검색 (새 탭)",
  "rooms.menu":"홈",
  "home.hi":"{name}님, 다시 오셨네요","home.hiGuest":"Roomize에 오신 걸 환영해요","home.lead":"원하는 방을 글로 설명해 주세요. Roomize가 실제 크기의 3D로 꾸며 드려요.",
  "home.ph":"예: 식물이 많고 창가에 큰 책상이 있는 아늑한 공부방","home.budget":"예산","home.go":"내 방 디자인하기","home.rooms":"내 방",
@@ -2200,14 +2202,58 @@ function renderCart(){
     const rm = document.createElement("button"); rm.type = "button"; rm.className = "linkbtn"; rm.textContent = g.qty > 1 ? t("cart.removeOne") : t("cart.remove");
     rm.setAttribute("aria-label", t("cart.removeAria", {p: prodName(g.type)}));
     rm.onclick = () => removeFromRoom(g.ids[g.ids.length-1]);
-    act.append(rm);
-    li.append(img, info, act); ul.append(li);
+    const find = document.createElement("button"); find.type = "button"; find.className = "linkbtn findbtn"; find.textContent = t("shop.find");
+    const row = shopRow(g);
+    find.setAttribute("aria-expanded", "false");
+    find.onclick = () => { row.hidden = !row.hidden; find.setAttribute("aria-expanded", String(!row.hidden)); };
+    act.append(rm, find);
+    li.append(img, info, act, row); ul.append(li);
   }
   $("csub").textContent = won(tot.sub);
   $("cshiplabel").textContent = tot.sub >= FREE_DELIVERY ? t("cart.deliveryFree") : t("cart.delivery");
   $("cship").textContent = tot.ship ? won(tot.ship) : (tot.sub ? t("cart.free") : won(0));
   $("ctotal").textContent = won(tot.total);
   $("checkout").disabled = !groups.length;
+}
+/* ---------- Find it in real stores ---------- */
+// Each cart item can search Korean stores for something similar: the words shoppers type, a colour, and a size where it matters
+const SHOP_WORDS = {bed_double:"더블 침대 프레임", bed_single:"싱글 침대 프레임", nightstand:"협탁", desk:"책상", office_chair:"사무용 의자", sofa:"3인용 소파",
+  armchair:"1인 라운지 체어", coffee_table:"소파 테이블", tv_stand:"TV 거실장", wardrobe:"옷장", bookshelf:"큐브 선반", bookcase:"책장", dresser:"서랍장",
+  dining_table:"식탁", dining_chair:"식탁 의자", rug:"러그", plant:"반려식물 화분", floor_lamp:"장스탠드", beanbag:"빈백", wall_tv:"벽걸이 TV",
+  kitchen_counter:"주방 하부장", sink_counter:"싱크대 하부장", cooktop_counter:"2구 인덕션", fridge:"2도어 냉장고", microwave_cart:"전자레인지 수납장",
+  kitchen_island:"아일랜드 식탁", bar_stool:"바 스툴", steel_shelf:"철제 선반", drawer_shelf:"서랍 선반장", toilet:"양변기", vanity:"세면대 하부장",
+  shower:"샤워부스", bathtub:"욕조", washer:"드럼 세탁기 9kg", towel_rack:"수건걸이", mirror_cabinet:"욕실 거울 수납장"};
+const SHOP_COLOR = ["화이트","베이지","오크","월넛","블루그레이","네이비","세이지 그린","테라코타","머스터드","차콜"];
+const NO_COLOR = new Set(["plant","fridge","washer","toilet","vanity","shower","bathtub","cooktop_counter","microwave_cart","wall_tv","towel_rack","mirror_cabinet"]);
+const SIZED = new Set(["desk","dining_table","wardrobe","bookcase","bookshelf","kitchen_counter","sink_counter","kitchen_island","drawer_shelf","steel_shelf","shower","bathtub"]);
+function colorIndex(hex){
+  const c = new THREE.Color(hex); let best = 0, bd = Infinity;
+  SWATCHES.forEach((s, i) => { const o = new THREE.Color(s), d = (c.r-o.r)**2 + (c.g-o.g)**2 + (c.b-o.b)**2; if(d < bd){ bd = d; best = i; } });
+  return best;
+}
+function shopQuery(g){
+  const parts = [];
+  if(!NO_COLOR.has(g.type)) parts.push(SHOP_COLOR[colorIndex(g.color)]);
+  parts.push(SHOP_WORDS[g.type] || itemName(g.type));
+  if(g.type === "rug") parts.push(`${Math.round(g.w*100)}x${Math.round(g.d*100)}`);
+  else if(SIZED.has(g.type)) parts.push(`${Math.round(g.w*100)}cm`);
+  return parts.join(" ");
+}
+const SHOPS = [
+  ["ohou", "오늘의집", q => "https://ohou.se/search/index?query=" + encodeURIComponent(q)],
+  ["ikea", "IKEA", q => "https://www.ikea.com/kr/ko/search/?q=" + encodeURIComponent(q)],
+  ["coupang", "쿠팡", q => "https://www.coupang.com/np/search?q=" + encodeURIComponent(q)]
+];
+function shopRow(g){
+  const row = document.createElement("div"); row.className = "shoprow"; row.hidden = true;
+  const q = shopQuery(g), lbl = document.createElement("span"); lbl.className = "shopq"; lbl.textContent = t("shop.searching", {q});
+  row.append(lbl);
+  for(const [id, name, url] of SHOPS){
+    const a = document.createElement("a"); a.className = "btn small shopbtn"; a.href = url(q); a.target = "_blank"; a.rel = "noopener"; a.textContent = name;
+    a.setAttribute("aria-label", t("shop.aria", {store: name, q}));
+    row.append(a);
+  }
+  return row;
 }
 function removeFromRoom(id){
   pushHistory();
