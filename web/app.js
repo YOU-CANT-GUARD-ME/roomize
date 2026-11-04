@@ -3257,7 +3257,8 @@ function showRoomData(data){
   selectedId = null; buildRoom(); syncItems(); renderAll(); view3d();
 }
 function rememberRoom(){ try{ localStorage.setItem(roomKey(), currentRoom.id); }catch(e){} renderRoomName(); }
-function renderRoomName(){ $("roomnametext").textContent = currentRoom ? currentRoom.name : t("rooms.first"); }
+// the open room's name shows in the browser tab
+function renderRoomName(){ if(!viewer) document.title = (currentRoom ? currentRoom.name : t("rooms.first")) + " · Roomize"; }
 async function openStartRoom(){
   const {data: list, error} = await sb.from("rooms").select("id, name, updated_at").order("updated_at", {ascending:false});
   if(error) return;
@@ -3500,7 +3501,6 @@ $("homeset").onclick = () => openSettings();
 $("homeout").onclick = () => { roomsPage.hidden = true; $("signout").onclick(); };
 $("roomsbtn").onclick = openRooms;
 $("homebtn").onclick = openRooms;
-$("roomname").onclick = openRooms;
 $("roomsback").onclick = () => { closeRooms(); $("whobtn").focus(); };
 $("roomsnew").onclick = () => newRoom(false, {empty:true, kind: homeKind});
 $("roomslogin").onclick = async () => { roomsPage.hidden = true; await signOutAccount(); session = null; revealed = false; $("who").hidden = true; showPage("login"); };
@@ -4516,7 +4516,7 @@ async function openShared(){
     buildRoom(); syncItems(); renderAll();
     const kind = t("kind." + roomKind()), u = cmMode() ? "cm" : "m";
     $("viewby").textContent = j.owner ? t("share.by", {name: j.owner}) : t("share.byAnon");
-    $("viewname").textContent = j.name; $("roomnametext").textContent = j.name;
+    $("viewname").textContent = j.name;
     $("viewmeta").textContent = `${kind} · ${toShown(state.room.w)} × ${toShown(state.room.l)} ${u} · ${won(subtotal())}`;
     $("viewsum").textContent = tn("share.pieces", state.items.length);
     const ul = $("viewitems"); ul.textContent = "";

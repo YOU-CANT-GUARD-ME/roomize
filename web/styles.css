@@ -438,9 +438,6 @@ body.locked{overflow:hidden}
 .brandbtn .bname{font-family:var(--f-display);font-weight:700;font-size:21px;letter-spacing:-.015em;line-height:1}
 .brandbtn .btag{margin-top:3px;font-family:var(--f-hand);font-size:16px;line-height:1;color:var(--muted)}
 .tb-left{flex-direction:row;align-items:center}
-.roomname{border:1px solid var(--line);cursor:pointer;padding:10px 14px;font-weight:700;font-size:15px;color:var(--ink);max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.roomname:hover{border-color:var(--olive)}
-.roomname[hidden]{display:none}
 .rail{position:absolute;left:max(16px, env(safe-area-inset-left, 0px));top:calc(var(--top-h) + 28px);z-index:3;display:flex;flex-direction:column;gap:4px;padding:6px;width:76px}
 .railbtn{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;border:0;background:none;border-radius:10px;padding:10px 4px 8px;cursor:pointer;color:var(--muted);font-size:11.5px;font-weight:700;line-height:1.15;text-align:center}
 .railbtn:hover{background:var(--bg);color:var(--ink)}
@@ -477,7 +474,6 @@ body.locked{overflow:hidden}
 /* Phones: the rail becomes a tab bar at the bottom and panels slide up above it */
 @media (max-width: 860px){
   .brandbtn .btag{display:none}
-  .roomname{max-width:42vw;padding:8px 12px;font-size:14px}
   .viewseg button{padding:6px 9px}
   .rail{top:auto;left:0;right:0;bottom:0;width:auto;flex-direction:row;justify-content:space-around;border-radius:16px 16px 0 0;padding:6px 6px calc(6px + env(safe-area-inset-bottom, 0px))}
   .railbtn{flex:1;padding:7px 2px 6px}
@@ -722,7 +718,7 @@ html[lang="ko"] body{word-break:keep-all;overflow-wrap:anywhere}
 .viewlist li{display:flex;justify-content:space-between;gap:10px}
 .viewlist li span:last-child{color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
 .viewcard .btn.go{margin-top:8px;justify-content:center;text-decoration:none}
-.app.viewer .rail,.app.viewer .toolpanel,.app.viewer #who,.app.viewer #sharebtn,.app.viewer #roomname{display:none}
+.app.viewer .rail,.app.viewer .toolpanel,.app.viewer #who,.app.viewer #sharebtn{display:none}
 @media (max-width: 860px){ .viewcard{left:0;right:0;bottom:0;width:auto;max-width:none;border-radius:16px 16px 0 0;max-height:45vh} }
 
 /* Find it in real stores */
